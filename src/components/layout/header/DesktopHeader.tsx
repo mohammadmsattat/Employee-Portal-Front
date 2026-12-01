@@ -80,16 +80,6 @@ const DesktopHeader = () => {
       to: "/projects",
       icon: FolderKanban,
     },
-
-    ...(isWorkspaceOwner
-      ? [
-          {
-            label: "Dashboard",
-            to: "/dashboard",
-            icon: LayoutDashboard,
-          },
-        ]
-      : []),
   ];
 
   return (

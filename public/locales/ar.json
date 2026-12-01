@@ -36,8 +36,9 @@
     "resetting": "جاري إعادة التعيين..."
   },
   "navigation": {
-     "menu": "التنقل",
-  "employeePortal": "بوابة الموظفين",
+    "menu": "التنقل",
+    "employeePortal": "بوابة الموظفين",
+    "projects": "المشاريع",
     "home": "الرئيسية",
     "requests": "الطلبات",
     "attendance": "الحضور",

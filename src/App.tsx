@@ -2,12 +2,17 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+} from "react-router-dom";
 import { Provider } from "react-redux";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 
 import Home from "./pages/Home/Home";
-import MyLeavesRequests from "./pages/Leaves/MyRequests";
 import Attendance from "./pages/Attendance/Attendance";
 import Profile from "./pages/Profile/Profile";
 import NotFound from "./pages/NotFound";
@@ -27,32 +32,42 @@ import WorkspaceDashboard from "./components/Tasks/WorkspaceDashboard";
 import GlobalDashboard from "./components/Tasks/GlobalDashboard";
 import { SessionExpiredModal } from "./components/SessionExpiredModal";
 import Projects from "./components/CRM/Projects";
+import ProjectDetails from "./components/CRM/ProjectDetails";
+import Layout from "./components/layout/Layout";
 
 const queryClient = new QueryClient();
+
+// GlobalDashboard used to sit outside the portal layout.
+// Keep it inside the same layout as TasksPage so headers stay consistent.
+const TasksDashboardPage = () => (
+  <Layout>
+    <GlobalDashboard />
+  </Layout>
+);
+
+const AUTH_PATHS = [
+  "/login",
+  "/forgot-password",
+  "/verify-code",
+  "/new-password",
+];
 
 const AppRoutes = () => {
   const [isSessionExpired, setIsSessionExpired] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
-    if (
-      location.pathname === "/login" ||
-      location.pathname === "/forgot-password" ||
-      location.pathname === "/verify-code" ||
-      location.pathname === "/new-password"
-    ) {
+    if (AUTH_PATHS.includes(location.pathname)) {
       setIsSessionExpired(false);
       return;
     }
 
-    // 2. إعداد المؤقت التلقائي بناءً على وقت انتهاء التوكن
     const token =
       localStorage.getItem("staffToken") || localStorage.getItem("token");
 
-    // إذا لم يوجد توكن، اخرج (لأن PrivateRoute سيتولى توجيهه للوجن)
     if (!token) return;
 
-    let timer: NodeJS.Timeout;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
     try {
       const payload = JSON.parse(atob(token.split(".")[1]));
@@ -68,12 +83,11 @@ const AppRoutes = () => {
           queryClient.clear();
         }, timeLeft);
       }
-    } catch (error) {
+    } catch {
       setIsSessionExpired(true);
       queryClient.clear();
     }
 
-    // 3. الاستماع لحدث 401 من الـ APIs
     const handleSessionExpired = () => setIsSessionExpired(true);
     window.addEventListener("session-expired", handleSessionExpired);
 
@@ -81,17 +95,11 @@ const AppRoutes = () => {
       window.removeEventListener("session-expired", handleSessionExpired);
       if (timer) clearTimeout(timer);
     };
-  }, [location.pathname]); // يعيد التشغيل فقط عند تغيير المسار
+  }, [location.pathname]);
 
   return (
     <>
-      {/* لا تظهر المودال في صفحات الـ Auth */}
-      {![
-        "/login",
-        "/forgot-password",
-        "/verify-code",
-        "/new-password",
-      ].includes(location.pathname) && (
+      {!AUTH_PATHS.includes(location.pathname) && (
         <SessionExpiredModal isOpen={isSessionExpired} />
       )}
 
@@ -119,36 +127,41 @@ const AppRoutes = () => {
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/attendance" element={<Attendance />} />
           <Route path="/profile" element={<Profile />} />
-          <Route path="/tasks" element={<TasksPage />} />
-          <Route path="/projects" element={<Projects />} />
 
+          {/* Task management and its own dashboard */}
+          <Route path="/tasks" element={<TasksPage />} />
+          <Route path="/tasks/dashboard" element={<TasksDashboardPage />} />
+          <Route
+            path="/dashboard"
+            element={<Navigate to="/tasks/dashboard" replace />}
+          />
           <Route
             path="/workspace/:workspaceId/dashboard"
             element={<WorkspaceDashboard />}
           />
+
+          <Route path="/projects" element={<Projects />} />
+          <Route path="/projects/:projectId" element={<ProjectDetails />} />
         </Route>
 
-        <Route path="/dashboard" element={<GlobalDashboard />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>
   );
 };
 
-const App = () => {
-  return (
-    <Provider store={store}>
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <AppRoutes />
-          </BrowserRouter>
-        </TooltipProvider>
-      </QueryClientProvider>
-    </Provider>
-  );
-};
+const App = () => (
+  <Provider store={store}>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </TooltipProvider>
+    </QueryClientProvider>
+  </Provider>
+);
 
 export default App;

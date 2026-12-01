@@ -1,10 +1,18 @@
-// TasksPage.jsx
-
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { Menu, Filter, Plus, X, ChevronLeft, Archive } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import {
+  Menu,
+  Filter,
+  Plus,
+  X,
+  ChevronLeft,
+  Archive,
+  LayoutDashboard,
+} from "lucide-react";
 
 import Layout from "@/components/layout/Layout";
+import { useTopbar } from "@/hooks/Topbar/useTopbar";
 import TasksTableView from "@/components/Tasks/TasksTableView";
 import TasksTableViewMobile from "@/components/Tasks/mobile/TasksTableView.mobile";
 import TaskFilters from "@/components/Tasks/TaskFilters";
@@ -29,8 +37,8 @@ import GlobalTaskTimer from "@/components/Tasks/GlobalTaskTimer";
 import {
   useDeleteTaskMutation,
   useUpdateTaskMutation,
-  useArchiveTaskMutation, // ✅ جديد
-  useUnarchiveTaskMutation, // ✅ جديد
+  useArchiveTaskMutation,
+  useUnarchiveTaskMutation,
 } from "@/rtk/Tasks/tasksApi";
 
 import { useToast } from "@/hooks/use-toast";
@@ -41,7 +49,6 @@ import {
 import { hasPermission, resolveEffectiveListRole } from "@/lib/permissions";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 
-// ===== استيراد مودلات السايدبار =====
 import { AddWorkspaceModal } from "@/components/Tasks/CreateModels/AddWorkspaceModal";
 import { AddListModal } from "@/components/Tasks/CreateModels/AddListModal";
 import { ManageMembersModal } from "@/components/Tasks/UpdatesModels/ManageMembersModal";
@@ -49,15 +56,15 @@ import { FolderMembersModal } from "@/components/Tasks/UpdatesModels/FolderMembe
 import { ListMembersModal } from "@/components/Tasks/UpdatesModels/ManageListMembersModal";
 import DeleteConfirmModal from "@/components/DeleteConfirmModal";
 
-// ===== استيراد الـ Hook الخاص بالحذف =====
 import { useFolderSidebarController } from "@/hooks/Tasks/useFolderSidebarController";
 import AddFolderModal from "@/components/Tasks/CreateModels/AddFolderModal ";
 
 /* =========================
    SKELETONS
 ========================= */
+
 const SidebarSkeleton = () => (
-  <div className="w-[260px] shrink-0 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
+  <div className="w-full min-w-0 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
     <div className="mb-4 h-8 w-32 animate-pulse rounded-xl bg-slate-200" />
     <div className="space-y-3">
       {[...Array(8)].map((_, i) => (
@@ -171,6 +178,7 @@ const TableSkeletonMobile = () => (
 /* =========================
    STATES
 ========================= */
+
 const EmptyState = ({ text }) => (
   <div className="flex min-h-[300px] sm:min-h-[420px] flex-col items-center justify-center rounded-3xl border border-dashed border-slate-200 bg-white text-slate-400">
     <div className="mb-4 flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-slate-100">
@@ -207,8 +215,20 @@ const ErrorState = ({ text, onRetry }) => (
 /* =========================
    PAGE
 ========================= */
+
 const TasksPage = () => {
   const [searchParams] = useSearchParams();
+
+  const { t, i18n } = useTranslation();
+  const { user } = useTopbar();
+
+  const canViewTasksDashboard = Boolean(user?.isWorkspaceOwner);
+
+  const taskDashboardLabel = t("navigation.tasksDashboard", {
+    defaultValue: i18n.language.startsWith("ar")
+      ? "لوحة تحكم المهام"
+      : "Tasks Dashboard",
+  });
 
   const workspaceId = searchParams.get("workspaceId");
   const folderId = searchParams.get("folderId");
@@ -232,7 +252,6 @@ const TasksPage = () => {
   const [detailsTask, setDetailsTask] = useState(null);
   const [checklistTask, setChecklistTask] = useState(null);
 
-  // ✅ State for archived view
   const [showArchived, setShowArchived] = useState(false);
 
   const { toast } = useToast();
@@ -240,10 +259,9 @@ const TasksPage = () => {
   const [deleteTask] = useDeleteTaskMutation();
   const [deleteSubTask] = useDeleteSubTaskMutation();
   const [updateTask] = useUpdateTaskMutation();
-  const [archiveTask] = useArchiveTaskMutation(); // ✅ جديد
-  const [unarchiveTask] = useUnarchiveTaskMutation(); // ✅ جديد
+  const [archiveTask] = useArchiveTaskMutation();
+  const [unarchiveTask] = useUnarchiveTaskMutation();
 
-  // كشف حجم الشاشة
   const isMobile = useMediaQuery("(max-width: 640px)");
   const isTablet = useMediaQuery("(min-width: 641px) and (max-width: 1024px)");
   const isDesktop = useMediaQuery("(min-width: 1025px)");
@@ -251,7 +269,6 @@ const TasksPage = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // ===== تعريف useGetWorkspaceTreeQuery أولاً =====
   const {
     data: workspaceTree,
     isLoading: wsLoading,
@@ -262,7 +279,6 @@ const TasksPage = () => {
     refetchOnReconnect: true,
   });
 
-  // ===== الآن يمكن استخدام refetchTree في useFolderSidebarController =====
   const {
     deleteState,
     setDeleteState,
@@ -283,7 +299,7 @@ const TasksPage = () => {
     {
       listId: selectedList?._id || "",
       ...filters,
-      includeArchived: showArchived, // ✅ نمرر الفلتر
+      includeArchived: showArchived,
     },
     {
       skip: !selectedList,
@@ -387,7 +403,6 @@ const TasksPage = () => {
     list: null,
   });
 
-  // ===== جمع جميع الـ Lists من جميع الـ Folders =====
   const allLists = useMemo(() => {
     const tree = Array.isArray(workspaceTree)
       ? workspaceTree
@@ -698,7 +713,6 @@ const TasksPage = () => {
     }
   };
 
-  // ✅ Quick Status Change (from table)
   const handleChangeStatus = async (task, newStatus) => {
     if (!selectedList?._id) {
       toast({
@@ -845,7 +859,7 @@ const TasksPage = () => {
     };
 
     setSelectedList(normalizedList);
-    setShowArchived(false); // ✅ نرجع للـ active tasks لما نختار list جديدة
+    setShowArchived(false);
 
     setSelectedContext({
       workspace,
@@ -864,10 +878,10 @@ const TasksPage = () => {
   return (
     <Layout>
       <div className="mx-auto max-w-7xl px-2 py-3 sm:px-6 sm:py-6 lg:px-8 w-full">
-        <div className="flex h-full gap-2 sm:gap-4">
+        <div className="flex h-full min-w-0 gap-2 sm:gap-4">
           {/* ========== SIDEBAR  ========== */}
           {isDesktop && (
-            <div className="hidden lg:block shrink-0">
+            <div className="hidden lg:block w-[260px] shrink-0 min-w-0">
               {isFirstWorkspaceLoad && <SidebarSkeleton />}
 
               {!isFirstWorkspaceLoad && wsError && (
@@ -894,7 +908,7 @@ const TasksPage = () => {
             </div>
           )}
 
-          {/* ========== SIDEBAR ========== */}
+          {/* ========== MOBILE / TABLET SIDEBAR ========== */}
           {(isMobile || isTablet) && (
             <>
               {sidebarOpen && (
@@ -941,7 +955,7 @@ const TasksPage = () => {
             </>
           )}
 
-          <div className="flex-1 space-y-3 sm:space-y-4 min-w-0">
+          <div className="min-w-0 flex-1 space-y-3 sm:space-y-4">
             {(isMobile || isTablet) && (
               <div className="flex items-center justify-between gap-2 bg-white p-2 sm:p-3 rounded-2xl border border-slate-200 shadow-sm">
                 <button
@@ -952,11 +966,22 @@ const TasksPage = () => {
                   <Menu className="h-5 w-5 text-slate-600" />
                 </button>
 
-                <h1 className="text-sm sm:text-base font-semibold text-slate-800 flex-1 truncate text-center">
+                <h1 className="text-sm sm:text-base font-semibold text-slate-800 min-w-0 flex-1 truncate text-center">
                   {selectedList?.name || "Tasks"}
                 </h1>
 
                 <div className="flex items-center gap-1">
+                  {canViewTasksDashboard && (
+                    <Link
+                      to="/tasks/dashboard"
+                      className="rounded-lg p-2 text-slate-600 transition-colors hover:bg-slate-100"
+                      aria-label={taskDashboardLabel}
+                      title={taskDashboardLabel}
+                    >
+                      <LayoutDashboard className="h-5 w-5" />
+                    </Link>
+                  )}
+
                   <button
                     onClick={handleOpenAddTask}
                     className={`p-2 rounded-lg transition-colors ${
@@ -995,6 +1020,17 @@ const TasksPage = () => {
 
             {isDesktop && (
               <div className="flex justify-end items-center gap-2">
+                {canViewTasksDashboard && (
+                  <Link
+                    to="/tasks/dashboard"
+                    className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50"
+                    title={taskDashboardLabel}
+                  >
+                    <LayoutDashboard className="h-4 w-4" />
+                    {taskDashboardLabel}
+                  </Link>
+                )}
+
                 {selectedList && (
                   <Button
                     onClick={() => setShowArchived((prev) => !prev)}

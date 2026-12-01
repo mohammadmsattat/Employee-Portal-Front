@@ -36,8 +36,9 @@
     "resetting": "Resetting..."
   },
   "navigation": {
-     "menu": "Navigation",
-  "employeePortal": "Employee Portal",
+    "menu": "Navigation",
+    "employeePortal": "Employee Portal",
+    "projects": "Projects",
     "home": "Home",
     "requests": "Requests",
     "attendance": "Attendance",
