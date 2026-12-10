@@ -1,19 +1,11 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import baseURL, { commentEndPoint } from "@/Api/GlobalData";
-
-const getCompanyId = () => localStorage.getItem("company");
-const getJWT = () => localStorage.getItem("token");
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { commentEndPoint } from "@/Api/GlobalData";
+import { baseQueryWithReauth } from "@/rtk/Auth/baseQuery";
+import { getCompanyId } from "@/rtk/session";
 
 export const commentApi = createApi({
   reducerPath: "commentApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: baseURL,
-    prepareHeaders: (headers) => {
-      const jwt = getJWT();
-      if (jwt) headers.set("Authorization", `Bearer ${jwt}`);
-      return headers;
-    },
-  }),
+  baseQuery: baseQueryWithReauth,
   tagTypes: ["Comments"],
 
   endpoints: (builder) => ({

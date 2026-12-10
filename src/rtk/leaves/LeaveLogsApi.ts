@@ -1,24 +1,18 @@
 // LeaveLogsApi.ts
-import baseURL, { leavesLogsEndPoint } from "@/Api/GlobalData";
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { leavesLogsEndPoint } from "@/Api/GlobalData";
+import { createApi } from "@reduxjs/toolkit/query/react";
 
 // ================= IMPORT TYPES =================
 import { LeaveLog, LeaveLogsResponse } from "@/rtk/interfaces";
+import { baseQueryWithReauth } from "@/rtk/Auth/baseQuery";
+import { getCompanyId } from "@/rtk/session";
 
 // ================= CONFIG =================
-const getCompanyId = () => localStorage.getItem("company");
 
 // ================= API SLICE =================
 export const leaveLogsApi = createApi({
   reducerPath: "leaveLogsApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: baseURL,
-    prepareHeaders: (headers) => {
-      const jwt = localStorage.getItem("token");
-      if (jwt) headers.set("Authorization", `Bearer ${jwt}`);
-      return headers;
-    },
-  }),
+  baseQuery: baseQueryWithReauth,
   tagTypes: ["LeaveLogs"],
   endpoints: (builder) => ({
     // ===== Get my leave logs =====
@@ -33,7 +27,6 @@ export const leaveLogsApi = createApi({
       },
       providesTags: ["LeaveLogs"],
     }),
-
 
   }),
 });

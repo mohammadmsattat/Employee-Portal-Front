@@ -1,24 +1,16 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import baseURL, { advanceTypeEndPoint } from "@/Api/GlobalData";
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { advanceTypeEndPoint } from "@/Api/GlobalData";
 import {
   AdvanceType,
   AdvanceTypesResponse,
   AdvanceTypeResponse,
 } from "../interfaces";
-
-const getJWT = () => localStorage.getItem("token");
-const getCompanyId = () => localStorage.getItem("company");
+import { baseQueryWithReauth } from "@/rtk/Auth/baseQuery";
+import { getCompanyId } from "@/rtk/session";
 
 export const advanceTypeApi = createApi({
   reducerPath: "advanceTypeApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: baseURL,
-    prepareHeaders: (headers) => {
-      const jwt = getJWT();
-      if (jwt) headers.set("Authorization", `Bearer ${jwt}`);
-      return headers;
-    },
-  }),
+  baseQuery: baseQueryWithReauth,
   tagTypes: ["AdvanceTypes"],
   endpoints: (builder) => ({
     getAllAdvanceTypes: builder.query<

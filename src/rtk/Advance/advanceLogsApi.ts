@@ -1,6 +1,7 @@
-import baseURL, { advanceLogsEndPoint } from "@/Api/GlobalData";
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { advanceLogsEndPoint } from "@/Api/GlobalData";
+import { createApi } from "@reduxjs/toolkit/query/react";
 import { IAdvanceLogsResponse } from "../interfaces";
+import { baseQueryWithReauth } from "@/rtk/Auth/baseQuery";
 
 // ================= IMPORT TYPES =================
 
@@ -10,14 +11,7 @@ const companyId = localStorage.getItem("company");
 // ================= API SLICE =================
 export const advanceLogsApi = createApi({
   reducerPath: "advanceLogsApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: baseURL,
-    prepareHeaders: (headers) => {
-      const jwt = localStorage.getItem("token");
-      if (jwt) headers.set("Authorization", `Bearer ${jwt}`);
-      return headers;
-    },
-  }),
+  baseQuery: baseQueryWithReauth,
   tagTypes: ["AdvanceLogs"],
   endpoints: (builder) => ({
     // ===== Get my advance logs =====

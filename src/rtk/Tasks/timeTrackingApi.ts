@@ -1,27 +1,13 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { createApi } from "@reduxjs/toolkit/query/react";
 
-import baseURL, { timeTrackingEndPoint } from "@/Api/GlobalData";
-
-const getJWT = () => localStorage.getItem("token");
-
-const getCompanyId = () => localStorage.getItem("company");
+import { timeTrackingEndPoint } from "@/Api/GlobalData";
+import { baseQueryWithReauth } from "@/rtk/Auth/baseQuery";
+import { getCompanyId } from "@/rtk/session";
 
 export const timeTrackingApi = createApi({
   reducerPath: "timeTrackingApi",
 
-  baseQuery: fetchBaseQuery({
-    baseUrl: baseURL,
-
-    prepareHeaders: (headers) => {
-      const jwt = getJWT();
-
-      if (jwt) {
-        headers.set("Authorization", `Bearer ${jwt}`);
-      }
-
-      return headers;
-    },
-  }),
+  baseQuery: baseQueryWithReauth,
 
   tagTypes: ["TimeLogs"],
 

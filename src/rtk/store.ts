@@ -1,4 +1,3 @@
-import { DrawerasDrawerPrimitive } from "vaul";
 // src/store/index.ts
 
 import { configureStore } from "@reduxjs/toolkit";
@@ -11,7 +10,6 @@ import { leaveRequestsApi } from "./leaves/leaveRequestsApi";
 import { leaveLogsApi } from "./leaves/LeaveLogsApi";
 import { overtimeRequestsApi } from "./Overtime/overtimeRequestsApi";
 import { overtimeTypeApi } from "./Overtime/overtimeTypeApi";
-import { overtimePolicyApi } from "./Overtime/overtimePolicies.api";
 import { advanceTypeApi } from "./Advance/advanceTypeApi";
 import { advancePolicyApi } from "./Advance/advancePolicyApi";
 import { advanceRequestApi } from "./Advance/advanceRequestApi";
@@ -41,7 +39,6 @@ export const store = configureStore({
     [leaveLogsApi.reducerPath]: leaveLogsApi.reducer,
     [overtimeRequestsApi.reducerPath]: overtimeRequestsApi.reducer,
     [overtimeTypeApi.reducerPath]: overtimeTypeApi.reducer,
-    [overtimePolicyApi.reducerPath]: overtimePolicyApi.reducer,
     [advanceTypeApi.reducerPath]: advanceTypeApi.reducer,
     [advancePolicyApi.reducerPath]: advancePolicyApi.reducer,
     [advanceRequestApi.reducerPath]: advanceRequestApi.reducer,
@@ -74,7 +71,6 @@ export const store = configureStore({
       .concat(leaveLogsApi.middleware)
       .concat(overtimeRequestsApi.middleware)
       .concat(overtimeTypeApi.middleware)
-      .concat(overtimePolicyApi.middleware)
       .concat(advanceTypeApi.middleware)
       .concat(advancePolicyApi.middleware)
       .concat(advanceRequestApi.middleware)

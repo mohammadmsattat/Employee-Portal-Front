@@ -1,21 +1,12 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import baseURL, { notificationsEndPoint } from "@/Api/GlobalData";
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { notificationsEndPoint } from "@/Api/GlobalData";
 import { Notification, NotificationsResponse } from "../interfaces";
-
-const getJWT = () => localStorage.getItem("token");
-const getCompanyId = () => localStorage.getItem("company"); 
-console.log(getJWT());
+import { baseQueryWithReauth } from "@/rtk/Auth/baseQuery";
+import { getCompanyId } from "@/rtk/session";
 
 export const NotificationsApi = createApi({
   reducerPath: "notificationsApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: baseURL,
-    prepareHeaders: (headers) => {
-      const jwt = getJWT();
-      if (jwt) headers.set("Authorization", `Bearer ${jwt}`);
-      return headers;
-    },
-  }),
+  baseQuery: baseQueryWithReauth,
   tagTypes: ["Notifications"],
   endpoints: (builder) => ({
     getMyNotifications: builder.query<

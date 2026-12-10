@@ -1,5 +1,5 @@
-import baseURL, { leavesEndPoint } from "@/Api/GlobalData";
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { leavesEndPoint } from "@/Api/GlobalData";
+import { createApi } from "@reduxjs/toolkit/query/react";
 
 // ================= IMPORT TYPES =================
 import {
@@ -7,21 +7,13 @@ import {
   LeavesResponse,
   LeaveResponse,
 } from "@/rtk/interfaces";
-
-const getJWT = () => localStorage.getItem("token");
-const getCompanyId = () => localStorage.getItem("company");
+import { baseQueryWithReauth } from "@/rtk/Auth/baseQuery";
+import { getCompanyId } from "@/rtk/session";
 
 // ================= API SLICE =================
 export const leavesApi = createApi({
   reducerPath: "leavesApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: baseURL,
-    prepareHeaders: (headers) => {
-      const jwt = getJWT();
-      if (jwt) headers.set("Authorization", `Bearer ${jwt}`);
-      return headers;
-    },
-  }),
+  baseQuery: baseQueryWithReauth,
   tagTypes: ["Leaves"],
   endpoints: (builder) => ({
     // ================= GET ALL =================
