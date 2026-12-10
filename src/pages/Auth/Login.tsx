@@ -33,7 +33,7 @@ const Login = () => {
   }
 
   return (
-    <AuthLayout title={t("login.title")} subtitle={t("login.subtitle")}>
+    <AuthLayout title={t("login.title")} subtitle={t("login.subtitle")} showCards>
       <form onSubmit={handleSubmit} className="space-y-5">
         <AuthField
           label={t("login.email")}

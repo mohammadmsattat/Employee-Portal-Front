@@ -14,7 +14,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Manrope', 'IBM Plex Sans Arabic', 'system-ui', 'sans-serif'],
+        sans: ['Manrope', 'Cairo', 'system-ui', 'sans-serif'],
       },
       fontSize: {
         display: ['2.5rem', { lineHeight: '2.75rem' }],    // 40

@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Manrope:wght@300;400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=Manrope:wght@300;400;500;600;700&display=swap");
 @import url("./App.css");
 
 @tailwind base;
@@ -118,4 +118,11 @@
   textarea {
     font-size: 16px !important;
   }
+}
+
+/* Keep autofilled fields white instead of the browser's blue block */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  transition: background-color 99999s ease-out 0s;
 }

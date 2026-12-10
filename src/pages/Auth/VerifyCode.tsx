@@ -28,7 +28,7 @@ export const VerifyCode = () => {
           placeholder={"•".repeat(CODE_LENGTH)}
           value={code}
           onChange={(e) => setCode(toDigits(e.target.value))}
-          className="text-center text-title font-bold tracking-[0.5em]"
+          className="px-12 text-center indent-[0.5em] text-title font-bold tracking-[0.5em] rtl:px-12"
         />
         <FormError message={error} />
         <AuthButton loading={verifying}>{t(verifying ? "verifyCode.verifying" : "verifyCode.verify")}</AuthButton>
