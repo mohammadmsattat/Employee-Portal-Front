@@ -1,37 +1,17 @@
 import { useState } from "react";
 import { useTopbar } from "@/hooks/Topbar/useTopbar";
 import { Link } from "react-router-dom";
-import { MobileHeaderConfig } from "@/interfaces/header";
 import NotificationsDropdown from "@/components/NotificationsDropdown";
 
-import {
-  Globe,
-  Menu,
-  Home,
-  X,
-  Clock3,
-  CalendarDays,
-  HandCoins,
-  FileText,
-  User,
-  Settings,
-} from "lucide-react";
+import { Menu, X } from "lucide-react";
+import { NAV_ITEMS } from "@/config/navigation";
+import baseURL from "@/Api/GlobalData";
 
-interface MobileHeaderProps {
-  config: MobileHeaderConfig;
-}
-
-const MobileHeader = ({ config }: MobileHeaderProps) => {
+const MobileHeader = () => {
   const {
     t,
     user,
     userName,
-    userEmail,
-    userInitials,
-    userSubtitle,
-    isActive,
-    handleLogout,
-    i18n,
   } = useTopbar();
 
   const [notificationOpen, setNotificationOpen] = useState(false);
@@ -64,48 +44,10 @@ const MobileHeader = ({ config }: MobileHeaderProps) => {
         return user.profileImage;
       }
       // Otherwise, prepend the base URL
-      return `http://localhost:8001${user.profileImage}`;
+      return `${baseURL}${user.profileImage}`;
     }
     return null;
   };
-
-  const navItems = [
-    {
-      label: t("navigation.home") || "Home",
-      to: "/",
-      icon: Home,
-    },
-    { 
-      label: t("navigation.attendance") || "Attendance", 
-      to: "/attendance", 
-      icon: Clock3 
-    },
-    { 
-      label: t("navigation.leave") || "Leave", 
-      to: "/leaves/Leaves", 
-      icon: CalendarDays 
-    },
-    {
-      label: t("navigation.advance") || "Advance",
-      to: "/advance/my-advance-requests",
-      icon: HandCoins,
-    },
-    {
-      label: t("navigation.overtime") || "Overtime",
-      to: "/overtime/my-overtime-requests",
-      icon: FileText,
-    },
-    {
-      label: t("navigation.tasks") || "Tasks",
-      to: "/tasks",
-      icon: User,
-    },
-    {
-      label: t("navigation.settings") || "Settings",
-      to: "/settings",
-      icon: Settings,
-    },
-  ];
 
   return (
  <header
@@ -160,20 +102,10 @@ const MobileHeader = ({ config }: MobileHeaderProps) => {
 
       {/* Right Side - Actions */}
       <div className="flex items-center gap-2 shrink-0">
-        {config.showLanguage && (
-          <button className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
-            <Globe className="h-3.5 w-3.5" />
-            {i18n.language.toUpperCase()}
-          </button>
-        )}
-        {config.showNotifications && (
-          <NotificationsDropdown
-            open={notificationOpen}
-            onOpenChange={(value) => {
-              setNotificationOpen(value);
-            }}
-          />
-        )}
+        <NotificationsDropdown
+          open={notificationOpen}
+          onOpenChange={setNotificationOpen}
+        />
         <button
           onClick={() => {
             setMenuOpen((prev) => !prev);
@@ -223,7 +155,7 @@ const MobileHeader = ({ config }: MobileHeaderProps) => {
 
     <div className="flex h-full flex-col p-4">
       <div>
-        {navItems.map((item) => {
+        {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
 
           return (
@@ -234,7 +166,7 @@ const MobileHeader = ({ config }: MobileHeaderProps) => {
               className="flex items-center gap-4 border-b border-slate-100 px-2 py-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
             >
               <Icon className="h-5 w-5 text-blue-600" />
-              <span>{item.label}</span>
+              <span>{t(item.labelKey)}</span>
             </Link>
           );
         })}

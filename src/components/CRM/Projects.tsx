@@ -30,7 +30,6 @@ import {
 
 import PortalCard from "@/components/portal/PortalCard";
 import { useProjects } from "@/hooks/CRM/useProjects";
-import Layout from "@/components/layout/Layout";
 import {
   ProjectStageFlow,
   projectClient,
@@ -2737,7 +2736,7 @@ const Projects = () => {
   /* ------------------------------------------------------------------------ */
 
   return (
-    <Layout>
+    <>
       <div className="min-h-screen">
         <main
           dir={rtl ? "rtl" : "ltr"}
@@ -3071,7 +3070,7 @@ const Projects = () => {
           )}
         </main>
       </div>
-    </Layout>
+    </>
   );
 };
 

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { CheckCircle2, FileText, Plus, LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import Layout from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
 import AddOvertimeRequestModal from "./RequestOvertimeModal";
 import ManagerOvertimeRequests from "./ManagerOvertimeRequests";
@@ -73,7 +72,7 @@ const OvertimePage = () => {
   }, [canApproveOvertime, t]);
 
   return (
-    <Layout>
+    <>
       <div className="min-h-screen">
         <div className="mx-auto max-w-7xl px-2 py-3 sm:px-6 sm:py-6 lg:px-8">
           {/* Header Section */}
@@ -182,9 +181,9 @@ const OvertimePage = () => {
           {/* Content */}
           <div>
             {activeTab === "my" ? (
-              <MyOvertimeRequests embedded />
+              <MyOvertimeRequests />
             ) : (
-              <ManagerOvertimeRequests embedded highlightId={highlightId} />
+              <ManagerOvertimeRequests highlightId={highlightId} />
             )}
           </div>
         </div>
@@ -194,7 +193,7 @@ const OvertimePage = () => {
         isOpen={isOvertimeModalOpen}
         onClose={() => setOvertimeModalOpen(false)}
       />
-    </Layout>
+    </>
   );
 };
 

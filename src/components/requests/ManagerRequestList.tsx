@@ -15,7 +15,6 @@ import {
   CheckCircle2,
   Clock,
 } from "lucide-react";
-import Layout from "@/components/layout/Layout";
 import PortalCard from "@/components/portal/PortalCard";
 import StatusBadge from "@/components/portal/StatusBadge";
 import LoadingFull from "@/components/ui/LoadingSkeleton";
@@ -54,7 +53,6 @@ export type ManagerRequestListProps<T extends Request> = {
   noun: string;
   icon: LucideIcon;
   t: (key: string) => string;
-  embedded?: boolean;
   highlightId?: string | null;
   requests: T[];
   isLoading: boolean;
@@ -83,7 +81,6 @@ export function ManagerRequestList<T extends Request>({
   noun,
   icon: Icon,
   t,
-  embedded = false,
   highlightId,
   requests,
   isLoading,
@@ -133,26 +130,12 @@ export function ManagerRequestList<T extends Request>({
   };
 
   if (isLoading) {
-    const loader = (
-      <LoadingFull titleLines={2} cardLines={4} className="min-h-[60vh]" />
-    );
-    return embedded ? loader : <Layout>{loader}</Layout>;
+    return <LoadingFull titleLines={2} cardLines={4} className="min-h-[60vh]" />;
   }
 
-  const content = (
+  return (
     <>
       <div className="space-y-6">
-        {!embedded && (
-          <div>
-            <h1 className="text-2xl font-bold text-portal-header">
-              {t(`${tKey}.title`)}
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              {t(`${tKey}.subtitle`)}
-            </p>
-          </div>
-        )}
-
         {/* Summary Cards */}
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <SummaryCard
@@ -486,8 +469,6 @@ export function ManagerRequestList<T extends Request>({
       {children}
     </>
   );
-
-  return embedded ? content : <Layout>{content}</Layout>;
 }
 
 // ============= Sub-Components =============

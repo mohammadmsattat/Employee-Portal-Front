@@ -11,7 +11,6 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 
-import Layout from "@/components/layout/Layout";
 import { useTopbar } from "@/hooks/Topbar/useTopbar";
 import TasksTableView from "@/components/Tasks/TasksTableView";
 import TasksTableViewMobile from "@/components/Tasks/mobile/TasksTableView.mobile";
@@ -907,7 +906,7 @@ const TasksPage = () => {
   };
 
   return (
-    <Layout>
+    <>
       <div className="mx-auto max-w-7xl px-2 py-3 sm:px-6 sm:py-6 lg:px-8 w-full">
         <div className="flex h-full min-w-0 gap-2 sm:gap-4">
           {/* ========== SIDEBAR  ========== */}
@@ -1292,7 +1291,7 @@ const TasksPage = () => {
       <GlobalTaskTimer
         tasksMap={Object.fromEntries(tasks.map((t) => [t._id, t.title]))}
       />
-    </Layout>
+    </>
   );
 };
 

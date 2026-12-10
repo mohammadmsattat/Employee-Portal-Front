@@ -31,8 +31,7 @@ const Bottombar = ({
     const path = location.pathname;
 
     if (path === "/") return "home";
-    if (path.startsWith("/profile") || path.startsWith("/settings"))
-      return "profile";
+    if (path.startsWith("/profile")) return "profile";
 
     return "";
   }, [location.pathname]);

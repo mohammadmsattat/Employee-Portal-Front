@@ -2,7 +2,6 @@ import { Bell, CheckCheck, Clock3, FileText, CalendarDays } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import Layout from "@/components/layout/Layout";
 
 import {
   useGetMyNotificationsQuery,
@@ -77,7 +76,7 @@ const NotificationsPage = () => {
   };
 
   return (
-    <Layout>
+    <>
       <div className="space-y-6">
         {/* HERO */}
         <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_20px_45px_rgba(15,23,42,0.06)]">
@@ -178,7 +177,7 @@ const NotificationsPage = () => {
           ))}
         </section>
       </div>
-    </Layout>
+    </>
   );
 };
 

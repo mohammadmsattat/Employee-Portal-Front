@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
-import Layout from "@/components/layout/Layout";
 import LoadingFull from "@/components/ui/LoadingSkeleton";
 
 // Import hooks
@@ -191,13 +190,13 @@ const Attendance = () => {
   // ===== Loading State =====
   if (!signedIn || attendance.isLoading) {
     return (
-      <Layout>
+      <>
         <LoadingFull
           titleLines={signedIn ? 2 : 1}
           cardLines={signedIn ? 4 : 2}
           className="min-h-[60vh]"
         />
-      </Layout>
+      </>
     );
   }
 
@@ -205,7 +204,7 @@ const Attendance = () => {
     formatDate(date.toISOString().split("T")[0], i18n.language);
 
   return (
-    <Layout>
+    <>
       <div className="min-h-screen">
         <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
           <div className="space-y-6">
@@ -258,7 +257,7 @@ const Attendance = () => {
           </div>
         </div>
       </div>
-    </Layout>
+    </>
   );
 };
 

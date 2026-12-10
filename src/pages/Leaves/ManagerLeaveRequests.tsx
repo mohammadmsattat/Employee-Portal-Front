@@ -1,4 +1,3 @@
-import Layout from "@/components/layout/Layout";
 import PortalCard from "@/components/portal/PortalCard";
 import StatusBadge from "@/components/portal/StatusBadge";
 import {
@@ -60,7 +59,7 @@ const ManagerLeaveRequests = () => {
     );
 
   return (
-    <Layout>
+    <>
       <div className="space-y-6">
         {/* Header */}
         <div className="text-start">
@@ -324,7 +323,7 @@ const ManagerLeaveRequests = () => {
         setPerPage={isMobile ? undefined : setLimit}
         className="mt-4"
       />
-    </Layout>
+    </>
   );
 };
 

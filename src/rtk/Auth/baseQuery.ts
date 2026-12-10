@@ -13,20 +13,6 @@ const rawBaseQuery = fetchBaseQuery({
   credentials: "include", // send the session cookie
 });
 
-// ---------- مسح الجلسة ----------
-const clearSession = () => {
-  [
-    "token",
-    "staffToken",
-    "sessionExpiresAt",
-    "user",
-    "company",
-    "location",
-    "group",
-    "refreshToken",
-  ].forEach((k) => localStorage.removeItem(k));
-};
-
 // ---------- الغلاف اللي يلتقط الـ 401 ----------
 export const baseQueryWithReauth: BaseQueryFn<
   string | FetchArgs,
@@ -37,9 +23,8 @@ export const baseQueryWithReauth: BaseQueryFn<
 
   // نلتقط فقط 401 (توكن باطل أو منتهي)
   if (result.error?.status === 401) {
-    clearSession();
-
-    // إطلاق الحدث فقط (الواجهة هي التي ستتولى إظهار الـ Modal)
+    // The popup's button clears the session (endSession). Clearing it here
+    // would redirect to login before the popup is seen.
     window.dispatchEvent(new CustomEvent("session-expired"));
   }
 

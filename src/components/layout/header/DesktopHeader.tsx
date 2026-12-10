@@ -5,31 +5,18 @@ import { useTopbar } from "@/hooks/Topbar/useTopbar";
 import NotificationsDropdown from "@/components/NotificationsDropdown";
 import logo from "../../../../public/logo.png";
 
-import {
-  CalendarDays,
-  Clock3,
-  FileText,
-  HandCoins,
-  Home,
-  User,
-  LogOut,
-  LayoutDashboard,
-  FolderKanban, // ← جديد
-} from "lucide-react";
+import { User, LogOut } from "lucide-react";
+import { NAV_ITEMS } from "@/config/navigation";
 
 const DesktopHeader = () => {
   const {
     t,
-    user,
     userName,
     userEmail,
     userInitials,
-    userSubtitle,
     isActive,
     handleLogout,
   } = useTopbar();
-
-  const isWorkspaceOwner = user?.isWorkspaceOwner || false;
 
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
@@ -53,34 +40,6 @@ const DesktopHeader = () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
-
-  const navItems = [
-    { label: t("navigation.home"), to: "/", icon: Home },
-    { label: t("navigation.attendance"), to: "/attendance", icon: Clock3 },
-    { label: t("navigation.leave"), to: "/leaves/Leaves", icon: CalendarDays },
-    {
-      label: t("navigation.overtime"),
-      to: "/overtime/my-overtime-requests",
-      icon: FileText,
-    },
-    {
-      label: t("navigation.advance"),
-      to: "/advance/my-advance-requests",
-      icon: HandCoins,
-    },
-    {
-      label: t("navigation.tasks"),
-      to: "/tasks",
-      icon: User,
-    },
-
-    // ← جديد: Projects
-    {
-      label: t("navigation.projects"),
-      to: "/projects",
-      icon: FolderKanban,
-    },
-  ];
 
   return (
     <>
@@ -108,7 +67,7 @@ const DesktopHeader = () => {
 
           {/* NAVIGATION */}
           <nav className="flex items-center justify-center gap-1 lg:gap-2">
-            {navItems.map((item) => {
+            {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.to);
 
@@ -125,7 +84,7 @@ const DesktopHeader = () => {
                 `}
                 >
                   <Icon className="h-4 w-4 shrink-0 " />
-                  <span className="hidden lg:inline ">{item.label}</span>
+                  <span className="hidden lg:inline ">{t(item.labelKey)}</span>
                 </Link>
               );
             })}

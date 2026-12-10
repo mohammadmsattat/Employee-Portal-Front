@@ -2,7 +2,6 @@ import { Calendar, CalendarDays, Clock3, FileText, TimerReset } from "lucide-rea
 import { MyRequestList } from "@/components/requests/MyRequestList";
 import { useMyOvertimes } from "@/hooks/Overtime/useMyOvertimes";
 import { formatDate, formatDateTime } from "@/lib/format";
-import AddOvertimeRequestModal from "./RequestOvertimeModal";
 
 type Overtime = ReturnType<typeof useMyOvertimes>["requests"][number];
 
@@ -20,17 +19,13 @@ const typeIcon = (typeKey = "") => {
   return <TimerReset className="h-5 w-5" />;
 };
 
-const MyOvertimeRequests = ({ embedded = false }: { embedded?: boolean }) => {
+const MyOvertimeRequests = () => {
   const list = useMyOvertimes();
-  const { t } = list;
-
   return (
     <MyRequestList<Overtime>
-      embedded={embedded}
       {...list}
       tKey="myOvertimeRequestsPage"
       icon={TimerReset}
-      createLabel={t("buttons.newOvertimeRequest")}
       summaryTitle="Overtime Summary"
       totalLabel="Total Hours"
       searchPlaceholder="Search by type or date..."
@@ -59,7 +54,6 @@ const MyOvertimeRequests = ({ embedded = false }: { embedded?: boolean }) => {
         { label: "Start", value: formatDateTime(r.startTime) },
         { label: "End", value: formatDateTime(r.endTime) },
       ]}
-      renderCreateModal={(close) => <AddOvertimeRequestModal isOpen onClose={close} />}
     />
   );
 };

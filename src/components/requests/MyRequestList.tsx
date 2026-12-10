@@ -1,9 +1,7 @@
 // An employee's own requests: filters, history table, period summary and phone cards.
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import type { TFunction } from "i18next";
 import {
-  ArrowLeft,
   BarChart3,
   CheckCircle2,
   ChevronDown,
@@ -12,15 +10,12 @@ import {
   Clock,
   FileText,
   Filter,
-  Plus,
   Search,
   X,
   type LucideIcon,
 } from "lucide-react";
-import Layout from "@/components/layout/Layout";
 import PortalCard from "@/components/portal/PortalCard";
 import StatusBadge from "@/components/portal/StatusBadge";
-import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import LoadingFull from "@/components/ui/LoadingSkeleton";
 import { MobileCard, MobileCardContent, MobileCardHeader, MobileCardValue } from "@/components/ui/MobileCard";
@@ -34,12 +29,10 @@ type Column<T> = { label: string; icon: LucideIcon; cell: (req: T) => React.Reac
 type Field = { label: string; value: React.ReactNode; wide?: boolean };
 
 export type MyRequestListProps<T extends Request> = {
-  embedded?: boolean;
   /** Translation block, e.g. "myOvertimeRequestsPage". */
   tKey: string;
   t: TFunction;
   icon: LucideIcon;
-  createLabel: string;
   summaryTitle: string;
   totalLabel: string;
   searchPlaceholder: string;
@@ -69,15 +62,12 @@ export type MyRequestListProps<T extends Request> = {
   getCardIcon: (req: T) => React.ReactNode;
   getCardSubtitle: (req: T) => React.ReactNode;
   getDetails: (req: T) => Field[];
-  renderCreateModal: (close: () => void) => React.ReactNode;
 };
 
 export function MyRequestList<T extends Request>({
-  embedded = false,
   tKey,
   t,
   icon: Icon,
-  createLabel,
   summaryTitle,
   totalLabel,
   searchPlaceholder,
@@ -100,9 +90,7 @@ export function MyRequestList<T extends Request>({
   getCardIcon,
   getCardSubtitle,
   getDetails,
-  renderCreateModal,
 }: MyRequestListProps<T>) {
-  const [isModalOpen, setModalOpen] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -186,10 +174,7 @@ export function MyRequestList<T extends Request>({
           ? `${formatDate(customStart)} - ${formatDate(customEnd)}`
           : "All Time";
 
-  if (isLoading) {
-    const loader = <LoadingFull titleLines={1} cardLines={4} className="min-h-[40vh]" />;
-    return embedded ? loader : <Layout>{loader}</Layout>;
-  }
+  if (isLoading) return <LoadingFull titleLines={1} cardLines={4} className="min-h-[40vh]" />;
 
   const chip = (active: boolean) =>
     cn(
@@ -213,33 +198,8 @@ export function MyRequestList<T extends Request>({
   );
   const headClass = "text-center text-[10px] font-semibold text-slate-400 uppercase tracking-wider py-2.5";
 
-  const content = (
-    <>
+  return (
       <div className="space-y-5">
-        {!embedded && (
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3">
-              <Button variant="ghost" size="icon" asChild className="rounded-lg hidden md:flex">
-                <Link to="/">
-                  <ArrowLeft className="h-5 w-5" />
-                </Link>
-              </Button>
-              <div>
-                <h1 className="text-xl font-bold tracking-tight text-slate-900">{t(`${tKey}.title`)}</h1>
-                <p className="text-sm text-slate-500">{t(`${tKey}.subtitle`)}</p>
-              </div>
-            </div>
-
-            <Button
-              onClick={() => setModalOpen(true)}
-              className="h-10 rounded-lg bg-blue-600 px-4 font-medium text-white shadow-lg hover:bg-blue-700 transition-all"
-            >
-              <Plus className="h-4 w-4 mr-1.5" />
-              {createLabel}
-            </Button>
-          </div>
-        )}
-
         {/* Filters */}
         <PortalCard className="!p-0 overflow-hidden">
           <div className="flex items-center gap-2 pr-5">
@@ -542,12 +502,7 @@ export function MyRequestList<T extends Request>({
           )}
         </div>
       </div>
-
-      {!embedded && isModalOpen && renderCreateModal(() => setModalOpen(false))}
-    </>
   );
-
-  return embedded ? content : <Layout>{content}</Layout>;
 }
 
 const STAT_COLORS = {

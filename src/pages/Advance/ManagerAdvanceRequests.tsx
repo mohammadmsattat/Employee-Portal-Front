@@ -7,7 +7,6 @@ import type { AdvanceRequest } from "@/rtk/interfaces";
 import ManagerAdvanceRequestModal from "./ManagerAdvanceRequestModal";
 
 interface ManagerAdvanceRequestsProps {
-  embedded?: boolean;
   highlightId?: string | null;
 }
 

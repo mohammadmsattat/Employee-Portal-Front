@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { CheckCircle2, FileText, LucideIcon, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import Layout from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
 import AddAdvanceRequestModal from "./AddAdvanceRequestModal";
 import ManagerAdvanceRequests from "./ManagerAdvanceRequests";
@@ -74,7 +73,7 @@ const AdvancePage = () => {
   }, [canApproveAdvances, t]);
 
   return (
-    <Layout>
+    <>
       <div className="min-h-screen">
         <div className="mx-auto max-w-7xl px-2 py-3 sm:px-6 sm:py-6 lg:px-8">
           {/* Header Section */}
@@ -183,9 +182,9 @@ const AdvancePage = () => {
           {/* Content */}
           <div>
             {activeTab === "my" ? (
-              <MyAdvanceRequests embedded />
+              <MyAdvanceRequests />
             ) : (
-              <ManagerAdvanceRequests embedded highlightId={highlightId} />
+              <ManagerAdvanceRequests highlightId={highlightId} />
             )}
           </div>
         </div>
@@ -195,7 +194,7 @@ const AdvancePage = () => {
         isOpen={isAdvanceModalOpen}
         onClose={() => setAdvanceModalOpen(false)}
       />
-    </Layout>
+    </>
   );
 };
 

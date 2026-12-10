@@ -24,7 +24,6 @@ import {
   PackageCheck,
 } from "lucide-react";
 
-import Layout from "@/components/layout/Layout";
 import PortalCard from "@/components/portal/PortalCard";
 
 import { useProjects } from "@/hooks/CRM/useProjects";
@@ -1230,7 +1229,7 @@ export default function ProjectDetails() {
   // ====================================================
 
   return (
-    <Layout>
+    <>
       <main
         dir="ltr"
         className="mx-auto w-full max-w-[1500px] min-w-0 space-y-3 px-3 py-4 sm:px-5 sm:py-5"
@@ -2470,6 +2469,6 @@ export default function ProjectDetails() {
           </>
         )}
       </main>
-    </Layout>
+    </>
   );
 }

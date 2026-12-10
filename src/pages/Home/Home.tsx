@@ -1,6 +1,7 @@
 import { useAttendance } from "@/hooks/Attendance/useAttendance";
 import { useHome } from "@/hooks/home/useHome";
-import Layout from "@/components/layout/Layout";
+import { useOutletContext } from "react-router-dom";
+import type { LayoutContext } from "@/components/layout/Layout";
 import {
   Clock3,
   FileText,
@@ -23,14 +24,8 @@ const leaveTypeLabels: Record<string, string> = {
   paternity: "Paternity Leave",
 };
 
-const openAttendanceModal = () => {
-  const attendanceButton = document.querySelector(
-    "[data-attendance-trigger]",
-  ) as HTMLButtonElement | null;
-  attendanceButton?.click();
-};
-
 const Home = () => {
+  const { openAttendanceModal } = useOutletContext<LayoutContext>();
   const { user, leaveBalances, pendingRequests, t, isRemoteAttendance } =
     useHome();
 
@@ -68,7 +63,7 @@ const Home = () => {
   };
 
   return (
-    <Layout>
+    <>
       <div className="min-h-screen">
         <div className="mx-auto max-w-7xl px-2 py-3 sm:px-6 sm:py-6 lg:px-8">
           {/* Header Section */}
@@ -318,7 +313,7 @@ const Home = () => {
           </div>
         </div>
       </div>
-    </Layout>
+    </>
   );
 };
 

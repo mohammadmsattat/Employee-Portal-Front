@@ -14,7 +14,6 @@ import {
   GraduationCap,
   LogOut,
 } from "lucide-react";
-import Layout from "@/components/layout/Layout";
 import PortalCard from "@/components/portal/PortalCard";
 
 import { Button } from "@/components/ui/button";
@@ -43,7 +42,7 @@ const Profile = () => {
   const avatarUrl = user.profileImage || null;
 
   return (
-    <Layout>
+    <>
       <div className="mx-auto max-w-4xl space-y-5">
         {/* top back area */}
         <div className="hidden sm:flex items-center justify-between gap-3">
@@ -306,7 +305,7 @@ const Profile = () => {
           </ProfileSectionCard>
         </div>
       </div>
-    </Layout>
+    </>
   );
 };
 

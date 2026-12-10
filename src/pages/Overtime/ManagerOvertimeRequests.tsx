@@ -7,7 +7,6 @@ import type { OvertimeRequest } from "@/rtk/interfaces";
 import ManagerOvertimeRequestModal from "./ManagerOvertimeRequestModal";
 
 interface ManagerOvertimeRequestsProps {
-  embedded?: boolean;
   highlightId?: string | null;
 }
 

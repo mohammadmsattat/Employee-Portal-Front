@@ -37,14 +37,6 @@ import { getSessionExpiry } from "@/rtk/session";
 
 const queryClient = new QueryClient();
 
-// GlobalDashboard used to sit outside the portal layout.
-// Keep it inside the same layout as TasksPage so headers stay consistent.
-const TasksDashboardPage = () => (
-  <Layout>
-    <GlobalDashboard />
-  </Layout>
-);
-
 const AUTH_PATHS = [
   "/login",
   "/forgot-password",
@@ -101,38 +93,42 @@ const AppRoutes = () => {
         <Route path="/new-password" element={<NewPassword />} />
 
         <Route element={<PrivateRoute />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/leaves/Leaves" element={<LeavesPage />} />
-          <Route
-            path="/leaves/manager-leave-requests"
-            element={<ManagerLeaveRequests />}
-          />
-          <Route
-            path="/overtime/my-overtime-requests"
-            element={<OvertimePage />}
-          />
-          <Route
-            path="/advance/my-advance-requests"
-            element={<AdvancePage />}
-          />
-          <Route path="/notifications" element={<NotificationsPage />} />
-          <Route path="/attendance" element={<Attendance />} />
-          <Route path="/profile" element={<Profile />} />
+          <Route element={<Layout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/leaves/Leaves" element={<LeavesPage />} />
+            <Route
+              path="/leaves/manager-leave-requests"
+              element={<ManagerLeaveRequests />}
+            />
+            <Route
+              path="/overtime/my-overtime-requests"
+              element={<OvertimePage />}
+            />
+            <Route
+              path="/advance/my-advance-requests"
+              element={<AdvancePage />}
+            />
+            <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="/attendance" element={<Attendance />} />
+            <Route path="/profile" element={<Profile />} />
 
-          {/* Task management and its own dashboard */}
-          <Route path="/tasks" element={<TasksPage />} />
-          <Route path="/tasks/dashboard" element={<TasksDashboardPage />} />
-          <Route
-            path="/dashboard"
-            element={<Navigate to="/tasks/dashboard" replace />}
-          />
+            {/* Task management and its own dashboard */}
+            <Route path="/tasks" element={<TasksPage />} />
+            <Route path="/tasks/dashboard" element={<GlobalDashboard />} />
+            <Route
+              path="/dashboard"
+              element={<Navigate to="/tasks/dashboard" replace />}
+            />
+
+            <Route path="/projects" element={<Projects />} />
+            <Route path="/projects/:projectId" element={<ProjectDetails />} />
+          </Route>
+
+          {/* Full screen, without the portal layout */}
           <Route
             path="/workspace/:workspaceId/dashboard"
             element={<WorkspaceDashboard />}
           />
-
-          <Route path="/projects" element={<Projects />} />
-          <Route path="/projects/:projectId" element={<ProjectDetails />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />

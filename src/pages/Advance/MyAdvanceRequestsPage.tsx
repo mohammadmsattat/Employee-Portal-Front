@@ -2,7 +2,6 @@ import { Calendar, FileText, HandCoins } from "lucide-react";
 import { MyRequestList } from "@/components/requests/MyRequestList";
 import { useMyAdvanceRequests } from "@/hooks/Advance/useMyAdvanceRequests";
 import { formatDate } from "@/lib/format";
-import AddAdvanceRequestModal from "./AddAdvanceRequestModal";
 
 type Advance = ReturnType<typeof useMyAdvanceRequests>["requests"][number];
 
@@ -13,17 +12,13 @@ const getValue = (r: Advance) => r.amount || 0;
 const formatValue = (amount: number) => `$${amount.toFixed(2)}`;
 const EXTRA_STATUSES = [{ value: "paid", label: "Paid" }];
 
-const MyAdvanceRequests = ({ embedded = false }: { embedded?: boolean }) => {
+const MyAdvanceRequests = () => {
   const list = useMyAdvanceRequests();
-  const { t } = list;
-
   return (
     <MyRequestList<Advance>
-      embedded={embedded}
       {...list}
       tKey="myAdvanceRequestsPage"
       icon={HandCoins}
-      createLabel={t("myAdvanceRequestsPage.newRequest")}
       summaryTitle="Advance Summary"
       totalLabel="Total Amount"
       searchPlaceholder="Search by type or amount..."
@@ -52,7 +47,6 @@ const MyAdvanceRequests = ({ embedded = false }: { embedded?: boolean }) => {
         { label: "Installments", value: r.installments || "-" },
         { label: "Date", value: formatDate(r.createdAt), wide: true },
       ]}
-      renderCreateModal={(close) => <AddAdvanceRequestModal isOpen onClose={close} />}
     />
   );
 };

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Plus, FileText, CheckCircle2 } from "lucide-react";
-import Layout from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
 import AddLeaveRequestModal from "./AddLeavesRequestModal";
 import MyLeavesPanel from "./MyLeavesPanel";
@@ -54,7 +53,7 @@ const LeavesPage = () => {
   }, [canApproveLeaves]);
 
   return (
-    <Layout>
+    <>
       <div className="min-h-screen">
         <div className="mx-auto max-w-7xl px-2 py-3 sm:px-6 sm:py-6 lg:px-8">
           {/* Header Section */}
@@ -171,7 +170,7 @@ const LeavesPage = () => {
         isOpen={isLeaveModalOpen}
         onClose={() => setLeaveModalOpen(false)}
       />
-    </Layout>
+    </>
   );
 };
 

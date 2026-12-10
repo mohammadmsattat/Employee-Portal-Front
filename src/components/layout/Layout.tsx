@@ -1,4 +1,5 @@
-import { useState, type ReactNode, isValidElement, cloneElement } from "react";
+import { useState } from "react";
+import { Outlet } from "react-router-dom";
 import AppHeader from "./header/AppHeader";
 import Bottombar from "./Bottombar";
 import AddAdvanceRequestModal from "@/pages/Advance/AddAdvanceRequestModal";
@@ -8,11 +9,12 @@ import AttendanceActionModal from "@/components/attendance/AttendanceActionModal
 import { useAttendance } from "@/hooks/Attendance/useAttendance";
 import { useTranslation } from "react-i18next";
 
-interface LayoutProps {
-  children: ReactNode;
-}
+// What pages can ask of the layout, via useOutletContext
+export type LayoutContext = {
+  openAttendanceModal: () => void;
+};
 
-const Layout = ({ children }: LayoutProps) => {
+const Layout = () => {
   const { t } = useTranslation();
 
   const [leaveOpen, setLeaveOpen] = useState(false);
@@ -55,11 +57,13 @@ const Layout = ({ children }: LayoutProps) => {
         <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-80 bg-[linear-gradient(180deg,rgba(37,99,235,0.12),rgba(244,247,251,0))]" />
 
         <div className="mx-auto max-w-7xl">
-          {isValidElement<{ openAttendanceModal?: () => void }>(children)
-            ? cloneElement(children, {
+          <Outlet
+            context={
+              {
                 openAttendanceModal: () => setAttendanceOpen(true),
-              })
-            : children}
+              } satisfies LayoutContext
+            }
+          />
         </div>
       </main>
 
@@ -89,13 +93,6 @@ const Layout = ({ children }: LayoutProps) => {
         setMode={setMode}
         status={status}
         t={t}
-      />
-
-      <button
-        hidden
-        type="button"
-        data-attendance-trigger
-        onClick={() => setAttendanceOpen(true)}
       />
 
       {leaveOpen && (
