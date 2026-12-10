@@ -76,12 +76,8 @@ const AttachmentSection = ({
     const url = `${baseURL}/api/lists/${listId}/tasks/${taskId}/attachments/${attachment._id}/preview`;
 
     try {
-      const token = localStorage.getItem("token");
-
       const response = await fetch(url, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: "include",
       });
 
       if (!response.ok) {
@@ -106,12 +102,8 @@ const AttachmentSection = ({
     const url = `${baseURL}/api/lists/${listId}/tasks/${taskId}/attachments/${attachment._id}/download`;
 
     try {
-      const token = localStorage.getItem("token");
-
       const response = await fetch(url, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: "include",
       });
 
       if (!response.ok) {

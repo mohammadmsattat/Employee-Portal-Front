@@ -11,14 +11,11 @@ async function patch(path: string, body: Record<string, string>) {
   if (!base) {
     throw new Error("Portal project mutation API is not configured.");
   }
-  const token =
-    localStorage.getItem("staffToken") || localStorage.getItem("token");
-  if (!token) throw new Error("Staff authentication required.");
   const response = await fetch(`${base}${path}`, {
     method: "PATCH",
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify(body),
   });

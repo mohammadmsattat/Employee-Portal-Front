@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useHrLoginMutation } from "@/rtk/Auth/AuthApi";
 import { LoginRequest } from "@/interfaces";
 import { useTranslation } from "react-i18next";
+import { startSession } from "@/rtk/session";
 
 const AUTH_ERROR_MESSAGES = {
   INVALID_CREDENTIALS: "Incorrect email or password",
@@ -48,14 +49,7 @@ export const useLogin = () => {
   };
 
   const saveLoginData = (data: any) => {
-    localStorage.setItem("token", data.token);
-    localStorage.setItem("user", JSON.stringify(data.data));
-    localStorage.setItem("company", data.data.companyId);
-    localStorage.setItem(
-      "location",
-      JSON.stringify(data.data.groupId?.locationId || null),
-    );
-    localStorage.setItem("group", JSON.stringify(data.data.groupId || null));
+    startSession(data.data, data.token);
 
     // ✅ إطلاق حدث إشعار بتسجيل الدخول بنجاح لإغلاق المودال
     window.dispatchEvent(new CustomEvent("login-success"));

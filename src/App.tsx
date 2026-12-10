@@ -34,6 +34,7 @@ import { SessionExpiredModal } from "./components/SessionExpiredModal";
 import Projects from "./components/CRM/Projects";
 import ProjectDetails from "./components/CRM/ProjectDetails";
 import Layout from "./components/layout/Layout";
+import { getSessionExpiry } from "@/rtk/session";
 
 const queryClient = new QueryClient();
 
@@ -62,30 +63,21 @@ const AppRoutes = () => {
       return;
     }
 
-    const token =
-      localStorage.getItem("staffToken") || localStorage.getItem("token");
+    const expiresAt = getSessionExpiry();
 
-    if (!token) return;
+    if (!expiresAt) return;
 
     let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeLeft = expiresAt - Date.now();
 
-    try {
-      const payload = JSON.parse(atob(token.split(".")[1]));
-      const expiryTime = payload.exp * 1000;
-      const timeLeft = expiryTime - Date.now();
-
-      if (timeLeft <= 0) {
-        setIsSessionExpired(true);
-        queryClient.clear();
-      } else {
-        timer = setTimeout(() => {
-          setIsSessionExpired(true);
-          queryClient.clear();
-        }, timeLeft);
-      }
-    } catch {
+    if (timeLeft <= 0) {
       setIsSessionExpired(true);
       queryClient.clear();
+    } else {
+      timer = setTimeout(() => {
+        setIsSessionExpired(true);
+        queryClient.clear();
+      }, timeLeft);
     }
 
     const handleSessionExpired = () => setIsSessionExpired(true);

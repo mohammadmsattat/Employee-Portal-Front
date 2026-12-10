@@ -26,9 +26,10 @@ import {
   type Period,
   type FingerprintRecord,
 } from "@/lib/attendanceCalculator";
+import { hasSession } from "@/rtk/session";
 
 const Attendance = () => {
-  const token = localStorage.getItem("token");
+  const signedIn = hasSession();
 
   const { i18n } = useTranslation();
 
@@ -188,12 +189,12 @@ const Attendance = () => {
   ]);
 
   // ===== Loading State =====
-  if (!token || attendance.isLoading) {
+  if (!signedIn || attendance.isLoading) {
     return (
       <Layout>
         <LoadingFull
-          titleLines={token ? 2 : 1}
-          cardLines={token ? 4 : 2}
+          titleLines={signedIn ? 2 : 1}
+          cardLines={signedIn ? 4 : 2}
           className="min-h-[60vh]"
         />
       </Layout>

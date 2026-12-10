@@ -11,6 +11,8 @@ import { useGetMyOvertimeRequestsQuery } from "@/rtk/Overtime/overtimeRequestsAp
 
 import { IUser, LEAVE_REQUEST_STATUS } from "@/interfaces";
 import { calculateLeaveBalances } from "@/lib/leaveBalance";
+import baseURL from "@/Api/GlobalData";
+import { hasSession, startSession } from "@/rtk/session";
 
 const ERP_ORIGINS = [
   "https://sy.smartinb.ai",
@@ -209,9 +211,8 @@ export const useHome = () => {
 
   // ===== Listen for Login Messages =====
   useEffect(() => {
-    const storedToken = localStorage.getItem("token");
     const storedUser = localStorage.getItem("user");
-    if (storedToken && storedUser) {
+    if (hasSession() && storedUser) {
       const parsedUser = JSON.parse(storedUser);
       setUser(parsedUser);
 
@@ -224,14 +225,23 @@ export const useHome = () => {
       }
     }
 
-    const handler = (event: MessageEvent) => {
+    const handler = async (event: MessageEvent) => {
       // Only the ERP dashboard may sign a user in this way
       if (!ERP_ORIGINS.includes(event.origin)) return;
 
       if (event.data?.type === "STAFF_LOGIN_TOKEN") {
-        localStorage.setItem("token", event.data.token);
-        localStorage.setItem("user", JSON.stringify(event.data.user));
-        setUser(event.data.user);
+        const { token, user: staff } = event.data;
+
+        // Swap the token for the session cookie
+        const res = await fetch(`${baseURL}/api/hrauth/session`, {
+          method: "POST",
+          credentials: "include",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) return;
+
+        startSession(staff, token);
+        setUser(staff);
 
         setTimeout(() => {
           refetchLeaveTypes();

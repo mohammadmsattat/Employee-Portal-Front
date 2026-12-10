@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useHrSwitchCompanyMutation } from "@/rtk/Auth/AuthApi";
 import { Building2, ChevronRight, Briefcase, Check, Loader2, ArrowLeft, Users, Building, Shield } from 'lucide-react';
 import { toast } from 'sonner';
+import { startSession } from "@/rtk/session";
 
 interface Company {
   companyId: string;
@@ -24,17 +25,6 @@ export const SelectCompany: React.FC<SelectCompanyProps> = ({ companies, selecti
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
   const [hoveredCompanyId, setHoveredCompanyId] = useState<string | null>(null);
 
-  const saveLoginData = (res: any) => {
-    localStorage.setItem("token", res.token);
-    localStorage.setItem("user", JSON.stringify(res.data));
-    localStorage.setItem("company", res.data.companyId);
-    localStorage.setItem(
-      "location",
-      JSON.stringify(res.data.groupId?.locationId || null),
-    );
-    localStorage.setItem("group", JSON.stringify(res.data.groupId || null));
-  };
-
   const handleSelectCompany = async (staffId: string, companyId: string) => {
     setSelectedCompanyId(companyId);
     
@@ -46,7 +36,7 @@ export const SelectCompany: React.FC<SelectCompanyProps> = ({ companies, selecti
       }).unwrap();
 
       if (res.token && res.data) {
-        saveLoginData(res);
+        startSession(res.data, res.token);
         window.location.replace("/");
       }
     } catch (err: any) {
