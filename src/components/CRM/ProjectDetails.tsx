@@ -1,9 +1,7 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { Link, useParams, useSearchParams } from "react-router-dom";
-
-import { useTranslation } from "react-i18next";
 
 import {
   AlertCircle,
@@ -21,6 +19,9 @@ import {
   LayoutDashboard,
   Lock,
   Flag,
+  ArrowRight,
+  CheckCircle2,
+  PackageCheck,
 } from "lucide-react";
 
 import Layout from "@/components/layout/Layout";
@@ -53,18 +54,22 @@ import type {
 } from "./ProjectExecution";
 
 import ProjectStageTasks from "./ProjectStageTasks";
+import ProjectMonitoring from "./ProjectMonitoring";
+
+import StageTransition, {
+  getTransitionPlan,
+  getApiErrorMessage,
+} from "./StageTransition";
 
 import type { StageContext } from "./ProjectStageTasks";
 
-import {
-  portalProjectMutationsEnabled,
-  updatePortalProjectStatus,
-  updatePortalStageStatus,
-} from "./portalProjectMutations";
+import { useUpdateMyProjectStatusMutation } from "@/rtk/CRM/projectApi";
 
-/* ========================================================================== */
-/*                                 CONSTANTS                                  */
-/* ========================================================================== */
+const tr: Translate = (_key, en) => en;
+
+// ======================================================
+// CONSTANTS
+// ======================================================
 
 const outline =
   "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50";
@@ -78,18 +83,29 @@ const operational = [
   "final_review",
 ];
 
-/* ========================================================================== */
-/*                                  HELPERS                                   */
-/* ========================================================================== */
+// ======================================================
+// HELPERS
+// ======================================================
 
 const isLocked = (project: PortalProject) =>
   !operational.includes(project.status || "");
 
 const arr = (value: any): any[] => (Array.isArray(value) ? value : []);
 
-/* ========================================================================== */
-/*                             GET STAGE CONTEXT                              */
-/* ========================================================================== */
+const hasCompletedExecution = (stages?: ProjectStage[] | null) => {
+  const requiredStages = (stages ?? []).filter(
+    (stage) => stage.status !== "skipped",
+  );
+
+  return (
+    requiredStages.length > 0 &&
+    requiredStages.every((stage) => stage.status === "completed")
+  );
+};
+
+// ======================================================
+// GET STAGE CONTEXT
+// ======================================================
 
 const getStageContext = (
   tree: any[],
@@ -99,9 +115,7 @@ const getStageContext = (
   if (!stage) return null;
 
   const wsId = getId(project.externalWorkspaceId);
-
   const folderId = getId(project.externalFolderId);
-
   const listId = getId(stage.externalListId);
 
   if (!wsId || !folderId || !listId) {
@@ -131,9 +145,9 @@ const getStageContext = (
     : null;
 };
 
-/* ========================================================================== */
-/*                               DISPLAY FIELD                                */
-/* ========================================================================== */
+// ======================================================
+// DISPLAY FIELD
+// ======================================================
 
 function Field({ label, value }: { label: string; value: ReactNode }) {
   return (
@@ -141,6 +155,7 @@ function Field({ label, value }: { label: string; value: ReactNode }) {
       <dt className="text-xs leading-5 text-slate-500 [overflow-wrap:anywhere]">
         {label}
       </dt>
+
       <dd className="min-w-0 text-start text-xs font-medium leading-5 text-slate-800 [overflow-wrap:anywhere]">
         {value ?? "—"}
       </dd>
@@ -148,9 +163,9 @@ function Field({ label, value }: { label: string; value: ReactNode }) {
   );
 }
 
-/* ========================================================================== */
-/*                              STATUS EDITOR                                 */
-/* ========================================================================== */
+// ======================================================
+// STATUS EDITOR
+// ======================================================
 
 function StatusEditor({
   value,
@@ -158,7 +173,6 @@ function StatusEditor({
   label,
   disabled,
   onSave,
-  tr,
 }: {
   value: string;
 
@@ -168,20 +182,17 @@ function StatusEditor({
   }[];
 
   label: string;
-
   disabled: boolean;
 
   onSave: (next: string) => Promise<void>;
-
-  tr: Translate;
 }) {
   const [next, setNext] = useState(value);
 
   const [saving, setSaving] = useState(false);
 
   return (
-    <div className="flex flex-wrap items-end gap-2">
-      <label className="min-w-[140px] flex-1 text-xs text-slate-500">
+    <div className="flex min-w-0 flex-wrap items-end gap-2">
+      <label className="block w-full max-w-[220px] min-w-0 text-xs text-slate-500">
         {label}
 
         <select
@@ -200,7 +211,7 @@ function StatusEditor({
 
       <button
         type="button"
-        className={outline}
+        className={`${outline} w-auto shrink-0`}
         disabled={disabled || saving || value === next}
         onClick={async () => {
           setSaving(true);
@@ -214,58 +225,80 @@ function StatusEditor({
       >
         {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
 
-        {tr("common.save", "Save", "حفظ")}
+        {"Save"}
       </button>
     </div>
   );
 }
 
-/* ========================================================================== */
-/*                              PROJECT DETAILS                               */
-/* ========================================================================== */
+// ======================================================
+// PROJECT SECTIONS
+// ======================================================
 
-type Section = "overview" | "execution" | "schedule";
-const sections: Section[] = ["overview", "execution", "schedule"];
-const clientLabels: Record<string, [string, string]> = {
-  new: ["New", "جديد"],
-  in_progress: ["In progress", "قيد التنفيذ"],
-  waiting_you: ["Waiting for you", "بانتظارك"],
-  delivered: ["Delivered", "تم التسليم"],
-  closed: ["Closed", "مغلق"],
+type Section = "overview" | "execution" | "schedule" | "monitoring";
+
+const sections: Section[] = ["overview", "execution", "schedule", "monitoring"];
+
+// ======================================================
+// CLIENT STATUS LABELS
+// ======================================================
+
+const clientLabels: Record<string, string> = {
+  new: "New",
+  in_progress: "In progress",
+  waiting_you: "Waiting for you",
+  delivered: "Delivered",
+  closed: "Closed",
 };
+
+// ======================================================
+// PROJECT STATUS COLORS
+// ======================================================
+
 const statusColor = (status?: string) => {
   switch (status) {
     case "in_progress":
       return "bg-blue-50 text-blue-700 ring-blue-100";
+
     case "delivered":
       return "bg-emerald-50 text-emerald-700 ring-emerald-100";
+
     case "waiting_client":
     case "waiting_external":
       return "bg-amber-50 text-amber-700 ring-amber-100";
+
     case "final_review":
     case "planning":
       return "bg-indigo-50 text-indigo-700 ring-indigo-100";
+
     case "cancelled":
       return "bg-rose-50 text-rose-700 ring-rose-100";
+
     default:
       return "bg-slate-100 text-slate-600 ring-slate-200";
   }
 };
+
 const groupClass =
   "grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] items-start gap-x-6 gap-y-3";
+
+// ======================================================
+// SECTION HEADING
+// ======================================================
 
 function Heading({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
     <h3 className="flex min-w-0 items-center gap-2 border-b border-slate-200 pb-2 text-sm font-semibold text-slate-800">
       <span className="shrink-0 text-blue-600">{icon}</span>
+
       {children}
     </h3>
   );
 }
 
-/* ========================================================================== */
-/*                           VERTICAL STAGE SIDEBAR                           */
-/* ========================================================================== */
+// ======================================================
+// VERTICAL STAGE SIDEBAR
+// ======================================================
 
 function StageSidebarFlow({
   stages,
@@ -290,18 +323,12 @@ function StageSidebarFlow({
 
   return (
     <div className="mx-auto w-full max-w-[240px] min-w-0">
-      {/* ================================================================ */}
-      {/* STAGES COMPLETION INDICATOR                                      */}
-      {/* ================================================================ */}
+      {/* STAGES COMPLETION INDICATOR */}
 
       <div className="mb-3 px-1">
         <div className="mb-1.5 flex items-center justify-between gap-2">
           <span className="text-[10px] font-medium text-slate-500">
-            {tr(
-              "projects.stages.completed",
-              "Completed stages",
-              "المراحل المكتملة",
-            )}
+            {"Completed stages"}
           </span>
 
           <span
@@ -314,11 +341,7 @@ function StageSidebarFlow({
 
         <div
           role="progressbar"
-          aria-label={tr(
-            "projects.stages.completed",
-            "Completed stages",
-            "المراحل المكتملة",
-          )}
+          aria-label="Completed stages"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(completionPercentage)}
@@ -333,16 +356,10 @@ function StageSidebarFlow({
         </div>
       </div>
 
-      {/* ================================================================ */}
-      {/* CONNECTED VERTICAL STAGES                                        */}
-      {/* ================================================================ */}
+      {/* CONNECTED VERTICAL STAGES */}
 
       <div className="flex min-w-0 flex-col">
         {stages.map((stage, index) => {
-          /* ------------------------------------------------------------ */
-          /* STAGE STATE                                                  */
-          /* ------------------------------------------------------------ */
-
           const selected = stage._id === selectedId;
 
           const done = stage.status === "completed";
@@ -357,20 +374,9 @@ function StageSidebarFlow({
 
           const Icon = stageStyles[stage.status]?.icon || Layers3;
 
-          /* ------------------------------------------------------------ */
-          /* ARROW GEOMETRY                                               */
-          /* ------------------------------------------------------------ */
-
-          /*
-           * All stages use the same dimensions.
-           *
-           * Width: 200
-           * Height: 116
-           * Arrow depth: 26
-           *
-           * The upper notch matches the bottom arrow
-           * of the previous stage.
-           */
+          // ============================================
+          // ARROW GEOMETRY
+          // ============================================
 
           const shape = first
             ? `
@@ -391,9 +397,9 @@ function StageSidebarFlow({
                 Z
               `;
 
-          /* ------------------------------------------------------------ */
-          /* STAGE BACKGROUND                                             */
-          /* ------------------------------------------------------------ */
+          // ============================================
+          // STAGE BACKGROUND
+          // ============================================
 
           const fill = active
             ? "fill-blue-600"
@@ -403,9 +409,9 @@ function StageSidebarFlow({
                 ? "fill-amber-50"
                 : "fill-slate-50";
 
-          /* ------------------------------------------------------------ */
-          /* STAGE BORDER                                                 */
-          /* ------------------------------------------------------------ */
+          // ============================================
+          // STAGE BORDER
+          // ============================================
 
           const stroke = selected
             ? active
@@ -421,23 +427,23 @@ function StageSidebarFlow({
                     ? "stroke-amber-200"
                     : "stroke-slate-200";
 
-          /* ------------------------------------------------------------ */
-          /* STAGE TITLE COLOR                                            */
-          /* ------------------------------------------------------------ */
+          // ============================================
+          // STAGE TITLE COLOR
+          // ============================================
 
           const titleColor = active
             ? "text-white"
             : done
               ? "text-emerald-800"
               : skipped
-                ? "text-amber-800"
+                ? "text-amber-700"
                 : selected
                   ? "text-blue-800"
                   : "text-slate-700";
 
-          /* ------------------------------------------------------------ */
-          /* STAGE STATUS COLOR                                           */
-          /* ------------------------------------------------------------ */
+          // ============================================
+          // STAGE STATUS COLOR
+          // ============================================
 
           const statusColor = active
             ? "text-blue-100"
@@ -447,44 +453,28 @@ function StageSidebarFlow({
                 ? "text-amber-700"
                 : "text-slate-500";
 
-          /* ------------------------------------------------------------ */
-          /* ICON BACKGROUND                                              */
-          /* ------------------------------------------------------------ */
+          // ============================================
+          // ICON BACKGROUND
+          // ============================================
 
           const iconStyle = active
             ? "bg-white/15 text-white"
             : done
               ? "bg-emerald-100 text-emerald-600"
               : skipped
-                ? "bg-amber-100 text-amber-700"
+                ? "bg-amber-100 text-amber-600"
                 : selected
                   ? "bg-blue-100 text-blue-600"
                   : "bg-slate-200/80 text-slate-500";
 
-          /* ------------------------------------------------------------ */
-          /* ACCESSIBLE STAGE LABEL                                       */
-          /* ------------------------------------------------------------ */
-
           const accessibleLabel = [
             `${index + 1}. ${stage.name}`,
             stageLabel(stage.status, tr),
-
-            selected
-              ? tr(
-                  "projects.selectedStage",
-                  "Selected stage",
-                  "المرحلة المحددة",
-                )
-              : "",
-
-            late ? tr("projects.stats.overdue", "Overdue", "متأخرة") : "",
+            selected ? "Selected stage" : "",
+            late ? "Overdue" : "",
           ]
             .filter(Boolean)
             .join(" — ");
-
-          /* ============================================================ */
-          /* STAGE BUTTON                                                 */
-          /* ============================================================ */
 
           return (
             <button
@@ -509,9 +499,7 @@ function StageSidebarFlow({
                 }
               `}
             >
-              {/* ====================================================== */}
-              {/* ARROW BACKGROUND & BORDER                              */}
-              {/* ====================================================== */}
+              {/* ARROW BACKGROUND & BORDER */}
 
               <svg
                 viewBox="0 0 200 116"
@@ -542,9 +530,7 @@ function StageSidebarFlow({
                 />
               </svg>
 
-              {/* ====================================================== */}
-              {/* STAGE CONTENT                                          */}
-              {/* ====================================================== */}
+              {/* STAGE CONTENT */}
 
               <span
                 className={`
@@ -554,9 +540,7 @@ function StageSidebarFlow({
                   ${first ? "top-3 bottom-[28px]" : "top-[28px] bottom-[28px]"}
                 `}
               >
-                {/* -------------------------------------------------- */}
-                {/* STAGE ICON                                         */}
-                {/* -------------------------------------------------- */}
+                {/* STAGE ICON */}
 
                 <span
                   aria-hidden="true"
@@ -571,13 +555,9 @@ function StageSidebarFlow({
                   <Icon className="h-4 w-4" strokeWidth={1.8} />
                 </span>
 
-                {/* -------------------------------------------------- */}
-                {/* STAGE NAME & STATUS                                */}
-                {/* -------------------------------------------------- */}
+                {/* STAGE NAME & STATUS */}
 
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  {/* Stage Name */}
-
                   <span
                     dir="auto"
                     className={`
@@ -592,8 +572,6 @@ function StageSidebarFlow({
                     {stage.name || "—"}
                   </span>
 
-                  {/* Stage Status */}
-
                   <span
                     className={`
                       truncate text-[10px]
@@ -604,8 +582,6 @@ function StageSidebarFlow({
                   >
                     {stageLabel(stage.status, tr)}
                   </span>
-
-                  {/* Overdue Indicator */}
 
                   {late && (
                     <span
@@ -618,16 +594,12 @@ function StageSidebarFlow({
                     >
                       <Clock className="h-3 w-3 shrink-0" />
 
-                      <span className="truncate">
-                        {tr("projects.stats.overdue", "Overdue", "متأخرة")}
-                      </span>
+                      <span className="truncate">{"Overdue"}</span>
                     </span>
                   )}
                 </span>
 
-                {/* -------------------------------------------------- */}
-                {/* SELECTED STAGE INDICATOR                           */}
-                {/* -------------------------------------------------- */}
+                {/* SELECTED STAGE INDICATOR */}
 
                 {selected && (
                   <span
@@ -651,9 +623,7 @@ function StageSidebarFlow({
                 )}
               </span>
 
-              {/* ====================================================== */}
-              {/* STAGE NUMBER                                           */}
-              {/* ====================================================== */}
+              {/* STAGE NUMBER */}
 
               <span
                 dir="ltr"
@@ -663,7 +633,6 @@ function StageSidebarFlow({
                   -translate-x-1/2
                   text-[10px] font-semibold
                   leading-none tabular-nums
-                  rtl:translate-x-1/2
 
                   ${
                     active
@@ -686,185 +655,459 @@ function StageSidebarFlow({
   );
 }
 
+// ======================================================
+// MAIN PROJECT DETAILS COMPONENT
+// ======================================================
+
 export default function ProjectDetails() {
-  const { projectId } = useParams<{ projectId: string }>();
+  const { projectId } = useParams<{
+    projectId: string;
+  }>();
+
   const [params, setParams] = useSearchParams();
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage || i18n.language || "en";
-  const rtl = i18n.dir(locale) === "rtl";
-  const tr: Translate = (key, en, ar) =>
-    t(key, { defaultValue: /^ar(?:-|$)/i.test(locale) ? ar : en });
+
+  const locale = "en";
+
+  const [updateProjectStatus, { isLoading: isUpdatingProjectStatus }] =
+    useUpdateMyProjectStatusMutation();
+
   const { projects, loading, error, refetch } = useProjects();
+
   const { toast } = useToast();
+
+  // ====================================================
+  // PROJECT DATA
+  // ====================================================
+
   const project = (
     Array.isArray(projects) ? (projects as PortalProject[]) : []
   ).find((p) => p._id === projectId);
+
+  // ====================================================
+  // WORKSPACE TREE
+  // ====================================================
+
   const treeQuery = useGetWorkspaceTreeQuery(undefined, {
     skip: !project || Boolean(error),
     refetchOnMountOrArgChange: true,
     refetchOnFocus: true,
     refetchOnReconnect: true,
   });
+
   const treeResponse: any = treeQuery.currentData;
+
   const tree = Array.isArray(treeResponse)
     ? treeResponse
     : arr(treeResponse?.data);
+
+  // ====================================================
+  // PROJECT STAGES
+  // ====================================================
+
   const stages = project ? projectStages(project) : null;
+
   const selected =
     stages?.find((s) => s._id === params.get("stageId")) ||
     stages?.find((s) => s.status === "in_progress") ||
     stages?.find((s) => s.status === "not_started") ||
     stages?.[0];
+
+  // ====================================================
+  // ACTIVE SECTION
+  // ====================================================
+
   const requestedSection = params.get("section") as Section;
+
   const section: Section = sections.includes(requestedSection)
     ? requestedSection
     : "execution";
+
+  // ====================================================
+  // STAGE CONTEXT
+  // ====================================================
+
   const context =
     project && !treeQuery.isError && !error
       ? getStageContext(tree, project, selected)
       : null;
+
   const selectedIndex = stages?.findIndex((s) => s._id === selected?._id) ?? -1;
+
   const projectLocked = !project || isLocked(project);
-  const managerAccess = Boolean(
-    context &&
-    ["owner", "manager"].includes(
-      resolveEffectiveListRole({
-        workspaceRole:
-          context.workspace.role || context.workspace.workspaceRole,
-        folderRole: context.folder.role || context.folder.folderRole,
-        listRole: context.list.role || context.list.listRole,
-      }),
-    ),
+
+  // ====================================================
+  // PERMISSIONS
+  // ====================================================
+
+  const hasManagerAccess = (ctx: StageContext | null) =>
+    Boolean(
+      ctx &&
+      ["owner", "manager"].includes(
+        resolveEffectiveListRole({
+          workspaceRole: ctx.workspace.role || ctx.workspace.workspaceRole,
+
+          folderRole: ctx.folder.role || ctx.folder.folderRole,
+
+          listRole: ctx.list.role || ctx.list.listRole,
+        }),
+      ),
+    );
+
+  const canEditProject = Boolean(project && !error && !projectLocked);
+
+  // ====================================================
+  // STAGE TRANSITION PLAN
+  // ====================================================
+
+  const plan = getTransitionPlan(stages, selected?._id);
+
+  const sourceContext =
+    project && plan && !treeQuery.isError
+      ? getStageContext(tree, project, plan.source)
+      : null;
+
+  const nextContext =
+    project && plan?.next && !treeQuery.isError
+      ? getStageContext(tree, project, plan.next)
+      : null;
+
+  const stageBlocker = projectLocked
+    ? "This stage is read only."
+    : error
+      ? "Cannot verify project data."
+      : selected?.status === "completed" || selected?.status === "skipped"
+        ? "This stage is read only."
+        : !plan
+          ? "Only the current stage can advance. Check stage order."
+          : treeQuery.isError
+            ? "Cannot load the linked task lists."
+            : !sourceContext && treeQuery.isFetching
+              ? "Checking linked lists…"
+              : !sourceContext
+                ? "The current stage has no accessible linked list."
+                : !hasManagerAccess(sourceContext)
+                  ? "Manager access to the current stage list is required."
+                  : plan.next && !nextContext
+                    ? "The next stage has no accessible linked list."
+                    : plan.next && !hasManagerAccess(nextContext)
+                      ? "Manager access to the next stage list is required."
+                      : "";
+
+  const canEditStage = Boolean(
+    project && plan && sourceContext && !stageBlocker,
   );
-  const canEditProject = Boolean(
-    project && !error && !projectLocked && portalProjectMutationsEnabled,
-  );
-  const canEditStage = canEditProject && managerAccess;
+
+  // ====================================================
+  // COMPONENT STATE
+  // ====================================================
+
+  const [tasksBusy, setTasksBusy] = useState(false);
+
+  const [tasksVersion, setTasksVersion] = useState(0);
+
+  const onTasksChanged = useCallback(() => setTasksVersion((v) => v + 1), []);
+
   const [refreshing, setRefreshing] = useState(false);
+
   const [savingStatus, setSavingStatus] = useState(false);
+
+  const [updateError, setUpdateError] = useState("");
+
   const [refreshVersion, setRefreshVersion] = useState(0);
+
   const requestBusy = useRef(false);
+
   const [stagePickerOpen, setStagePickerOpen] = useState(false);
+
+  // ====================================================
+  // SECTION NAVIGATION
+  // ====================================================
+
   const chooseSection = (next: Section, stage?: ProjectStage) => {
     const q = new URLSearchParams(params);
+
     q.set("section", next);
-    if (next !== "schedule") q.delete("date");
-    if (stage) q.set("stageId", stage._id);
-    setParams(q, { replace: section === next });
+
+    if (next !== "schedule") {
+      q.delete("date");
+    }
+
+    if (stage) {
+      q.set("stageId", stage._id);
+    }
+
+    setParams(q, {
+      replace: section === next,
+    });
   };
+
   const select = (stage: ProjectStage) => chooseSection("execution", stage);
+
+  // ====================================================
+  // REFRESH PROJECT
+  // ====================================================
+
   const refreshProject = async () => {
-    const result: any = await Promise.resolve(refetch());
-    if (result?.error) throw result.error;
+    await refetch().unwrap();
   };
+
+  const loadProjectForTransition = async (): Promise<PortalProject> => {
+    const result = await refetch().unwrap();
+
+    const fresh = result?.data?.find((p: PortalProject) => p._id === projectId);
+
+    if (!fresh) {
+      throw new Error("Project not found");
+    }
+
+    return fresh;
+  };
+
+  // ====================================================
+  // REFRESH ALL PROJECT DATA
+  // ====================================================
+
   const refresh = async () => {
     if (requestBusy.current) return;
+
     requestBusy.current = true;
+
     setRefreshing(true);
+
     try {
       await refreshProject();
+
       if (project && !error) {
         const result = await treeQuery.refetch();
-        if (result.error) throw result.error;
+
+        if (result.error) {
+          throw result.error;
+        }
       }
     } catch (e: any) {
       toast({
-        title: tr("projects.refreshFailed", "Refresh failed", "تعذر التحديث"),
-        description: e?.data?.message || e?.message,
+        title: "Refresh failed",
+        description: getApiErrorMessage(e),
         variant: "destructive",
       });
     } finally {
       setRefreshVersion((v) => v + 1);
+
       setRefreshing(false);
+
       requestBusy.current = false;
     }
   };
+
+  // ====================================================
+  // SAVE PROJECT OR STAGE STATUS
+  // ====================================================
+
   const saveStatus = async (fn: () => Promise<unknown>) => {
     if (requestBusy.current) return;
+
     requestBusy.current = true;
+
     setSavingStatus(true);
+    setUpdateError("");
+
     try {
       await fn();
+
       try {
         await refreshProject();
-        toast({ title: tr("common.updated", "Updated", "تم التحديث") });
-      } catch {
+
+        setRefreshVersion((v) => v + 1);
+
         toast({
-          title: tr(
-            "projects.savedRefreshFailed",
-            "Saved, but refresh failed",
-            "تم الحفظ ولكن تعذر تحديث البيانات",
-          ),
-          description: tr(
-            "projects.refreshBeforeEditing",
-            "Refresh before making another change.",
-            "حدّث الصفحة قبل إجراء تعديل آخر.",
-          ),
+          title: "Updated",
+        });
+      } catch (error) {
+        const message = `Request completed, but refreshing failed: ${getApiErrorMessage(error)}`;
+
+        setUpdateError(message);
+
+        toast({
+          title: "Refresh failed",
+          description: message,
           variant: "destructive",
         });
       }
-    } catch (e: any) {
+    } catch (error) {
+      const message = getApiErrorMessage(error);
+
+      setUpdateError(message);
+
+      console.error("Project update failed:", error);
+
       toast({
-        title: tr("common.error", "Update failed", "تعذر التحديث"),
-        description: e?.data?.message || e?.message,
+        title: "Update failed",
+        description: message,
         variant: "destructive",
       });
-      // The API may reject a stale previousStatus; reload the latest data.
+
       try {
         await refreshProject();
-      } catch {
-        /* error is handled by the query */
+      } catch (refreshError) {
+        console.error("Project refresh failed:", refreshError);
       }
     } finally {
       setSavingStatus(false);
+
       requestBusy.current = false;
     }
   };
+
+  // ====================================================
+  // PROJECT PROGRESS
+  // ====================================================
+
   const value = project?.progress;
+
   const progress =
     value != null &&
     String(value).trim() !== "" &&
     Number.isFinite(Number(value))
       ? Math.max(0, Math.min(100, Number(value)))
       : null;
+
   const completed = stages?.filter((s) => s.status === "completed").length;
+
+  const allStagesCompleted = hasCompletedExecution(stages);
+
+  const skippedCount =
+    stages?.filter((s) => s.status === "skipped").length ?? 0;
+
+  // ====================================================
+  // DELIVERY PERMISSION
+  // ====================================================
+
+  const canDeliverProject = Boolean(
+    canEditProject && project?.status === "final_review" && allStagesCompleted,
+  );
+
+  const deliveryBusy =
+    refreshing || savingStatus || tasksBusy || isUpdatingProjectStatus;
+
+  // ====================================================
+  // MARK PROJECT AS DELIVERED
+  // ====================================================
+
+  const markAsDelivered = async () => {
+    if (!canDeliverProject || deliveryBusy || requestBusy.current) {
+      return;
+    }
+
+    if (
+      !window.confirm(
+        "Confirm that this project has been delivered to the client?",
+      )
+    ) {
+      return;
+    }
+
+    await saveStatus(async () => {
+      const fresh = await loadProjectForTransition();
+
+      if (fresh.status === "delivered") {
+        return;
+      }
+
+      if (
+        fresh.status !== "final_review" ||
+        !hasCompletedExecution(projectStages(fresh))
+      ) {
+        throw new Error(
+          "The project is no longer ready for delivery. Review its current status and stages.",
+        );
+      }
+
+      await updateProjectStatus({
+        projectId: fresh._id,
+        status: "delivered",
+        previousStatus: fresh.status,
+      }).unwrap();
+
+      const updated = await loadProjectForTransition();
+
+      if (updated.status !== "delivered") {
+        throw new Error(
+          "Delivery could not be verified. Refresh the project before retrying.",
+        );
+      }
+    });
+  };
+
+  // ====================================================
+  // STAGE STATISTICS
+  // ====================================================
+
   const lateStages = stages?.filter(isStageOverdue);
+
   const activeStages = stages?.filter((s) => s.status === "in_progress");
+
   const missingDue = stages?.filter(
     (s) => ["not_started", "in_progress"].includes(s.status) && !s.dueDate,
   );
+
+  // ====================================================
+  // PROJECT FOLDER
+  // ====================================================
+
   const folder = tree.find(
     (w) => getId(w) === getId(project?.externalWorkspaceId),
   )?.folders;
+
   const accessibleFolder = arr(folder).find(
     (f) =>
       getId(f) === getId(project?.externalFolderId) &&
       (!f.projectId || getId(f.projectId) === project?._id),
   );
+
   const folderLink =
     project && accessibleFolder && !treeQuery.isError
-      ? `/tasks?${new URLSearchParams({ type: "folder", workspaceId: getId(project.externalWorkspaceId), folderId: getId(project.externalFolderId) })}`
+      ? `/tasks?${new URLSearchParams({
+          type: "folder",
+          workspaceId: getId(project.externalWorkspaceId),
+          folderId: getId(project.externalFolderId),
+        })}`
       : null;
+
   const lateProject = project && !projectLocked && overdueDate(project.dueDate);
+
+  // ====================================================
+  // PROJECT NAVIGATION
+  // ====================================================
+
   const nav = [
     {
       id: "overview" as const,
       icon: LayoutDashboard,
-      label: tr("projects.overview", "Overview", "نظرة عامة"),
+      label: "Overview",
     },
     {
       id: "execution" as const,
       icon: Layers3,
-      label: tr("projects.execution", "Execution", "التنفيذ"),
+      label: "Execution",
     },
     {
       id: "schedule" as const,
       icon: CalendarDays,
-      label: tr("projects.schedule", "Schedule", "المواعيد"),
+      label: "Schedule",
+    },
+    {
+      id: "monitoring" as const,
+      icon: Clock,
+      label: "Monitoring",
     },
   ];
-  const duration = (days?: number) =>
-    days == null ? "—" : `${days} ${tr("common.days", "days", "أيام")}`;
+
+  const duration = (days?: number) => (days == null ? "—" : `${days} days`);
+
+  // ====================================================
+  // PROJECT STATUS EDITOR
+  // ====================================================
+
   const projectStatusEditor =
     project && canEditProject ? (
       <StatusEditor
@@ -872,98 +1115,107 @@ export default function ProjectDetails() {
         value={project.status!}
         options={operational.map((status) => ({
           value: status,
+
           label: projectStatusLabel(status, tr),
         }))}
-        label={tr(
-          "projects.updateStatus",
-          "Operational project status",
-          "حالة المشروع التشغيلية",
-        )}
-        disabled={refreshing || savingStatus}
-        onSave={(next) =>
-          saveStatus(() =>
-            updatePortalProjectStatus(project._id, next, project.status!),
-          )
+        label="Operational project status"
+        disabled={
+          refreshing || savingStatus || tasksBusy || isUpdatingProjectStatus
         }
-        tr={tr}
+        onSave={(next) =>
+          saveStatus(async () => {
+            await updateProjectStatus({
+              projectId: project._id,
+              status: next,
+              previousStatus: project.status!,
+            }).unwrap();
+
+            const fresh = await loadProjectForTransition();
+
+            if (fresh.status !== next) {
+              throw new Error(
+                `The API accepted the request, but the refreshed project has status "${fresh.status || "unknown"}" instead of "${next}". Refresh before retrying.`,
+              );
+            }
+          })
+        }
       />
     ) : null;
+
+  // ====================================================
+  // PROJECT DATES
+  // ====================================================
+
   const projectDates = project ? (
     <dl>
+      <Field label="Start date" value={stageDate(project.startDate, locale)} />
+
       <Field
-        label={tr("projects.fields.startDate", "Start date", "تاريخ البدء")}
-        value={stageDate(project.startDate, locale)}
-      />
-      <Field
-        label={tr("projects.fields.deadline", "Deadline", "موعد التسليم")}
+        label="Deadline"
         value={
           <span className={lateProject ? "text-rose-600" : ""}>
             {stageDate(project.dueDate, locale)}
           </span>
         }
       />
+
       <Field
-        label={tr(
-          "projects.actualDeliveryDate",
-          "Actual delivery",
-          "التسليم الفعلي",
-        )}
+        label="Actual delivery"
         value={stageDate(project.actualDeliveryDate, locale)}
       />
-      <Field
-        label={tr("projects.closedAt", "Closed at", "تاريخ الإغلاق")}
-        value={stageDate(project.closedAt, locale)}
-      />
+
+      <Field label="Closed at" value={stageDate(project.closedAt, locale)} />
     </dl>
   ) : null;
+
+  // ====================================================
+  // PROJECT INFORMATION
+  // ====================================================
+
   const projectInfo = project ? (
     <dl>
       <Field
-        label={tr("projects.manager", "Project manager", "مدير المشروع")}
+        label="Project manager"
         value={relationName(project.managerId) || "—"}
       />
+
+      <Field label="Client" value={projectClient(project) || "—"} />
+
       <Field
-        label={tr("projects.client", "Client", "العميل")}
-        value={projectClient(project) || "—"}
-      />
-      <Field
-        label={tr("projects.contract", "Contract", "العقد")}
+        label="Contract"
         value={
           typeof project.contractId === "object"
             ? project.contractId?.number || project.contractId?.title || "—"
             : "—"
         }
       />
+
+      <Field label="Pipeline" value={relationName(project.pipelineId) || "—"} />
+
       <Field
-        label={tr("projects.pipeline", "Pipeline", "مسار التنفيذ")}
-        value={relationName(project.pipelineId) || "—"}
-      />
-      <Field
-        label={tr("projects.owner", "Project owner", "مالك المشروع")}
+        label="Project owner"
         value={relationName(project.ownerId) || "—"}
       />
+
       <Field
-        label={tr("projects.clientStatus", "Client status", "حالة العميل")}
+        label="Client status"
         value={
           project.clientStatus
-            ? tr(
-                `projects.clientStatus.${project.clientStatus}`,
-                ...(clientLabels[project.clientStatus] ||
-                  ([project.clientStatus, project.clientStatus] as [
-                    string,
-                    string,
-                  ])),
-              )
+            ? clientLabels[project.clientStatus] || project.clientStatus
             : "—"
         }
       />
     </dl>
   ) : null;
+
+  // ====================================================
+  // PROJECT DESCRIPTION
+  // ====================================================
+
   const description = project?.description ? (
     <section className="min-w-0">
-      <Heading icon={<Info className="h-4 w-4" />}>
-        {tr("projects.description", "Description", "الوصف")}
-      </Heading>
+      <Heading icon={<Info className="h-4 w-4" />}>{"Description"}</Heading>
+
       <p
         dir="auto"
         className="mt-2 whitespace-pre-wrap text-xs leading-6 text-slate-600 [overflow-wrap:anywhere]"
@@ -972,25 +1224,36 @@ export default function ProjectDetails() {
       </p>
     </section>
   ) : null;
+
+  // ====================================================
+  // RENDER
+  // ====================================================
+
   return (
     <Layout>
       <main
-        dir={rtl ? "rtl" : "ltr"}
+        dir="ltr"
         className="mx-auto w-full max-w-[1500px] min-w-0 space-y-3 px-3 py-4 sm:px-5 sm:py-5"
       >
-        {/* Navigation */}
+        {/* ==============================================
+            PAGE NAVIGATION
+        ============================================== */}
+
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <Link to="/projects" className={outline}>
-              <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
-              {tr("projects.backToList", "Projects", "المشاريع")}
+              <ArrowLeft className="h-4 w-4" />
+
+              {"Projects"}
             </Link>
-            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-300 rtl:rotate-180" />
+
+            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-300" />
+
             <span className="min-w-0 truncate text-xs font-medium text-slate-500">
-              {project?.number ||
-                tr("projects.details", "Project details", "تفاصيل المشروع")}
+              {project?.number || "Project details"}
             </span>
           </div>
+
           <button
             type="button"
             className={outline}
@@ -1000,9 +1263,44 @@ export default function ProjectDetails() {
             <RefreshCw
               className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`}
             />
-            {tr("common.refresh", "Refresh", "تحديث")}
+
+            {"Refresh"}
           </button>
         </div>
+
+        {/* ==============================================
+            UPDATE ERROR
+        ============================================== */}
+
+        {updateError && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs leading-5 text-rose-700"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+
+            <div className="min-w-0 flex-1 break-words">
+              <p className="font-semibold">Update could not be verified</p>
+
+              <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">
+                {updateError}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              className="shrink-0 underline"
+              onClick={() => setUpdateError("")}
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        {/* ==============================================
+            PROJECT LOADING / ERROR STATES
+        ============================================== */}
+
         {error ? (
           <PortalCard>
             <div
@@ -1010,18 +1308,16 @@ export default function ProjectDetails() {
               className="flex min-h-40 flex-col items-center justify-center gap-3 p-4 text-center text-sm text-rose-700"
             >
               <AlertCircle className="h-6 w-6" />
-              {tr(
-                "projects.loadFailed",
-                "Unable to load projects. Try refreshing.",
-                "تعذر تحميل المشاريع. أعد التحديث.",
-              )}
+
+              {"Unable to load projects. Try refreshing."}
+
               <button
                 type="button"
                 disabled={refreshing}
                 className={outline}
                 onClick={() => void refresh()}
               >
-                {tr("common.retry", "Retry", "إعادة المحاولة")}
+                {"Retry"}
               </button>
             </div>
           </PortalCard>
@@ -1032,45 +1328,36 @@ export default function ProjectDetails() {
               className="flex items-center justify-center gap-2 py-16 text-sm text-slate-500"
             >
               <Loader2 className="h-5 w-5 animate-spin" />
-              {tr("common.loading", "Loading...", "جار التحميل...")}
+
+              {"Loading..."}
             </div>
           </PortalCard>
         ) : !project ? (
           <PortalCard>
             <div className="p-8 text-center text-sm text-slate-600">
-              {tr(
-                "projects.notFound",
-                "Project not found or you do not have access.",
-                "المشروع غير موجود أو لا تملك صلاحية الوصول إليه.",
-              )}
+              {"Project not found or you do not have access."}
             </div>
           </PortalCard>
         ) : (
           <>
-            {/* ========================================================================== */}
-            {/*                            PROJECT COMMAND HEADER                          */}
-            {/* ========================================================================== */}
+            {/* ==========================================
+                PROJECT COMMAND HEADER
+            ========================================== */}
 
             <PortalCard>
               <div className="min-w-0">
-                {/* ================================================================== */}
-                {/* PROJECT IDENTITY & ACTIONS                                         */}
-                {/* ================================================================== */}
+                {/* PROJECT IDENTITY & ACTIONS */}
 
                 <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 sm:px-5">
-                  {/* Project Identity */}
+                  {/* PROJECT IDENTITY */}
 
                   <div className="flex min-w-0 flex-[1_1_280px] items-start gap-3">
-                    {/* Project Icon */}
-
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50/80 text-blue-600">
                       <FolderKanban className="h-6 w-6" strokeWidth={1.7} />
                     </div>
 
-                    {/* Project Main Information */}
-
                     <div className="min-w-0 flex-1">
-                      {/* Project Number & Status */}
+                      {/* NUMBER & STATUS */}
 
                       <div className="mb-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                         <span
@@ -1093,7 +1380,7 @@ export default function ProjectDetails() {
                         </span>
                       </div>
 
-                      {/* Project Title */}
+                      {/* PROJECT TITLE */}
 
                       <h1
                         dir="auto"
@@ -1102,14 +1389,12 @@ export default function ProjectDetails() {
                         {project.title || "—"}
                       </h1>
 
-                      {/* Client & Manager */}
+                      {/* CLIENT & MANAGER */}
 
                       <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5">
-                        {/* Client */}
-
                         <div className="flex min-w-0 max-w-full items-center gap-1.5 text-[11px] leading-5">
                           <span className="shrink-0 text-slate-400">
-                            {tr("projects.client", "Client", "العميل")}:
+                            {"Client"}:
                           </span>
 
                           <span
@@ -1120,8 +1405,6 @@ export default function ProjectDetails() {
                           </span>
                         </div>
 
-                        {/* Project Manager */}
-
                         <div className="flex min-w-0 max-w-full items-center gap-1.5 text-[11px] leading-5">
                           <User
                             className="h-3.5 w-3.5 shrink-0 text-slate-400"
@@ -1129,7 +1412,7 @@ export default function ProjectDetails() {
                           />
 
                           <span className="shrink-0 text-slate-400">
-                            {tr("projects.managerShort", "Manager", "المدير")}:
+                            {"Manager"}:
                           </span>
 
                           <span
@@ -1143,31 +1426,45 @@ export default function ProjectDetails() {
                     </div>
                   </div>
 
-                  {/* ================================================================ */}
-                  {/* PROJECT ACTIONS                                                  */}
-                  {/* ================================================================ */}
+                  {/* PROJECT ACTIONS */}
 
-                  {((canEditProject && section !== "overview") ||
+                  {(canDeliverProject ||
+                    (canEditProject && section !== "overview") ||
                     folderLink) && (
                     <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                      {/* Change Project Status */}
+                      {/* CHANGE PROJECT STATUS */}
 
                       {canEditProject && section !== "overview" && (
                         <button
                           type="button"
                           disabled={refreshing || savingStatus}
                           onClick={() => chooseSection("overview")}
-                          className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="inline-flex min-h-9 w-auto shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          {tr(
-                            "projects.updateStatusShort",
-                            "Change status",
-                            "تغيير الحالة",
-                          )}
+                          {"Change status"}
                         </button>
                       )}
 
-                      {/* Open Project Folder */}
+                      {/* MARK AS DELIVERED */}
+
+                      {canDeliverProject && (
+                        <button
+                          type="button"
+                          disabled={deliveryBusy}
+                          onClick={() => void markAsDelivered()}
+                          className="inline-flex min-h-9 w-auto max-w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {isUpdatingProjectStatus ? (
+                            <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+                          ) : (
+                            <PackageCheck className="h-4 w-4 shrink-0" />
+                          )}
+
+                          {"Mark as delivered"}
+                        </button>
+                      )}
+
+                      {/* PROJECT FOLDER */}
 
                       {folderLink && (
                         <Link
@@ -1176,100 +1473,110 @@ export default function ProjectDetails() {
                         >
                           <FolderKanban className="h-3.5 w-3.5 shrink-0" />
 
-                          {tr(
-                            "projects.openFolder",
-                            "Project folder",
-                            "مجلد المشروع",
-                          )}
+                          {"Project folder"}
 
-                          <ArrowUpRight className="h-3.5 w-3.5 shrink-0 rtl:-scale-x-100" />
+                          <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
                         </Link>
                       )}
                     </div>
                   )}
                 </div>
 
-                {/* ================================================================== */}
-                {/* PROJECT PERFORMANCE STRIP                                          */}
-                {/* ================================================================== */}
+                {/* ======================================
+                    PROJECT PERFORMANCE STRIP
+                ====================================== */}
 
                 <div className="border-y border-slate-100 bg-slate-50/30 px-3 py-2 sm:px-4">
                   <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,145px),1fr))] gap-1">
                     {[
                       {
                         id: "progress",
-                        label: tr(
-                          "projects.reportedProgress",
-                          "Reported progress",
-                          "الإنجاز المسجل",
-                        ),
+                        label: "Reported progress",
+
                         value: progress === null ? "—" : `${progress}%`,
+
                         Icon: LayoutDashboard,
+
                         color: "text-blue-700",
+
                         iconColor: "text-blue-500",
+
                         target: "overview" as const,
                       },
+
                       {
                         id: "completed",
-                        label: tr(
-                          "projects.stages.completed",
-                          "Completed stages",
-                          "المراحل المكتملة",
-                        ),
+
+                        label: "Completed stages",
+
                         value: stages ? `${completed}/${stages.length}` : "—",
+
                         Icon: Layers3,
+
                         color: "text-emerald-700",
+
                         iconColor: "text-emerald-500",
+
                         target: "execution" as const,
                       },
+
                       {
                         id: "active",
-                        label: tr(
-                          "projects.activeStages",
-                          "Active stages",
-                          "المراحل النشطة",
-                        ),
+
+                        label: "Active stages",
+
                         value: activeStages?.length ?? "—",
+
                         Icon: Layers3,
+
                         color: activeStages?.length
                           ? "text-blue-700"
                           : "text-slate-700",
+
                         iconColor: activeStages?.length
                           ? "text-blue-500"
                           : "text-slate-400",
+
                         target: "execution" as const,
+
                         stage: activeStages?.[0],
                       },
+
                       {
                         id: "overdue",
-                        label: tr(
-                          "projects.overdueStages",
-                          "Overdue stages",
-                          "المراحل المتأخرة",
-                        ),
+
+                        label: "Overdue stages",
+
                         value: lateStages?.length ?? "—",
+
                         Icon: Clock,
+
                         color: lateStages?.length
                           ? "text-rose-700"
                           : "text-slate-700",
+
                         iconColor: lateStages?.length
                           ? "text-rose-500"
                           : "text-slate-400",
+
                         target: "schedule" as const,
                       },
+
                       {
                         id: "deadline",
-                        label: tr(
-                          "projects.fields.deadline",
-                          "Deadline",
-                          "موعد التسليم",
-                        ),
+
+                        label: "Deadline",
+
                         value: stageDate(project.dueDate, locale),
+
                         Icon: CalendarDays,
+
                         color: lateProject ? "text-rose-700" : "text-slate-800",
+
                         iconColor: lateProject
                           ? "text-rose-500"
                           : "text-slate-400",
+
                         target: "schedule" as const,
                       },
                     ].map((item) => {
@@ -1283,12 +1590,13 @@ export default function ProjectDetails() {
                           onClick={() =>
                             chooseSection(
                               item.target,
+
                               "stage" in item ? item.stage : undefined,
                             )
                           }
                           className="group flex min-w-0 flex-col items-start rounded-lg px-3 py-2.5 text-start transition-colors duration-150 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                          {/* Metric Label */}
+                          {/* METRIC LABEL */}
 
                           <span className="flex min-w-0 w-full items-center gap-1.5">
                             <Icon
@@ -1301,7 +1609,7 @@ export default function ProjectDetails() {
                             </span>
                           </span>
 
-                          {/* Metric Value */}
+                          {/* METRIC VALUE */}
 
                           <span className="mt-2 flex min-w-0 w-full items-center justify-between gap-2">
                             <span
@@ -1314,14 +1622,12 @@ export default function ProjectDetails() {
                               {item.value}
                             </span>
 
-                            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-300 transition-colors group-hover:text-blue-500 rtl:rotate-180" />
+                            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-300 transition-colors group-hover:text-blue-500" />
                           </span>
 
-                          {/* Consistent Bottom Area */}
+                          {/* PROGRESS BARS */}
 
                           <span className="mt-2 block h-1 w-full">
-                            {/* Project Reported Progress */}
-
                             {item.id === "progress" && progress !== null && (
                               <span
                                 aria-hidden="true"
@@ -1335,8 +1641,6 @@ export default function ProjectDetails() {
                                 />
                               </span>
                             )}
-
-                            {/* Completed Stages Progress */}
 
                             {item.id === "completed" &&
                               stages &&
@@ -1362,17 +1666,65 @@ export default function ProjectDetails() {
                   </div>
                 </div>
 
-                {/* ================================================================== */}
-                {/* PROJECT ALERTS & READ-ONLY STATE                                    */}
-                {/* ================================================================== */}
+                {/* ======================================
+                    PROJECT COMPLETION STATE
+                ====================================== */}
+
+                {(allStagesCompleted || project.status === "delivered") && (
+                  <div
+                    role="status"
+                    className="flex min-w-0 items-start gap-2.5 border-b border-slate-100 px-4 py-3 sm:px-5"
+                  >
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                      {project.status === "delivered" ? (
+                        <PackageCheck className="h-4 w-4" />
+                      ) : (
+                        <CheckCircle2 className="h-4 w-4" />
+                      )}
+                    </span>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-semibold leading-5 text-slate-800">
+                        {project.status === "delivered"
+                          ? "Project delivered"
+                          : skippedCount
+                            ? "All required stages completed"
+                            : "All stages completed"}
+                      </p>
+
+                      <p className="text-[11px] leading-4 text-slate-500">
+                        {project.status === "delivered"
+                          ? project.actualDeliveryDate
+                            ? `Delivered on ${stageDate(
+                                project.actualDeliveryDate,
+                                locale,
+                              )}.`
+                            : "The project is marked as delivered."
+                          : canDeliverProject
+                            ? "Final review: confirm delivery once the project has been handed over to the client."
+                            : "No remaining execution stages."}
+
+                        {skippedCount > 0 &&
+                        allStagesCompleted &&
+                        project.status !== "delivered"
+                          ? ` ${skippedCount} skipped ${
+                              skippedCount === 1 ? "stage is" : "stages are"
+                            } excluded.`
+                          : ""}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* ======================================
+                    EXISTING ATTENTION INDICATORS
+                ====================================== */}
 
                 {(lateProject ||
                   Boolean(lateStages?.length) ||
                   Boolean(missingDue?.length) ||
                   projectLocked) && (
                   <div className="min-w-0 space-y-1.5 border-b border-slate-100 px-4 py-2.5 sm:px-5">
-                    {/* Attention Indicators */}
-
                     {(lateProject ||
                       Boolean(lateStages?.length) ||
                       Boolean(missingDue?.length)) && (
@@ -1388,8 +1740,6 @@ export default function ProjectDetails() {
                             <AlertCircle className="h-3.5 w-3.5" />
                           </span>
 
-                          {/* Project Deadline Alert */}
-
                           {lateProject && (
                             <button
                               type="button"
@@ -1397,15 +1747,9 @@ export default function ProjectDetails() {
                               onClick={() => chooseSection("schedule")}
                               className="text-start text-[11px] font-medium leading-5 text-rose-700 hover:underline disabled:opacity-50"
                             >
-                              {tr(
-                                "projects.overdueAlert",
-                                "Project deadline has passed.",
-                                "تم تجاوز موعد تسليم المشروع.",
-                              )}
+                              {"Project deadline has passed."}
                             </button>
                           )}
-
-                          {/* Overdue Stages */}
 
                           {Boolean(lateStages?.length) && (
                             <button
@@ -1418,15 +1762,9 @@ export default function ProjectDetails() {
                                 {lateStages?.length}
                               </span>
 
-                              {tr(
-                                "projects.overdueStages",
-                                "Overdue stages",
-                                "مراحل متأخرة",
-                              )}
+                              {"Overdue stages"}
                             </button>
                           )}
-
-                          {/* Missing Deadlines */}
 
                           {Boolean(missingDue?.length) && (
                             <button
@@ -1439,16 +1777,10 @@ export default function ProjectDetails() {
                                 {missingDue?.length}
                               </span>
 
-                              {tr(
-                                "projects.missingStageDates",
-                                "Stages without deadlines",
-                                "مراحل دون موعد انتهاء",
-                              )}
+                              {"Stages without deadlines"}
                             </button>
                           )}
                         </div>
-
-                        {/* Review Schedule */}
 
                         <button
                           type="button"
@@ -1456,49 +1788,34 @@ export default function ProjectDetails() {
                           onClick={() => chooseSection("schedule")}
                           className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-blue-700 disabled:opacity-50"
                         >
-                          {tr(
-                            "projects.reviewSchedule",
-                            "Review schedule",
-                            "مراجعة المواعيد",
-                          )}
+                          {"Review schedule"}
 
-                          <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
+                          <ChevronRight className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     )}
-
-                    {/* Read-only Notice */}
 
                     {projectLocked && (
                       <div className="flex min-w-0 items-center gap-2 px-1 py-1 text-[11px] leading-5 text-slate-500">
                         <Lock className="h-3.5 w-3.5 shrink-0 text-slate-400" />
 
-                        <span>
-                          {tr(
-                            "projects.readOnly",
-                            "Project is read only here.",
-                            "المشروع للعرض فقط هنا.",
-                          )}
-                        </span>
+                        <span>{"Project is read only here."}</span>
                       </div>
                     )}
                   </div>
                 )}
 
-                {/* ================================================================== */}
-                {/* PROJECT SECTION NAVIGATION                                         */}
-                {/* ================================================================== */}
+                {/* ======================================
+                    PROJECT SECTION NAVIGATION
+                ====================================== */}
 
                 <nav
-                  aria-label={tr(
-                    "projects.sections",
-                    "Project sections",
-                    "أقسام المشروع",
-                  )}
+                  aria-label="Project sections"
                   className="flex min-w-0 flex-wrap items-center gap-1.5 px-3 py-2 sm:px-4"
                 >
                   {nav.map((item) => {
                     const isActive = section === item.id;
+
                     const Icon = item.icon;
 
                     return (
@@ -1540,49 +1857,72 @@ export default function ProjectDetails() {
               </div>
             </PortalCard>
 
-            {/* Execution: stages and tasks on the same screen */}
+            {/* ==========================================
+                EXECUTION SECTION
+            ========================================== */}
+
             {section === "execution" && (
               <div
                 className="min-w-0"
                 style={{
                   containerType: "inline-size",
+
                   containerName: "project-execution-workspace",
                 }}
               >
                 <style>{`
-                  .execution-workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
-                  .execution-sidebar-map[data-open="false"] { display: none; }
-                  @container project-execution-workspace (min-width: 900px) {
-                    .execution-workspace { grid-template-columns: 208px minmax(0, 1fr); }
-                    .execution-mobile-picker { display: none; }
-                    .execution-sidebar-map[data-open] { display: block; }
+                  .execution-workspace {
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr);
+                    gap: 12px;
+                    align-items: start;
                   }
+
+                  .execution-sidebar-map[data-open="false"] {
+                    display: none;
+                  }
+
+                  @container project-execution-workspace (min-width: 900px) {
+                    .execution-workspace {
+                      grid-template-columns: 208px minmax(0, 1fr);
+                    }
+
+                    .execution-mobile-picker {
+                      display: none;
+                    }
+
+                    .execution-sidebar-map[data-open] {
+                      display: block;
+                    }
+                  }
+
                   @container project-execution-workspace (min-width: 1200px) {
-                    .execution-workspace { grid-template-columns: 232px minmax(0, 1fr); gap: 16px; }
+                    .execution-workspace {
+                      grid-template-columns: 232px minmax(0, 1fr);
+                      gap: 16px;
+                    }
                   }
                 `}</style>
+
                 <div className="execution-workspace min-w-0">
-                  {/* Stage navigation: vertical chevrons on wide containers. */}
+                  {/* ==================================
+                      STAGE NAVIGATION
+                  ================================== */}
+
                   <aside
                     className="min-w-0 self-start bg-transparent"
-                    aria-label={tr(
-                      "projects.executionStages",
-                      "Execution stages",
-                      "مراحل التنفيذ",
-                    )}
+                    aria-label="Execution stages"
                   >
                     <div className="flex min-w-0 items-center gap-2 px-1 pb-3 pt-1">
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center text-blue-600">
                         <Layers3 className="h-4 w-4" />
                       </span>
+
                       <div className="min-w-0 flex-1">
                         <h2 className="text-sm font-semibold leading-5 text-slate-900">
-                          {tr(
-                            "projects.executionStages",
-                            "Execution stages",
-                            "مراحل التنفيذ",
-                          )}
+                          {"Execution stages"}
                         </h2>
+
                         {stages && stages.length > 0 && (
                           <p className="text-[11px] leading-4 text-slate-500">
                             <bdi
@@ -1591,11 +1931,7 @@ export default function ProjectDetails() {
                             >
                               {completed}/{stages.length}
                             </bdi>{" "}
-                            {tr(
-                              "projects.stages.completed",
-                              "Completed",
-                              "مكتملة",
-                            )}
+                            {"Completed"}
                           </p>
                         )}
                       </div>
@@ -1603,21 +1939,21 @@ export default function ProjectDetails() {
 
                     {stages && stages.length > 0 && selected ? (
                       <>
-                        {/* The compact picker is shown only when the sidebar would squeeze the tasks. */}
+                        {/* MOBILE STAGE PICKER */}
+
                         <div className="execution-mobile-picker flex min-w-0 flex-wrap items-center gap-2 px-1 pb-3">
                           <select
                             value={selected._id}
                             disabled={savingStatus}
-                            aria-label={tr(
-                              "projects.selectStage",
-                              "Select stage",
-                              "اختيار المرحلة",
-                            )}
+                            aria-label="Select stage"
                             onChange={(event) => {
                               const stage = stages.find(
                                 (s) => s._id === event.target.value,
                               );
-                              if (stage && !savingStatus) select(stage);
+
+                              if (stage && !savingStatus) {
+                                select(stage);
+                              }
                             }}
                             className="h-10 min-w-0 flex-[1_1_160px] rounded-lg border border-blue-200 bg-blue-50/50 px-2.5 text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-blue-300 disabled:opacity-60"
                           >
@@ -1627,28 +1963,25 @@ export default function ProjectDetails() {
                               </option>
                             ))}
                           </select>
+
                           <button
                             type="button"
                             className={outline}
                             aria-expanded={stagePickerOpen}
                             onClick={() => setStagePickerOpen((v) => !v)}
                           >
-                            {stagePickerOpen
-                              ? tr(
-                                  "projects.hideStages",
-                                  "Hide stages",
-                                  "إخفاء المراحل",
-                                )
-                              : tr(
-                                  "projects.showStages",
-                                  "Show stages",
-                                  "عرض المراحل",
-                                )}
+                            {stagePickerOpen ? "Hide stages" : "Show stages"}
+
                             <ChevronRight
-                              className={`h-3.5 w-3.5 shrink-0 ${stagePickerOpen ? "-rotate-90" : "rotate-90"}`}
+                              className={`h-3.5 w-3.5 shrink-0 ${
+                                stagePickerOpen ? "-rotate-90" : "rotate-90"
+                              }`}
                             />
                           </button>
                         </div>
+
+                        {/* VERTICAL STAGES */}
+
                         <div
                           className="execution-sidebar-map min-w-0 px-1 pb-2"
                           data-open={String(stagePickerOpen)}
@@ -1660,6 +1993,7 @@ export default function ProjectDetails() {
                             onSelect={(stage) => {
                               if (!savingStatus) {
                                 select(stage);
+
                                 setStagePickerOpen(false);
                               }
                             }}
@@ -1670,21 +2004,16 @@ export default function ProjectDetails() {
                     ) : (
                       <p className="px-1 py-3 text-xs leading-5 text-slate-500">
                         {stages === null
-                          ? tr(
-                              "projects.stagesUnavailableTitle",
-                              "Stage data unavailable",
-                              "بيانات المراحل غير متاحة",
-                            )
-                          : tr(
-                              "projects.noStagesTitle",
-                              "No execution stages",
-                              "لا توجد مراحل تنفيذ",
-                            )}
+                          ? "Stage data unavailable"
+                          : "No execution stages"}
                       </p>
                     )}
                   </aside>
 
-                  {/* Main working area: one stage header and its actual task list. */}
+                  {/* ==================================
+                      SELECTED STAGE & TASKS
+                  ================================== */}
+
                   <div className="min-w-0 space-y-3">
                     {selected ? (
                       <>
@@ -1693,16 +2022,15 @@ export default function ProjectDetails() {
                             <div className="flex min-w-0 flex-wrap items-start justify-between gap-2.5">
                               <div className="min-w-0 flex-[1_1_180px]">
                                 <p className="text-[10px] font-medium leading-4 text-slate-500">
-                                  {tr(
-                                    "projects.selectedStage",
-                                    "Selected stage",
-                                    "المرحلة المحددة",
-                                  )}
+                                  {"Selected stage"}
+
                                   {" · "}
+
                                   <bdi dir="ltr" className="tabular-nums">
                                     {selectedIndex + 1}/{stages?.length}
                                   </bdi>
                                 </p>
+
                                 <h2
                                   dir="auto"
                                   className="mt-0.5 text-start text-base font-semibold leading-6 text-slate-900 [overflow-wrap:anywhere] sm:text-lg"
@@ -1710,38 +2038,41 @@ export default function ProjectDetails() {
                                   {selected.name}
                                 </h2>
                               </div>
+
                               <StageBadge status={selected.status} tr={tr} />
                             </div>
+
+                            {/* STAGE MAIN DATES */}
+
                             <dl className="mt-3 grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,135px),1fr))] gap-x-4 gap-y-2 border-t border-slate-100 pt-3">
                               {[
                                 {
-                                  label: tr(
-                                    "projects.fields.startDate",
-                                    "Start date",
-                                    "تاريخ البدء",
-                                  ),
+                                  label: "Start date",
+
                                   value: stageDate(selected.startDate, locale),
+
                                   Icon: CalendarDays,
+
                                   late: false,
                                 },
+
                                 {
-                                  label: tr(
-                                    "projects.fields.deadline",
-                                    "Due date",
-                                    "موعد الانتهاء",
-                                  ),
+                                  label: "Due date",
+
                                   value: stageDate(selected.dueDate, locale),
+
                                   Icon: Flag,
+
                                   late: isStageOverdue(selected),
                                 },
+
                                 {
-                                  label: tr(
-                                    "projects.expectedDuration",
-                                    "Expected duration",
-                                    "المدة المتوقعة",
-                                  ),
+                                  label: "Expected duration",
+
                                   value: duration(selected.expectedDuration),
+
                                   Icon: Clock,
+
                                   late: false,
                                 },
                               ].map(({ label, value, Icon, late }) => (
@@ -1750,157 +2081,164 @@ export default function ProjectDetails() {
                                   className="flex min-w-0 items-start gap-2"
                                 >
                                   <Icon
-                                    className={`mt-0.5 h-4 w-4 shrink-0 ${late ? "text-rose-500" : "text-slate-400"}`}
+                                    className={`mt-0.5 h-4 w-4 shrink-0 ${
+                                      late ? "text-rose-500" : "text-slate-400"
+                                    }`}
                                   />
+
                                   <div className="min-w-0 flex-1">
                                     <dt className="text-[11px] leading-4 text-slate-500">
                                       {label}
                                     </dt>
+
                                     <dd
-                                      className={`mt-0.5 text-xs font-semibold leading-5 [overflow-wrap:anywhere] ${late ? "text-rose-700" : "text-slate-800"}`}
+                                      className={`mt-0.5 text-xs font-semibold leading-5 [overflow-wrap:anywhere] ${
+                                        late
+                                          ? "text-rose-700"
+                                          : "text-slate-800"
+                                      }`}
                                     >
                                       {value}
                                     </dd>
+
                                     {late && (
                                       <p className="text-[10px] font-medium text-rose-700">
-                                        {tr(
-                                          "projects.stats.overdue",
-                                          "Overdue",
-                                          "متأخرة",
-                                        )}
+                                        {"Overdue"}
                                       </p>
                                     )}
                                   </div>
                                 </div>
                               ))}
                             </dl>
+
                             {!selected.dueDate &&
                               ["not_started", "in_progress"].includes(
                                 selected.status,
                               ) && (
                                 <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-5 text-amber-700">
                                   <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                                  {tr(
-                                    "projects.stageNoDueDate",
-                                    "No deadline has been set for this stage.",
-                                    "لم يحدد موعد انتهاء لهذه المرحلة.",
-                                  )}
+
+                                  {"No deadline has been set for this stage."}
                                 </p>
                               )}
                           </div>
-                          {/* Keep administrative actions secondary to the task list. */}
+
+                          {/* ==================================
+                              STAGE TRANSITION
+                          ================================== */}
+
                           <div className="min-w-0 border-t border-slate-100 px-3.5 sm:px-4">
-                            {canEditStage && (
-                              <details
-                                key={`status-${selected._id}-${selected.status}`}
-                                className="group min-w-0 border-b border-slate-100"
+                            {selected.status === "completed" ? (
+                              <div
+                                role="status"
+                                className="flex min-w-0 items-center gap-2 border-b border-slate-100 py-3"
                               >
-                                <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 text-xs font-medium text-blue-700 hover:text-blue-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 [&::-webkit-details-marker]:hidden">
-                                  <ChevronRight className="h-3.5 w-3.5 shrink-0 transition-transform rtl:rotate-180 group-open:rotate-90 rtl:group-open:rotate-90" />
-                                  {tr(
-                                    "projects.updateStageStatus",
-                                    "Stage status",
-                                    "حالة المرحلة",
-                                  )}
-                                  <span className="ms-auto text-[11px] font-normal text-slate-500">
-                                    {tr("common.edit", "Edit", "تعديل")}
-                                  </span>
-                                </summary>
-                                <div className="pb-3">
-                                  <div className="max-w-lg min-w-0">
-                                    <StatusEditor
-                                      key={`${selected._id}-${selected.status}`}
-                                      value={selected.status}
-                                      options={Object.keys(stageStyles).map(
-                                        (status) => ({
-                                          value: status,
-                                          label: stageLabel(status, tr),
-                                        }),
-                                      )}
-                                      label={tr(
-                                        "projects.updateStageStatus",
-                                        "Stage status",
-                                        "حالة المرحلة",
-                                      )}
-                                      disabled={refreshing || savingStatus}
-                                      onSave={(next) =>
-                                        saveStatus(() =>
-                                          updatePortalStageStatus(
-                                            project._id,
-                                            selected._id,
-                                            next,
-                                            selected.status,
-                                          ),
-                                        )
-                                      }
-                                      tr={tr}
-                                    />
-                                  </div>
-                                  <p className="mt-2 text-[11px] leading-5 text-slate-500">
-                                    {tr(
-                                      "projects.stageIndependent",
-                                      "Changing stage status does not complete its tasks or start another stage automatically.",
-                                      "تغيير حالة المرحلة لا يكمل مهامها ولا يشغّل المرحلة التالية تلقائياً.",
-                                    )}
+                                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+
+                                <div className="min-w-0">
+                                  <p className="text-xs font-semibold text-emerald-700">
+                                    Stage completed
+                                  </p>
+
+                                  <p className="text-[11px] leading-4 text-slate-500">
+                                    {selected.completedAt
+                                      ? `Completed on ${stageDate(
+                                          selected.completedAt,
+                                          locale,
+                                        )}.`
+                                      : "This stage is complete."}
+
+                                    {" This stage is read only."}
                                   </p>
                                 </div>
-                              </details>
-                            )}
-                            {!canEditStage &&
-                              !projectLocked &&
-                              !treeQuery.isFetching && (
-                                <p className="border-b border-slate-100 py-2 text-[11px] leading-5 text-slate-500">
-                                  {!portalProjectMutationsEnabled
-                                    ? tr(
-                                        "projects.statusReadOnly",
-                                        "Status editing is not configured.",
-                                        "تعديل الحالة غير مفعّل.",
-                                      )
-                                    : tr(
-                                        "projects.stageStatusLimited",
-                                        "Stage status editing requires manager access to its linked list.",
-                                        "تعديل حالة المرحلة يتطلب صلاحية مدير على قائمتها المرتبطة.",
-                                      )}
+                              </div>
+                            ) : selected.status === "skipped" ? (
+                              <p
+                                role="status"
+                                className="flex items-center gap-2 border-b border-slate-100 py-3 text-xs text-slate-500"
+                              >
+                                <Lock className="h-3.5 w-3.5 shrink-0" />
+                                This stage was skipped.
+                              </p>
+                            ) : canEditStage && plan && sourceContext ? (
+                              <div className="[&_button.w-full]:w-auto [&_button.w-full]:max-w-full">
+                                <StageTransition
+                                  key={`${project._id}-${selected._id}-${plan.mode}`}
+                                  projectId={project._id}
+                                  selectedId={selected._id}
+                                  plan={plan}
+                                  listId={getId(sourceContext.list)}
+                                  disabled={
+                                    refreshing ||
+                                    savingStatus ||
+                                    tasksBusy ||
+                                    treeQuery.isFetching
+                                  }
+                                  refreshVersion={refreshVersion + tasksVersion}
+                                  loadProject={loadProjectForTransition}
+                                  run={saveStatus}
+                                  onSelect={select}
+                                />
+                              </div>
+                            ) : (
+                              <div className="space-y-2 border-b border-slate-100 py-3">
+                                <p
+                                  role="status"
+                                  className="flex items-start gap-1.5 text-xs leading-5 text-slate-500"
+                                >
+                                  <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+
+                                  {stageBlocker ||
+                                    "Cannot verify stage readiness."}
                                 </p>
-                              )}
+
+                                <button
+                                  type="button"
+                                  disabled
+                                  className="inline-flex min-h-9 w-auto max-w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white opacity-50"
+                                >
+                                  <span>
+                                    {plan?.mode === "resume"
+                                      ? "Start next stage"
+                                      : selectedIndex ===
+                                          (stages?.length ?? 0) - 1
+                                        ? "Complete final stage"
+                                        : "Complete and advance"}
+                                  </span>
+
+                                  <ArrowRight className="h-4 w-4 shrink-0" />
+                                </button>
+                              </div>
+                            )}
+
+                            {/* MORE STAGE DETAILS */}
+
                             <details
                               key={`details-${selected._id}`}
                               className="group min-w-0"
                             >
                               <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 text-xs font-medium text-slate-600 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 [&::-webkit-details-marker]:hidden">
-                                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform rtl:rotate-180 group-open:rotate-90 rtl:group-open:rotate-90" />
-                                {tr(
-                                  "projects.stageDetails",
-                                  "More stage details",
-                                  "المزيد من تفاصيل المرحلة",
-                                )}
+                                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform group-open:rotate-90" />
+
+                                {"More stage details"}
                               </summary>
+
                               <dl className="pb-2">
                                 <Field
-                                  label={tr(
-                                    "projects.maximumDuration",
-                                    "Maximum duration",
-                                    "المدة القصوى",
-                                  )}
+                                  label="Maximum duration"
                                   value={duration(selected.maxDurationDays)}
                                 />
+
                                 <Field
-                                  label={tr(
-                                    "projects.completedAt",
-                                    "Completed at",
-                                    "تاريخ الإكمال",
-                                  )}
+                                  label="Completed at"
                                   value={stageDate(
                                     selected.completedAt,
                                     locale,
                                   )}
                                 />
+
                                 <Field
-                                  label={tr(
-                                    "projects.description",
-                                    "Description",
-                                    "الوصف",
-                                  )}
+                                  label="Description"
                                   value={
                                     <span
                                       dir="auto"
@@ -1914,12 +2252,23 @@ export default function ProjectDetails() {
                             </details>
                           </div>
                         </PortalCard>
+
+                        {/* ==============================
+                            PROJECT STAGE TASKS
+                        ============================== */}
+
                         <div className="min-w-0">
                           {context ? (
                             <ProjectStageTasks
                               key={`${project._id}-${selected._id}-${getId(context.list)}`}
                               context={context}
-                              locked={projectLocked}
+                              locked={
+                                projectLocked ||
+                                selected.status !== "in_progress" ||
+                                savingStatus
+                              }
+                              onTasksChanged={onTasksChanged}
+                              onBusyChange={setTasksBusy}
                               tr={tr}
                               locale={locale}
                               refreshVersion={refreshVersion}
@@ -1930,43 +2279,26 @@ export default function ProjectDetails() {
                                 {treeQuery.isLoading || treeQuery.isFetching ? (
                                   <>
                                     <Loader2 className="h-4 w-4 animate-spin" />
-                                    {tr(
-                                      "common.loading",
-                                      "Loading...",
-                                      "جار التحميل...",
-                                    )}
+
+                                    {"Loading..."}
                                   </>
                                 ) : (
                                   <>
                                     <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" />
+
                                     {treeQuery.isError
-                                      ? tr(
-                                          "projects.treeFailed",
-                                          "Unable to load task access. Try again.",
-                                          "تعذر تحميل صلاحيات المهام. أعد المحاولة.",
-                                        )
+                                      ? "Unable to load task access. Try again."
                                       : !getId(selected.externalListId)
-                                        ? tr(
-                                            "projects.noStageList",
-                                            "This stage has no linked task list.",
-                                            "لا توجد قائمة مهام مرتبطة بالمرحلة.",
-                                          )
-                                        : tr(
-                                            "projects.listUnavailable",
-                                            "Linked task list is unavailable or you do not have access.",
-                                            "قائمة المهام المرتبطة غير متاحة أو لا تملك صلاحية الوصول.",
-                                          )}
+                                        ? "This stage has no linked task list."
+                                        : "Linked task list is unavailable or you do not have access."}
+
                                     {treeQuery.isError && (
                                       <button
                                         type="button"
                                         className={outline}
                                         onClick={() => void treeQuery.refetch()}
                                       >
-                                        {tr(
-                                          "common.retry",
-                                          "Retry",
-                                          "إعادة المحاولة",
-                                        )}
+                                        {"Retry"}
                                       </button>
                                     )}
                                   </>
@@ -1980,11 +2312,8 @@ export default function ProjectDetails() {
                       <PortalCard>
                         <div className="flex min-h-32 items-center justify-center gap-2 p-4 text-center text-xs text-slate-500">
                           <Layers3 className="h-5 w-5 shrink-0 text-slate-400" />
-                          {tr(
-                            "projects.noSelectedStage",
-                            "No stage available to manage.",
-                            "لا توجد مرحلة متاحة للإدارة.",
-                          )}
+
+                          {"No stage available to manage."}
                         </div>
                       </PortalCard>
                     )}
@@ -1993,49 +2322,57 @@ export default function ProjectDetails() {
               </div>
             )}
 
+            {/* ==========================================
+                PROJECT MONITORING SECTION
+
+                Read-only execution time monitoring.
+            ========================================== */}
+
+            {section === "monitoring" && project && (
+              <ProjectMonitoring
+                key={`${project._id}-${refreshVersion}-${tasksVersion}`}
+                projectId={project._id}
+              />
+            )}
+
+            {/* ==========================================
+                PROJECT OVERVIEW SECTION
+            ========================================== */}
+
             {section === "overview" && (
               <PortalCard>
                 <div className="space-y-4 p-3 sm:p-4">
                   <Heading icon={<LayoutDashboard className="h-4 w-4" />}>
-                    {tr(
-                      "projects.overview",
-                      "Project overview",
-                      "نظرة عامة على المشروع",
-                    )}
+                    {"Project overview"}
                   </Heading>
+
                   <div className={groupClass}>
                     <section className="min-w-0">
                       <Heading icon={<User className="h-4 w-4" />}>
-                        {tr(
-                          "projects.information",
-                          "Project information",
-                          "معلومات المشروع",
-                        )}
+                        {"Project information"}
                       </Heading>
+
                       {projectInfo}
                     </section>
+
                     <section className="min-w-0">
                       <Heading icon={<CalendarDays className="h-4 w-4" />}>
-                        {tr(
-                          "projects.keyDates",
-                          "Key dates",
-                          "المواعيد الرئيسية",
-                        )}
+                        {"Key dates"}
                       </Heading>
+
                       {projectDates}
                     </section>
                   </div>
+
                   {projectStatusEditor ||
                     (!projectLocked && (
                       <p className="text-xs text-slate-500">
-                        {tr(
-                          "projects.statusReadOnly",
-                          "Status editing is not configured.",
-                          "تعديل الحالة غير مفعّل.",
-                        )}
+                        {"Status editing is not configured."}
                       </p>
                     ))}
+
                   {description}
+
                   <button
                     type="button"
                     className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-700"
@@ -2043,51 +2380,41 @@ export default function ProjectDetails() {
                       chooseSection("execution", activeStages?.[0])
                     }
                   >
-                    {tr(
-                      "projects.manageExecution",
-                      "Manage execution",
-                      "إدارة التنفيذ",
-                    )}
-                    <ChevronRight className="h-4 w-4 rtl:rotate-180" />
+                    {projectLocked || allStagesCompleted
+                      ? "View execution"
+                      : "Manage execution"}
+
+                    <ChevronRight className="h-4 w-4" />
                   </button>
                 </div>
               </PortalCard>
             )}
 
+            {/* ==========================================
+                PROJECT SCHEDULE SECTION
+            ========================================== */}
+
             {section === "schedule" && (
               <PortalCard>
                 <div className="space-y-4 p-3 sm:p-4">
                   <Heading icon={<CalendarDays className="h-4 w-4" />}>
-                    {tr(
-                      "projects.schedule",
-                      "Project schedule",
-                      "الجدول الزمني للمشروع",
-                    )}
+                    {"Project schedule"}
                   </Heading>
+
                   {projectDates}
+
                   <div className="space-y-2">
                     <Heading icon={<Flag className="h-4 w-4" />}>
-                      {tr(
-                        "projects.stageSchedule",
-                        "Stage schedule",
-                        "مواعيد المراحل",
-                      )}
+                      {"Stage schedule"}
                     </Heading>
+
                     {stages === null ? (
                       <p className="text-xs text-amber-700">
-                        {tr(
-                          "projects.stagesUnavailableTitle",
-                          "Stage data unavailable",
-                          "بيانات المراحل غير متاحة",
-                        )}
+                        {"Stage data unavailable"}
                       </p>
                     ) : !stages.length ? (
                       <p className="text-xs text-slate-500">
-                        {tr(
-                          "projects.noStagesTitle",
-                          "No execution stages",
-                          "لا توجد مراحل تنفيذ",
-                        )}
+                        {"No execution stages"}
                       </p>
                     ) : (
                       <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
@@ -2108,30 +2435,30 @@ export default function ProjectDetails() {
                                 <p className="text-xs font-semibold text-slate-800 [overflow-wrap:anywhere]">
                                   {s.name}
                                 </p>
+
                                 <p className="mt-1 text-[11px] text-slate-500">
                                   {stageDate(s.startDate, locale)} –{" "}
                                   {stageDate(s.dueDate, locale)}
                                 </p>
                               </div>
+
                               <StageBadge status={s.status} tr={tr} />
+
                               <span
-                                className={`text-[11px] ${isStageOverdue(s) ? "font-medium text-rose-600" : "text-slate-500"}`}
+                                className={`text-[11px] ${
+                                  isStageOverdue(s)
+                                    ? "font-medium text-rose-600"
+                                    : "text-slate-500"
+                                }`}
                               >
                                 {isStageOverdue(s)
-                                  ? tr(
-                                      "projects.stats.overdue",
-                                      "Overdue",
-                                      "متأخرة",
-                                    )
+                                  ? "Overdue"
                                   : !s.dueDate
-                                    ? tr(
-                                        "projects.noDeadline",
-                                        "No deadline",
-                                        "دون موعد",
-                                      )
+                                    ? "No deadline"
                                     : duration(s.expectedDuration)}
                               </span>
-                              <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 rtl:rotate-180" />
+
+                              <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
                             </button>
                           ))}
                       </div>

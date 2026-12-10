@@ -356,11 +356,6 @@ const isDueSoon = (project: Project, today: Date) => {
   return isActive(project) && days !== null && days >= 0 && days <= 7;
 };
 
-const needsAttention = (project: Project, today: Date) =>
-  isOverdue(project, today) ||
-  isDueSoon(project, today) ||
-  isWaiting(project) ||
-  project.status === "final_review";
 
 const getProgressColor = (project: Project) => {
   if (isCancelled(project)) return "bg-slate-400";
@@ -451,7 +446,6 @@ const getDeadlineInfo = (project: Project, today: Date, tr: Translate) => {
 const getPriority = (project: Project, today: Date) => {
   if (isOverdue(project, today)) return 0;
   if (isDueSoon(project, today)) return 1;
-  if (needsAttention(project, today)) return 2;
   if (isActive(project)) return 3;
   if (isCompleted(project)) return 4;
 
@@ -484,8 +478,7 @@ const matchesFilter = (project: Project, filter: FilterType, today: Date) => {
     case "active":
       return isActive(project);
 
-    case "attention":
-      return needsAttention(project, today);
+  
 
     case "completed":
       return isCompleted(project);
@@ -706,15 +699,7 @@ const ProjectStats = ({
       color: "text-blue-500",
       countStyle: "bg-blue-50 text-blue-600",
     },
-    {
-      key: "attention" as const,
-      label: tr("projects.stats.attention", "Need Attention", "تحتاج متابعة"),
-      value: projects.filter((project) => needsAttention(project, today))
-        .length,
-      icon: AlertCircle,
-      color: "text-amber-500",
-      countStyle: "bg-amber-50 text-amber-600",
-    },
+   
     {
       key: "overdue" as const,
       label: tr("projects.stats.overdue", "Overdue", "متأخرة"),

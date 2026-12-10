@@ -86,12 +86,16 @@ export default function ProjectStageTasks({
   tr,
   locale,
   refreshVersion = 0,
+  onTasksChanged,
+  onBusyChange,
 }: {
   context: StageContext;
   locked: boolean;
   tr: Translate;
   locale: string;
   refreshVersion?: number;
+  onTasksChanged?: () => void;
+  onBusyChange?: (busy: boolean) => void;
 }) {
   const { workspace, folder, list } = context;
   const listId = getId(list);
@@ -126,6 +130,11 @@ export default function ProjectStageTasks({
     task: any;
     parentId?: string;
   } | null>(null);
+  const editing = Boolean(busy || create || confirm || selection);
+  useEffect(() => {
+    onBusyChange?.(editing);
+    return () => onBusyChange?.(false);
+  }, [editing, onBusyChange]);
   // Query only the selected stage's authorized List. currentData prevents cross-list flashes.
   const query = useGetAllTasksQuery(
     { listId, includeArchived: archived },
@@ -159,7 +168,11 @@ export default function ProjectStageTasks({
   const [archiveTask] = useArchiveTaskMutation();
   const [unarchiveTask] = useUnarchiveTaskMutation();
   const refresh = async () => {
-    if (listId) await query.refetch();
+    try {
+      if (listId) await query.refetch();
+    } finally {
+      onTasksChanged?.();
+    }
   };
   const close = () => {
     setSelection(null);
@@ -175,6 +188,7 @@ export default function ProjectStageTasks({
     setBusy(id);
     try {
       await fn();
+      onTasksChanged?.();
       try {
         const result = await query.refetch();
         if (result.error) throw result.error;
