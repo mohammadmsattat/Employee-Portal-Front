@@ -36,6 +36,10 @@ const Layout = () => {
   };
 
   const attendance = useAttendance();
+  const openAttendance = () => {
+    attendance.refreshLocation();
+    setAttendanceOpen(true);
+  };
   const {
     lastCheckIn,
     lastCheckOut,
@@ -63,7 +67,7 @@ const Layout = () => {
           <Outlet
             context={
               {
-                openAttendanceModal: () => setAttendanceOpen(true),
+                openAttendanceModal: openAttendance,
                 openModal,
                 attendance,
               } satisfies LayoutContext
@@ -74,7 +78,7 @@ const Layout = () => {
 
       <Bottombar
         openModal={openModal}
-        onAttendanceAction={() => setAttendanceOpen(true)}
+        onAttendanceAction={openAttendance}
         attendanceLabel={
           mode === "Check-in" ? t("homePage.checkIn") : t("homePage.checkOut")
         }

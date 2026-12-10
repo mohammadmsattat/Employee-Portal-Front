@@ -1,4 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
+import { useOutletContext } from "react-router-dom";
+import type { LayoutContext } from "@/components/layout/Layout";
 import { useTranslation } from "react-i18next";
 
 import LoadingFull from "@/components/ui/LoadingSkeleton";
@@ -49,51 +51,17 @@ const Attendance = () => {
   // ===== Derived Data =====
   const allDayGroups = normalizeDailyFingerprints(attendance.dailyRecords);
 
-  // ===== Filter day groups based on filter type =====
-  const filteredDayGroups = useMemo(() => {
-    const { filterType, selectedMonth, selectedYear, startDate, endDate } =
-      filters;
+  // The server already returns only the chosen period
+  const filteredDayGroups = allDayGroups;
 
-    if (filterType === "all") {
-      return allDayGroups;
-    }
+  // ===== Today's Data (does not follow the filter) =====
+  const { attendance: current } = useOutletContext<LayoutContext>();
 
-    if (filterType === "month") {
-      return allDayGroups.filter((group) => {
-        const date = new Date(group.date);
-
-        return (
-          date.getMonth() === selectedMonth &&
-          date.getFullYear() === selectedYear
-        );
-      });
-    }
-
-    if (filterType === "custom" && startDate && endDate) {
-      const start = new Date(startDate);
-
-      const end = new Date(endDate);
-
-      end.setHours(23, 59, 59, 999);
-
-      return allDayGroups.filter((group) => {
-        const date = new Date(group.date);
-
-        return date >= start && date <= end;
-      });
-    }
-
-    return allDayGroups;
-  }, [allDayGroups, filters]);
-
-  // ===== Today's Data =====
   const todayDate = getTodayDate(
     attendance.groupSettings?.locationId?.timezone || "Asia/Damascus",
   );
 
-  const todayGroup = allDayGroups.find((group) => group.date === todayDate);
-
-  const todayLogs = todayGroup?.logs || [];
+  const todayLogs = current.todayRecords;
 
   // ===== Monthly Statistics using Attendance Calculator =====
   const monthlyStats = useMemo(() => {
@@ -143,10 +111,9 @@ const Attendance = () => {
 
     const totalHoursFormatted = `${totalHours}h ${totalMinutes}m`;
 
+    // average over the days actually worked
     const avgMinutes =
-      elapsedWorkingDays.length > 0
-        ? Math.round(totalWorkedMinutes / elapsedWorkingDays.length)
-        : 0;
+      summary.workedDays > 0 ? Math.round(totalWorkedMinutes / summary.workedDays) : 0;
 
     const avgHours = Math.floor(avgMinutes / 60);
 
@@ -235,13 +202,11 @@ const Attendance = () => {
                 <TodayTimelineCard
                   dateFormatter={dateFormatter}
                   todayLogs={todayLogs}
-                  calculateWorkingHours={() => attendance.workedTimeText}
+                  calculateWorkingHours={() => current.workedTimeText}
                 />
 
                 <MonthSummaryCard
-                  selectedYear={filters.selectedYear}
-                  selectedMonth={filters.selectedMonth}
-                  i18n={i18n}
+                  periodLabel={filters.getFilterLabel(i18n.language)}
                   totalWorkedDays={monthlyStats.workedDays}
                   absentDays={monthlyStats.absentDays}
                   lateArrivals={monthlyStats.lateArrivals}

@@ -910,6 +910,7 @@ const calculate = (
   period: Period,
   group: GroupSettings,
   records: FingerprintRecord[],
+  leaves: { from: string; to: string }[] = [],
 ): AttendanceSummary | null => {
   if (!group) {
     return null;
@@ -953,13 +954,18 @@ const calculate = (
    * This is important for Absent Days
    * and Extra Worked Days.
    */
-  const dailyDetails = allDates.map((date) =>
-    processDailyRecords(date, recordsByDate.get(date) ?? [], group),
-  );
-
   const timezone = group.locationId?.timezone || DEFAULT_TIMEZONE;
 
   const today = getTodayDate(timezone);
+
+  const dailyDetails = allDates.map((date) => {
+    const day = processDailyRecords(date, recordsByDate.get(date) ?? [], group);
+
+    // Today is not over yet, and approved leave is not an absence.
+    const excused = date >= today || leaves.some((leave) => date >= leave.from && date <= leave.to);
+
+    return excused ? { ...day, isAbsent: false } : day;
+  });
 
   /*
    * Only working days that have

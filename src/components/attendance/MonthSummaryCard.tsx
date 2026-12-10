@@ -4,7 +4,6 @@ import {
   AlertCircle,
   Timer,
   BarChart3,
-  ArrowRight,
   Calendar,
   CalendarPlus,
 } from "@/components/icons";
@@ -13,9 +12,7 @@ import PortalCard from "@/components/portal/PortalCard";
 import { StatBox } from "./StatBox";
 
 interface MonthSummaryCardProps {
-  selectedYear: number;
-  selectedMonth: number;
-  i18n: any;
+  periodLabel: string;
 
   totalWorkedDays: number;
   absentDays: number;
@@ -31,9 +28,7 @@ interface MonthSummaryCardProps {
 }
 
 export const MonthSummaryCard = ({
-  selectedYear,
-  selectedMonth,
-  i18n,
+  periodLabel,
   totalWorkedDays,
   absentDays,
   lateArrivals,
@@ -44,14 +39,6 @@ export const MonthSummaryCard = ({
   totalWorkingDays,
   totalNonWorkingDays,
 }: MonthSummaryCardProps) => {
-  const monthName = new Date(selectedYear, selectedMonth).toLocaleString(
-    i18n.language,
-    {
-      month: "long",
-      year: "numeric",
-    },
-  );
-
   return (
     <PortalCard>
       <div className="px-5 py-4 border-b border-slate-100">
@@ -61,9 +48,9 @@ export const MonthSummaryCard = ({
           </div>
 
           <div>
-            <h3 className="font-semibold text-slate-900">Monthly Summary</h3>
+            <h3 className="font-semibold text-slate-900">Summary</h3>
 
-            <p className="text-sm text-slate-500">{monthName}</p>
+            <p className="text-sm text-slate-500">{periodLabel}</p>
           </div>
         </div>
       </div>
@@ -152,14 +139,6 @@ export const MonthSummaryCard = ({
           </div>
         )}
 
-        {/* View Details Button */}
-        <button className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-50/80 p-3 border border-slate-200/60 transition-all hover:border-blue-300 hover:bg-blue-50/30 hover:shadow-sm group">
-          <span className="text-sm font-medium text-slate-600 group-hover:text-blue-600 transition-colors">
-            View Full Details
-          </span>
-
-          <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-blue-500 transition-colors group-hover:translate-x-0.5" />
-        </button>
       </div>
     </PortalCard>
   );

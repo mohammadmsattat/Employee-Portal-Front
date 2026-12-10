@@ -65,34 +65,23 @@ export const normalizeDailyFingerprints = (
    Duration
 ========================================================= */
 
-export const getDuration = (
-  checkInLog: AttendanceFingerprint | undefined,
+export const getDuration = (logs: AttendanceFingerprint[]): string => {
+  let total = 0;
+  let openedAt: number | null = null;
 
-  checkOutLog: AttendanceFingerprint | undefined,
-): string => {
-  if (!checkInLog || !checkOutLog) {
-    return "—";
+  for (const log of logs) {
+    if (log.type === "Check-in") {
+      openedAt ??= timeToMinutes(log.Time);
+    } else if (openedAt !== null) {
+      total += Math.max(0, timeToMinutes(log.Time) - openedAt);
+      openedAt = null;
+    }
   }
 
-  const start = timeToMinutes(checkInLog.Time);
+  if (!total) return "—";
 
-  const end = timeToMinutes(checkOutLog.Time);
-
-  const diff = end - start;
-
-  if (diff <= 0) {
-    return "—";
-  }
-
-  const hours = Math.floor(diff / 60);
-
-  const minutes = diff % 60;
-
-  if (hours > 0) {
-    return `${hours}h ${minutes}m`;
-  }
-
-  return `${minutes}m`;
+  const hours = Math.floor(total / 60);
+  return hours > 0 ? `${hours}h ${total % 60}m` : `${total}m`;
 };
 
 /* =========================================================

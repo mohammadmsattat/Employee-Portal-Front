@@ -23,13 +23,14 @@ export const AttendanceMobileCard = ({
   const checkInLog = group.logs.find(
     (log: AttendanceFingerprint) => log.type === "Check-in",
   );
-  const checkOutLog = group.logs.find(
+  const checkOutLog = [...group.logs].reverse().find(
     (log: AttendanceFingerprint) => log.type === "Check-out",
   );
   const hasCheckIn = !!checkInLog;
   const hasCheckOut = !!checkOutLog;
-  const isComplete = hasCheckIn && hasCheckOut;
-  const duration = getDuration(checkInLog, checkOutLog);
+  // complete only when the last action of the day was a check-out
+  const isComplete = hasCheckIn && group.logs[group.logs.length - 1]?.type === "Check-out";
+  const duration = getDuration(group.logs);
 
   return (
     <article className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all hover:shadow-md">

@@ -25,14 +25,15 @@ export const AttendanceTableRow = ({
   const checkInLog = group.logs.find(
     (log: AttendanceFingerprint) => log.type === "Check-in",
   );
-  const checkOutLog = group.logs.find(
+  const checkOutLog = [...group.logs].reverse().find(
     (log: AttendanceFingerprint) => log.type === "Check-out",
   );
   const hasCheckIn = !!checkInLog;
   const hasCheckOut = !!checkOutLog;
-  const isComplete = hasCheckIn && hasCheckOut;
+  // complete only when the last action of the day was a check-out
+  const isComplete = hasCheckIn && group.logs[group.logs.length - 1]?.type === "Check-out";
 
-  const duration = getDuration(checkInLog, checkOutLog);
+  const duration = getDuration(group.logs);
 
   return (
     <Fragment>

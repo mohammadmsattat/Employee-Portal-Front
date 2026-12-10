@@ -12,6 +12,9 @@ import {
 } from "@/interfaces/attendance";
 
 import { useToast } from "@/hooks/use-toast";
+import { format } from "date-fns";
+import { useGetMyLeaveRequestsQuery } from "@/rtk/leaves/leaveRequestsApi";
+import { getTodayDate } from "@/lib/attendanceHelpers";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -73,7 +76,6 @@ const getStoredGroup = (): any | null => {
     return null;
   }
 };
-console.log(getStoredGroup());
 
 /* =========================================================
    Hook
@@ -178,7 +180,6 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
 
   const workLocation: LatLng | null = useMemo(() => {
     const group = getStoredGroup();
-console.log(group);
 
     if (!group) {
       return null;
@@ -203,6 +204,8 @@ console.log(group);
   const [currentLocation, setCurrentLocation] = useState<LatLng | null>(null);
 
   const [locationLoading, setLocationLoading] = useState(true);
+  const [locationRequest, setLocationRequest] = useState(0);
+  const refreshLocation = useCallback(() => setLocationRequest((n) => n + 1), []);
 
   useEffect(() => {
     // Remote employees do not need GPS.
@@ -249,7 +252,7 @@ console.log(group);
     return () => {
       active = false;
     };
-  }, [isRemoteAttendance]);
+  }, [isRemoteAttendance, locationRequest]);
 
   /* =======================================================
      FETCH ATTENDANCE
@@ -298,17 +301,37 @@ console.log(group);
      ATTENDANCE SUMMARY
   ======================================================= */
 
+  const { data: approvedLeaves } = useGetMyLeaveRequestsQuery({
+    page: 1,
+    limit: 200,
+    status: "approved",
+  });
+
   const summary: AttendanceSummary | null = useMemo(() => {
     if (!groupSettings) {
       return null;
     }
 
+    // Without a range: from the first record (at least a week back) to today.
+    const today = getTodayDate(groupSettings.locationId?.timezone);
+    const weekAgo = new Date(`${today}T00:00:00Z`);
+    weekAgo.setUTCDate(weekAgo.getUTCDate() - 6);
+    const firstRecord = fingerprintRecords.reduce(
+      (first, record) => (record.date && record.date < first ? record.date : first),
+      weekAgo.toISOString().slice(0, 10),
+    );
+
     return attendanceCalculator.calculate(
-      period,
+      { startDate: period.startDate ?? firstRecord, endDate: period.endDate ?? today },
       groupSettings,
       fingerprintRecords,
+      (approvedLeaves?.data || []).map((leave) => ({
+        // saved as local midnight, so read it back in local time
+        from: format(new Date(leave.startDate), "yyyy-MM-dd"),
+        to: format(new Date(leave.endDate), "yyyy-MM-dd"),
+      })),
     );
-  }, [period, groupSettings, fingerprintRecords]);
+  }, [period, groupSettings, fingerprintRecords, approvedLeaves]);
 
   /* =======================================================
      TODAY
@@ -659,6 +682,7 @@ console.log(group);
     isLoading,
     isFetching,
     locationLoading,
+    refreshLocation,
     isSubmitting,
     currentLocation,
     workLocation,
