@@ -27,8 +27,8 @@ import { Calendar } from "@/components/ui/calendar";
 import MemberSearchSelect from "@/components/ui/MemberSearchSelect";
 
 // ✅ NEW: Attachment imports
-import AttachmentUploader from "@/components/tasks/Attachments/AttachmentUploader";
-import PendingAttachmentList from "@/components/tasks/Attachments/PendingAttachmentList";
+import AttachmentUploader from "@/components/Tasks/Attachments/AttachmentUploader";
+import PendingAttachmentList from "@/components/Tasks/Attachments/PendingAttachmentList";
 
 type Mode = "task" | "subtask";
 
