@@ -27,189 +27,27 @@ import TaskDetailsModal from "@/components/Tasks/DetailsModels/TaskDetailsModal"
 
 import { Button } from "@/components/ui/button";
 
-import { Inbox, WifiOff, RefreshCw } from "lucide-react";
-
 import AddSubTaskModal from "@/components/Tasks/CreateModels/AddSubTaskModal";
 import TaskChecklistModal from "@/components/Tasks/DetailsModels/TaskChecklistModal";
 import GlobalTaskTimer from "@/components/Tasks/GlobalTaskTimer";
 
-import {
-  useDeleteTaskMutation,
-  useUpdateTaskMutation,
-  useArchiveTaskMutation,
-  useUnarchiveTaskMutation,
-} from "@/rtk/Tasks/tasksApi";
-
 import { useToast } from "@/hooks/use-toast";
+import { useTaskActions } from "@/hooks/Tasks/useTaskActions";
+import { useTaskListSelection } from "@/hooks/Tasks/useTaskListSelection";
+import { TasksSidebarModals, useTasksSidebarModals } from "@/components/Tasks/TasksSidebarModals";
 import {
-  useDeleteSubTaskMutation,
-  useGetSubTaskByIdQuery,
-} from "@/rtk/Tasks/subTasksApi";
-import { hasPermission, resolveEffectiveListRole } from "@/lib/permissions";
+  SidebarSkeleton,
+  SidebarSkeletonMobile,
+  FiltersSkeleton,
+  FiltersSkeletonMobile,
+  TableSkeleton,
+  TableSkeletonMobile,
+  EmptyState,
+  ErrorState,
+} from "@/components/Tasks/TasksPageStates";
+import { useGetSubTaskByIdQuery } from "@/rtk/Tasks/subTasksApi";
+import { hasPermission } from "@/lib/permissions";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-
-import { AddWorkspaceModal } from "@/components/Tasks/CreateModels/AddWorkspaceModal";
-import { AddListModal } from "@/components/Tasks/CreateModels/AddListModal";
-import { ManageMembersModal } from "@/components/Tasks/UpdatesModels/ManageMembersModal";
-import { FolderMembersModal } from "@/components/Tasks/UpdatesModels/FolderMembersModal";
-import { ListMembersModal } from "@/components/Tasks/UpdatesModels/ManageListMembersModal";
-import DeleteConfirmModal from "@/components/DeleteConfirmModal";
-
-import { useFolderSidebarController } from "@/hooks/Tasks/useFolderSidebarController";
-import AddFolderModal from "@/components/Tasks/CreateModels/AddFolderModal";
-
-/* =========================
-   SKELETONS
-========================= */
-
-const SidebarSkeleton = () => (
-  <div className="w-full min-w-0 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
-    <div className="mb-4 h-8 w-32 animate-pulse rounded-xl bg-slate-200" />
-    <div className="space-y-3">
-      {[...Array(8)].map((_, i) => (
-        <div key={i} className="h-10 animate-pulse rounded-2xl bg-slate-100" />
-      ))}
-    </div>
-  </div>
-);
-
-const SidebarSkeletonMobile = () => (
-  <div className="space-y-3 p-2">
-    {[...Array(5)].map((_, i) => (
-      <div key={i} className="h-12 animate-pulse rounded-xl bg-slate-100" />
-    ))}
-  </div>
-);
-
-const FiltersSkeleton = () => (
-  <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
-    <div className="flex flex-wrap gap-3">
-      {[...Array(5)].map((_, i) => (
-        <div
-          key={i}
-          className="h-10 w-32 animate-pulse rounded-2xl bg-slate-100"
-        />
-      ))}
-    </div>
-  </div>
-);
-
-const FiltersSkeletonMobile = () => (
-  <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-    <div className="flex items-center justify-between">
-      <div className="h-6 w-20 animate-pulse rounded-lg bg-slate-200" />
-      <div className="h-6 w-16 animate-pulse rounded-lg bg-slate-200" />
-    </div>
-  </div>
-);
-
-const TableSkeleton = () => (
-  <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-    <div className="border-b border-slate-100 p-4">
-      <div className="flex items-center justify-between">
-        <div className="h-6 w-44 animate-pulse rounded-xl bg-slate-200" />
-        <div className="h-10 w-28 animate-pulse rounded-2xl bg-slate-200" />
-      </div>
-    </div>
-
-    <div className="space-y-3 p-4">
-      {[...Array(7)].map((_, i) => (
-        <div
-          key={i}
-          className="flex items-center justify-between rounded-2xl border border-slate-100 p-4"
-        >
-          <div className="flex items-center gap-4">
-            <div className="h-10 w-10 animate-pulse rounded-2xl bg-slate-200" />
-            <div className="space-y-2">
-              <div className="h-4 w-56 animate-pulse rounded-lg bg-slate-200" />
-              <div className="h-3 w-32 animate-pulse rounded-lg bg-slate-100" />
-            </div>
-          </div>
-
-          <div className="flex gap-2">
-            {[...Array(3)].map((_, j) => (
-              <div
-                key={j}
-                className="h-9 w-9 animate-pulse rounded-xl bg-slate-100"
-              />
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  </div>
-);
-
-const TableSkeletonMobile = () => (
-  <div className="space-y-4">
-    {[...Array(4)].map((_, i) => (
-      <div
-        key={i}
-        className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
-      >
-        <div className="space-y-3">
-          <div className="flex items-start justify-between">
-            <div className="h-5 w-40 animate-pulse rounded-lg bg-slate-200" />
-            <div className="flex gap-1">
-              {[...Array(4)].map((_, j) => (
-                <div
-                  key={j}
-                  className="h-8 w-8 animate-pulse rounded-lg bg-slate-200"
-                />
-              ))}
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {[...Array(3)].map((_, j) => (
-              <div
-                key={j}
-                className="h-6 w-16 animate-pulse rounded-full bg-slate-200"
-              />
-            ))}
-          </div>
-          <div className="h-2 w-full animate-pulse rounded-full bg-slate-200" />
-        </div>
-      </div>
-    ))}
-  </div>
-);
-
-/* =========================
-   STATES
-========================= */
-
-const EmptyState = ({ text }) => (
-  <div className="flex min-h-[300px] sm:min-h-[420px] flex-col items-center justify-center rounded-3xl border border-dashed border-slate-200 bg-white text-slate-400">
-    <div className="mb-4 flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-slate-100">
-      <Inbox className="h-8 w-8 sm:h-10 sm:w-10" />
-    </div>
-    <p className="text-sm font-medium px-4 text-center">{text}</p>
-  </div>
-);
-
-const ErrorState = ({ text, onRetry }) => (
-  <div className="flex min-h-[300px] sm:min-h-[420px] flex-col items-center justify-center rounded-3xl border border-red-100 bg-white px-4 sm:px-6 text-center">
-    <div className="mb-4 flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-red-50">
-      <WifiOff className="h-8 w-8 sm:h-10 sm:w-10 text-red-500" />
-    </div>
-
-    <h3 className="text-base font-semibold text-slate-800">
-      Connection Problem
-    </h3>
-
-    <p className="mt-2 max-w-sm text-sm text-slate-500">{text}</p>
-
-    {onRetry && (
-      <Button
-        onClick={onRetry}
-        className="mt-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-sm sm:text-base"
-      >
-        <RefreshCw className="mr-2 h-4 w-4" />
-        Retry
-      </Button>
-    )}
-  </div>
-);
 
 /* =========================
    PAGE
@@ -239,9 +77,6 @@ const TasksPage = () => {
   const type = searchParams.get("type");
   const mode = searchParams.get("mode");
 
-  const [selectedList, setSelectedList] = useState(null);
-  const [selectedContext, setSelectedContext] = useState(null);
-
   const [filters, setFilters] = useState({});
   const [openTaskModal, setOpenTaskModal] = useState(false);
 
@@ -254,12 +89,6 @@ const TasksPage = () => {
   const [showArchived, setShowArchived] = useState(false);
 
   const { toast } = useToast();
-
-  const [deleteTask] = useDeleteTaskMutation();
-  const [deleteSubTask] = useDeleteSubTaskMutation();
-  const [updateTask] = useUpdateTaskMutation();
-  const [archiveTask] = useArchiveTaskMutation();
-  const [unarchiveTask] = useUnarchiveTaskMutation();
 
   const isMobile = useMediaQuery("(max-width: 640px)");
   const isTablet = useMediaQuery("(min-width: 641px) and (max-width: 1024px)");
@@ -278,15 +107,13 @@ const TasksPage = () => {
     refetchOnReconnect: true,
   });
 
-  const {
-    deleteState,
-    setDeleteState,
-    deleteLoading,
-    handleDelete,
-    requestDelete,
-  } = useFolderSidebarController({
-    refetchTree: refetchTree,
-  });
+  const sidebar = useTasksSidebarModals(refetchTree);
+
+  const { selectedList, selectedContext, selectList } = useTaskListSelection(
+    workspaceTree,
+    { workspaceId, folderId, listId, type },
+    () => setShowArchived(false),
+  );
 
   const {
     data: tasksData,
@@ -306,6 +133,15 @@ const TasksPage = () => {
       refetchOnReconnect: true,
     },
   );
+
+  const {
+    handleDeleteTask,
+    handleDeleteSubTask,
+    handleArchiveTask,
+    handleUnarchiveTask,
+    handleChangePriority,
+    handleChangeStatus,
+  } = useTaskActions(selectedList, refetchTasks);
 
   const tasks = tasksData?.data || [];
 
@@ -387,21 +223,6 @@ const TasksPage = () => {
   const shouldShowFullSkeleton = (tasksLoading || tasksFetching) && !tasksData;
   const isFirstWorkspaceLoad = wsLoading && !workspaceTree;
 
-  const [sidebarModals, setSidebarModals] = useState({
-    workspaceModal: false,
-    folderModal: false,
-    listModal: false,
-    manageMembers: false,
-    folderMembers: false,
-    listMembers: false,
-  });
-
-  const [modalData, setModalData] = useState({
-    workspace: null,
-    folder: null,
-    list: null,
-  });
-
   const allLists = useMemo(() => {
     const tree = Array.isArray(workspaceTree)
       ? workspaceTree
@@ -424,88 +245,6 @@ const TasksPage = () => {
 
     return lists;
   }, [workspaceTree]);
-
-  useEffect(() => {
-    const tree = Array.isArray(workspaceTree)
-      ? workspaceTree
-      : workspaceTree?.data || [];
-
-    if (!tree.length) return;
-
-    const workspace = tree.find(
-      (workspaceItem) => workspaceItem._id === workspaceId,
-    );
-
-    if (!workspace) return;
-
-    if (type === "workspace") {
-      setSelectedList(null);
-
-      setSelectedContext({
-        workspace,
-        workspaceRole: workspace.role || workspace.workspaceRole || null,
-      });
-
-      return;
-    }
-
-    let foundFolder = null;
-
-    for (const folder of workspace.folders || []) {
-      const folderMatches = folder._id === folderId;
-
-      const containsList = folder.lists?.some((list) => list._id === listId);
-
-      if (folderMatches || containsList) {
-        foundFolder = folder;
-        break;
-      }
-    }
-
-    if (type === "folder" && foundFolder) {
-      setSelectedList(null);
-
-      setSelectedContext({
-        workspace,
-        folder: foundFolder,
-        workspaceRole: workspace.role || workspace.workspaceRole || null,
-        folderRole: foundFolder.role || foundFolder.folderRole || null,
-      });
-
-      return;
-    }
-
-    const foundList = foundFolder?.lists?.find((list) => list._id === listId);
-
-    if (foundList && ["list", "task", "subtask"].includes(type || "")) {
-      const workspaceRole = workspace.role || workspace.workspaceRole || null;
-
-      const folderRole = foundFolder.role || foundFolder.folderRole || null;
-
-      const effectiveListRole = resolveEffectiveListRole({
-        workspaceRole,
-        folderRole,
-        listRole: foundList.role || foundList.listRole || null,
-      });
-
-      const normalizedList = {
-        ...foundList,
-        listRole: effectiveListRole,
-        effectiveRole: effectiveListRole,
-      };
-
-      setSelectedList(normalizedList);
-
-      setSelectedContext({
-        workspace,
-        folder: foundFolder,
-        list: normalizedList,
-        workspaceRole,
-        folderRole,
-        listRole: effectiveListRole,
-      });
-    }
-  }, [workspaceTree, workspaceId, folderId, listId, type]);
 
   useEffect(() => {
     if (!taskId || !singleTask || subTaskId) {
@@ -605,6 +344,8 @@ const TasksPage = () => {
     };
   }, [checklistTask, tasks, taskId, subTaskId]);
 
+  const TasksTable: any = isMobile || isTablet ? TasksTableViewMobile : TasksTableView;
+
   const handleOpenAddTask = () => {
     if (!selectedList?._id) {
       toast({
@@ -630,149 +371,7 @@ const TasksPage = () => {
     setOpenTaskModal(true);
   };
 
-  const handleDeleteTask = async (taskId) => {
-    if (!selectedList?._id) return;
-
-    try {
-      await deleteTask({
-        listId: selectedList._id,
-        taskId,
-      }).unwrap();
-
-      refetchTasks();
-    } catch (error) {
-      toast({
-        title: "Delete failed",
-        description: error?.data?.message || "Could not delete task.",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleArchiveTask = async (task) => {
-    if (!selectedList?._id) return;
-
-    try {
-      await archiveTask({
-        listId: selectedList._id,
-        taskId: task._id,
-      }).unwrap();
-
-      toast({
-        title: "Task archived",
-        description: `"${task.title}" has been archived.`,
-      });
-    } catch (error) {
-      toast({
-        title: "Archive failed",
-        description: error?.data?.message || "Could not archive task.",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleUnarchiveTask = async (task) => {
-    if (!selectedList?._id) return;
-
-    try {
-      await unarchiveTask({
-        listId: selectedList._id,
-        taskId: task._id,
-      }).unwrap();
-
-      toast({
-        title: "Task unarchived",
-        description: `"${task.title}" has been restored.`,
-      });
-    } catch (error) {
-      toast({
-        title: "Unarchive failed",
-        description: error?.data?.message || "Could not unarchive task.",
-        variant: "destructive",
-      });
-    }
-  };
-
   const highlightedTaskId = taskId || null;
-
-  const handleDeleteSubTask = async ({ taskId, subTaskId }) => {
-    try {
-      await deleteSubTask({
-        taskId,
-        subTaskId,
-      }).unwrap();
-
-      refetchTasks();
-    } catch (error) {
-      toast({
-        title: "Delete failed",
-        description: error?.data?.message || "Could not delete subtask.",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleChangePriority = async (task: any, newPriority: string) => {
-    if (!selectedList?._id) {
-      toast({
-        title: "Cannot update priority",
-        description: "No list selected.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    try {
-      await updateTask({
-        listId: selectedList._id,
-        id: task._id,
-        data: { priority: newPriority },
-      }).unwrap();
-
-      toast({
-        title: "Priority updated",
-        description: `Task priority changed to "${newPriority}"`,
-      });
-    } catch (error: any) {
-      toast({
-        title: "Update failed",
-        description: error?.data?.message || "Could not update priority.",
-        variant: "destructive",
-      });
-      throw error;
-    }
-  };
-
-  const handleChangeStatus = async (task, newStatus) => {
-    if (!selectedList?._id) {
-      toast({
-        title: "Cannot update status",
-        description: "No list selected.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    try {
-      await updateTask({
-        listId: selectedList._id,
-        id: task._id,
-        data: { status: newStatus },
-      }).unwrap();
-
-      toast({
-        title: "Status updated",
-        description: `Task status changed to "${newStatus.replace("_", " ")}"`,
-      });
-    } catch (error) {
-      toast({
-        title: "Update failed",
-        description: error?.data?.message || "Could not update status.",
-        variant: "destructive",
-      });
-      throw error;
-    }
-  };
 
   const isOffline = typeof navigator !== "undefined" && !navigator.onLine;
 
@@ -804,101 +403,8 @@ const TasksPage = () => {
     };
   }, [sidebarOpen]);
 
-  const openWorkspaceModal = () => {
-    setSidebarModals((prev) => ({ ...prev, workspaceModal: true }));
-  };
-
-  const openFolderModal = (workspace) => {
-    setModalData((prev) => ({ ...prev, workspace }));
-    setSidebarModals((prev) => ({ ...prev, folderModal: true }));
-  };
-
-  const openListModal = (workspace, folder) => {
-    setModalData((prev) => ({ ...prev, workspace, folder }));
-    setSidebarModals((prev) => ({ ...prev, listModal: true }));
-  };
-
-  const openManageMembers = (workspace) => {
-    setModalData((prev) => ({ ...prev, workspace }));
-    setSidebarModals((prev) => ({ ...prev, manageMembers: true }));
-  };
-
-  const openFolderMembers = (workspace, folder) => {
-    setModalData((previous) => ({
-      ...previous,
-      workspace,
-      folder,
-    }));
-
-    setSidebarModals((previous) => ({
-      ...previous,
-      folderMembers: true,
-    }));
-  };
-
-  const openListMembers = (workspace, folder, list) => {
-    setModalData((previous) => ({
-      ...previous,
-      workspace,
-      folder,
-      list,
-    }));
-
-    setSidebarModals((previous) => ({
-      ...previous,
-      listMembers: true,
-    }));
-  };
-
-  const openDeleteConfirm = (type, item, workspaceId, folderId) => {
-    requestDelete({ type, item, workspaceId, folderId });
-  };
-
-  const closeAllSidebarModals = () => {
-    setSidebarModals({
-      workspaceModal: false,
-      folderModal: false,
-      listModal: false,
-      manageMembers: false,
-      folderMembers: false,
-      listMembers: false,
-    });
-    setModalData({
-      workspace: null,
-      folder: null,
-      list: null,
-    });
-    setDeleteState({ open: false });
-  };
-
   const handleSelectList = (list, workspace, folder) => {
-    const workspaceRole = workspace?.role || workspace?.workspaceRole || null;
-
-    const folderRole = folder?.role || folder?.folderRole || null;
-
-    const effectiveListRole = resolveEffectiveListRole({
-      workspaceRole,
-      folderRole,
-      listRole: list?.role || list?.listRole || null,
-    });
-
-    const normalizedList = {
-      ...list,
-      listRole: effectiveListRole,
-      effectiveRole: effectiveListRole,
-    };
-
-    setSelectedList(normalizedList);
-    setShowArchived(false);
-
-    setSelectedContext({
-      workspace,
-      folder,
-      list: normalizedList,
-      workspaceRole,
-      folderRole,
-      listRole: effectiveListRole,
-    });
+    selectList(list, workspace, folder);
 
     if (isMobile || isTablet) {
       setSidebarOpen(false);
@@ -926,13 +432,7 @@ const TasksPage = () => {
                   onSelectList={handleSelectList}
                   workspaceTree={workspaceTree}
                   refetchTree={refetchTree}
-                  onOpenWorkspaceModal={openWorkspaceModal}
-                  onOpenFolderModal={openFolderModal}
-                  onOpenListModal={openListModal}
-                  onOpenManageMembers={openManageMembers}
-                  onOpenFolderMembers={openFolderMembers}
-                  onOpenListMembers={openListMembers}
-                  onOpenDeleteConfirm={openDeleteConfirm}
+                  {...sidebar.openers}
                 />
               )}
             </div>
@@ -971,13 +471,7 @@ const TasksPage = () => {
                       workspaceTree={workspaceTree}
                       refetchTree={refetchTree}
                       onClose={() => setSidebarOpen(false)}
-                      onOpenWorkspaceModal={openWorkspaceModal}
-                      onOpenFolderModal={openFolderModal}
-                      onOpenListModal={openListModal}
-                      onOpenManageMembers={openManageMembers}
-                      onOpenFolderMembers={openFolderMembers}
-                      onOpenListMembers={openListMembers}
-                      onOpenDeleteConfirm={openDeleteConfirm}
+                      {...sidebar.openers}
                     />
                   ) : null}
                 </div>
@@ -1124,51 +618,28 @@ const TasksPage = () => {
                 />
               )}
 
-            {selectedList &&
-              tasks.length > 0 &&
-              (isMobile || isTablet ? (
-                <TasksTableViewMobile
-                  tasks={tasks}
-                  listId={selectedList?._id}
-                  highlightedTaskId={highlightedTaskId}
-                  onChangePriority={handleChangePriority}
-                  permissions={permissions}
-                  onAddSubTask={(task) => {
-                    setSubTaskParent(task);
-                    setOpenTaskModal(true);
-                  }}
-                  onOpenEditModal={setEditTask}
-                  onChangeStatus={handleChangeStatus}
-                  onArchiveTask={handleArchiveTask}
-                  onUnarchiveTask={handleUnarchiveTask}
-                  onOpenDetailsModal={setDetailsTask}
-                  onOpenChecklistModal={setChecklistTask}
-                  onDeleteTask={handleDeleteTask}
-                  onDeleteSubTask={handleDeleteSubTask}
-                  toast={toast}
-                />
-              ) : (
-                <TasksTableView
-                  tasks={tasks}
-                  permissions={permissions}
-                  listId={selectedList?._id}
-                  highlightedTaskId={highlightedTaskId}
-                  onChangePriority={handleChangePriority}
-                  onAddSubTask={(task) => {
-                    setSubTaskParent(task);
-                    setOpenTaskModal(true);
-                  }}
-                  onOpenEditModal={setEditTask}
-                  onChangeStatus={handleChangeStatus}
-                  onArchiveTask={handleArchiveTask}
-                  onUnarchiveTask={handleUnarchiveTask}
-                  onOpenDetailsModal={setDetailsTask}
-                  onOpenChecklistModal={setChecklistTask}
-                  onDeleteTask={handleDeleteTask}
-                  onDeleteSubTask={handleDeleteSubTask}
-                  toast={toast}
-                />
-              ))}
+            {selectedList && tasks.length > 0 && (
+              <TasksTable
+                tasks={tasks}
+                permissions={permissions}
+                listId={selectedList?._id}
+                highlightedTaskId={highlightedTaskId}
+                onChangePriority={handleChangePriority}
+                onAddSubTask={(task) => {
+                  setSubTaskParent(task);
+                  setOpenTaskModal(true);
+                }}
+                onOpenEditModal={setEditTask}
+                onChangeStatus={handleChangeStatus}
+                onArchiveTask={handleArchiveTask}
+                onUnarchiveTask={handleUnarchiveTask}
+                onOpenDetailsModal={setDetailsTask}
+                onOpenChecklistModal={setChecklistTask}
+                onDeleteTask={handleDeleteTask}
+                onDeleteSubTask={handleDeleteSubTask}
+                toast={toast}
+              />
+            )}
           </div>
         </div>
       </div>
@@ -1196,8 +667,8 @@ const TasksPage = () => {
       <TaskDetailsModal
         entity={detailsTask?.data || detailsTask}
         entityType={
-          editTask?.type === "subtask" ||
-          Boolean((editTask?.data || editTask)?.task)
+          detailsTask?.type === "subtask" ||
+          Boolean((detailsTask?.data || detailsTask)?.task)
             ? "subtask"
             : "task"
         }
@@ -1233,59 +704,10 @@ const TasksPage = () => {
         canEdit={Boolean(permissions.canUpdateTask)}
       />
 
-      <AddWorkspaceModal
-        isOpen={sidebarModals.workspaceModal}
-        onClose={closeAllSidebarModals}
-      />
-
-      <AddFolderModal
-        isOpen={sidebarModals.folderModal}
-        onClose={closeAllSidebarModals}
-        workspaceId={modalData.workspace?._id}
+      <TasksSidebarModals
+        modals={sidebar}
+        workspaceId={selectedContext?.workspace?._id}
         refetchTree={refetchTree}
-      />
-
-      <AddListModal
-        isOpen={sidebarModals.listModal}
-        onClose={closeAllSidebarModals}
-        workspaceId={
-          modalData.workspace?._id || selectedContext?.workspace?._id
-        }
-        folderId={modalData.folder?._id}
-        refetchTree={refetchTree}
-      />
-
-      <ManageMembersModal
-        isOpen={sidebarModals.manageMembers}
-        onClose={closeAllSidebarModals}
-        workspace={modalData.workspace}
-      />
-
-      <FolderMembersModal
-        isOpen={sidebarModals.folderMembers}
-        folder={modalData.folder}
-        workspace={modalData.workspace}
-        onClose={closeAllSidebarModals}
-      />
-
-      <ListMembersModal
-        isOpen={sidebarModals.listMembers}
-        onClose={closeAllSidebarModals}
-        list={modalData.list}
-        workspace={modalData.workspace}
-        folderId={modalData.folder?._id}
-      />
-
-      <DeleteConfirmModal
-        isOpen={deleteState.open}
-        loading={deleteLoading}
-        title={`Delete ${deleteState.type}`}
-        description={`Are you sure you want to delete "${deleteState.name}"? This action cannot be undone.`}
-        stateName={deleteState.name}
-        onClose={() => setDeleteState({ open: false })}
-        onConfirm={() => {
-          handleDelete();
-        }}
       />
 
       <GlobalTaskTimer
