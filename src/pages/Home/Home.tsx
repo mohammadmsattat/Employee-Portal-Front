@@ -31,7 +31,7 @@ const Home = () => {
   ];
 
   return (
-    <div className="px-0 py-1 sm:px-6 lg:px-8">
+    <div className="py-1">
       {/* Greeting, quick requests and the headline numbers */}
       <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>

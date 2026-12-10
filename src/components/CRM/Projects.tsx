@@ -2740,7 +2740,7 @@ const Projects = () => {
       <div className="min-h-screen">
         <main
           dir={rtl ? "rtl" : "ltr"}
-          className="mx-auto max-w-7xl px-2 py-3 sm:px-6 sm:py-6 lg:px-8"
+          className="w-full py-3 sm:py-6"
           style={{
             containerType: "inline-size",
             containerName: "projects-page",

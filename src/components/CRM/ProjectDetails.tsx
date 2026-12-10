@@ -1232,7 +1232,7 @@ export default function ProjectDetails() {
     <>
       <main
         dir="ltr"
-        className="mx-auto w-full max-w-[1500px] min-w-0 space-y-3 px-3 py-4 sm:px-5 sm:py-5"
+        className="w-full min-w-0 space-y-3 py-4 sm:py-5"
       >
         {/* ==============================================
             PAGE NAVIGATION

@@ -206,7 +206,7 @@ const Attendance = () => {
   return (
     <>
       <div className="min-h-screen">
-        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
+        <div className="w-full py-4 sm:py-6">
           <div className="space-y-6">
             {/* Header */}
             <AttendanceHeader

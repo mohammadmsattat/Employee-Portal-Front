@@ -74,7 +74,7 @@ const OvertimePage = () => {
   return (
     <>
       <div className="min-h-screen">
-        <div className="mx-auto max-w-7xl px-2 py-3 sm:px-6 sm:py-6 lg:px-8">
+        <div className="w-full py-3 sm:py-6">
           {/* Header Section */}
           <div className="mb-4 sm:mb-8">
             {/* Mobile Header (No Card) */}

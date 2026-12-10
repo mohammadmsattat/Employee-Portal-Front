@@ -413,7 +413,7 @@ const TasksPage = () => {
 
   return (
     <>
-      <div className="mx-auto max-w-7xl px-2 py-3 sm:px-6 sm:py-6 lg:px-8 w-full">
+      <div className="w-full py-3 sm:py-6 w-full">
         <div className="flex h-full min-w-0 gap-2 sm:gap-4">
           {/* ========== SIDEBAR  ========== */}
           {isDesktop && (

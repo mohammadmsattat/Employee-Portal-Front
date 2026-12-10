@@ -44,8 +44,8 @@ const DesktopHeader = () => {
 
   return (
     <>
-      <header ref={headerRef} className="fixed inset-x-0 top-0 z-50 hidden bg-[#eef4fd]/85 px-4 py-3 backdrop-blur-xl sm:px-6 md:flex lg:px-8">
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3">
+      <header ref={headerRef} className="fixed inset-x-0 top-0 z-50 hidden bg-[#eef4fd]/85 px-4 py-3 backdrop-blur-xl sm:px-6 md:flex md:px-8 xl:px-10">
+        <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-3">
           {/* BRAND */}
           <Link to="/" className="flex h-12 shrink-0 items-center gap-2 rounded-full border border-slate-400/50 px-2 lg:pe-5">
             <img src={logo} alt="SmartHR" className="h-8 w-8 rounded-full object-contain" />

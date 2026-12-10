@@ -10,7 +10,7 @@ export default function RequestsTabs() {
   if (!REQUEST_ITEMS.some((item) => pathname.startsWith(item.prefix))) return null;
 
   return (
-    <nav className="px-2 sm:px-6 lg:px-8">
+    <nav>
       <div className="grid grid-cols-3 gap-1 rounded-full border border-slate-200 bg-white p-1 sm:inline-grid">
         {REQUEST_ITEMS.map(({ labelKey, to, prefix, icon: Icon }) => {
           const active = pathname.startsWith(prefix);
