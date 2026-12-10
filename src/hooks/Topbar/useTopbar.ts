@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useSignOut } from "@/hooks/Auth/useSignOut";
 
 export const useTopbar = () => {
   // ===== i18n =====
@@ -8,7 +9,6 @@ export const useTopbar = () => {
 
   // ===== Router =====
   const location = useLocation();
-  const navigate = useNavigate();
 
   // ===== User info =====
   const user = useMemo(() => {
@@ -54,11 +54,7 @@ export const useTopbar = () => {
     }`;
 
   // ===== Actions =====
-  const handleLogout = () => {
-    localStorage.clear();
-    navigate("/login");
-    window.location.reload();
-  };
+  const { signOut: handleLogout } = useSignOut();
 
   const changeLanguage = (lng: string) => {
     i18n.changeLanguage(lng);

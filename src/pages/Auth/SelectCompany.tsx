@@ -1,7 +1,6 @@
 // components/Auth/SelectCompany.tsx
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate } from "react-router-dom";
 import { useHrSwitchCompanyMutation } from "@/rtk/Auth/AuthApi";
 import { Building2, ChevronRight, Briefcase, Check, Loader2, ArrowLeft, Users, Building, Shield } from 'lucide-react';
 import { toast } from 'sonner';
@@ -20,7 +19,6 @@ interface SelectCompanyProps {
 }
 
 export const SelectCompany: React.FC<SelectCompanyProps> = ({ companies, selectionToken, onBack }) => {
-  const navigate = useNavigate();
   const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(null);
   const [switchCompany, { isLoading }] = useHrSwitchCompanyMutation();
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
@@ -49,8 +47,7 @@ export const SelectCompany: React.FC<SelectCompanyProps> = ({ companies, selecti
 
       if (res.token && res.data) {
         saveLoginData(res);
-        toast.success(`Welcome to ${res.data.companyName || 'your company'}`);
-        navigate("/");
+        window.location.replace("/");
       }
     } catch (err: any) {
       toast.error(err?.data?.message || "Failed to switch company");

@@ -12,6 +12,14 @@ import { useGetMyOvertimeRequestsQuery } from "@/rtk/Overtime/overtimeRequestsAp
 import { IUser, LEAVE_REQUEST_STATUS } from "@/interfaces";
 import { calculateLeaveBalances } from "@/lib/leaveBalance";
 
+const ERP_ORIGINS = [
+  "https://sy.smartinb.ai",
+  // local dashboard, in development only
+  ...(import.meta.env.DEV
+    ? ["http://localhost:3000", "http://localhost:5173"]
+    : []),
+];
+
 export const useHome = () => {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
@@ -217,6 +225,9 @@ export const useHome = () => {
     }
 
     const handler = (event: MessageEvent) => {
+      // Only the ERP dashboard may sign a user in this way
+      if (!ERP_ORIGINS.includes(event.origin)) return;
+
       if (event.data?.type === "STAFF_LOGIN_TOKEN") {
         localStorage.setItem("token", event.data.token);
         localStorage.setItem("user", JSON.stringify(event.data.user));

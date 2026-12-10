@@ -1,14 +1,9 @@
 import { ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { endSession } from "@/rtk/session";
 
 export const SessionExpiredModal = ({ isOpen }: { isOpen: boolean }) => {
   if (!isOpen) return null;
-
-  const handleLoginRedirect = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("staffToken");
-    window.location.href = "/login";
-  };
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm px-4">
@@ -26,7 +21,7 @@ export const SessionExpiredModal = ({ isOpen }: { isOpen: boolean }) => {
         </p>
 
         <Button
-          onClick={handleLoginRedirect}
+          onClick={endSession}
           className="w-full h-12 rounded-xl bg-blue-600 text-white hover:bg-blue-700"
         >
           Back to Login

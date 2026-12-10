@@ -1,6 +1,5 @@
 // hooks/Auth/useLogin.ts
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useHrLoginMutation } from "@/rtk/Auth/AuthApi";
 import { LoginRequest } from "@/interfaces";
 import { useTranslation } from "react-i18next";
@@ -14,7 +13,6 @@ const AUTH_ERROR_MESSAGES = {
 
 export const useLogin = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -84,7 +82,7 @@ export const useLogin = () => {
       // Single company login
       if (res.token && res.data) {
         saveLoginData(res);
-        navigate("/");
+        window.location.replace("/");
         return;
       }
 

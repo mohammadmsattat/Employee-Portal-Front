@@ -21,13 +21,11 @@ import PortalCard from "@/components/portal/PortalCard";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import ProfileSectionCard from "@/components/profile/ProfileSectionCard";
-import { useHrSignOutMutation } from "@/rtk/Auth/AuthApi";
-import { useToast } from "@/hooks/use-toast";
+import { useSignOut } from "@/hooks/Auth/useSignOut";
 
 const Profile = () => {
   const navigate = useNavigate();
-  const { toast } = useToast();
-  const [signOut, { isLoading: isSigningOut }] = useHrSignOutMutation();
+  const { signOut: handleSignOut, isSigningOut } = useSignOut();
 
   const user = JSON.parse(localStorage.getItem("user") || "null");
   if (!user) {
@@ -46,21 +44,6 @@ const Profile = () => {
       ?.toUpperCase() || "U";
 
   const avatarUrl = user.profileImage || null;
-
-  const handleSignOut = async () => {
-    try {
-      await signOut({ email: user.email }).unwrap();
-      toast({ title: "Signed out", description: "You have been signed out." });
-    } catch (error) {
-      toast({
-        title: "Signed out locally",
-        description: "Your local session has been cleared.",
-      });
-    } finally {
-      localStorage.clear();
-      navigate("/login", { replace: true });
-    }
-  };
 
   return (
     <Layout>
