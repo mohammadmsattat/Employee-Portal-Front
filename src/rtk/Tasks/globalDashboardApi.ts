@@ -2,6 +2,12 @@ import { createApi } from "@reduxjs/toolkit/query/react";
 import { globalDashboardEndPoint } from "@/Api/GlobalData";
 import { baseQueryWithReauth } from "@/rtk/Auth/baseQuery";
 
+export type MyTasks = {
+  total: number;
+  overdue: number;
+  tasks: { _id: string; title: string; dueDate?: string; workspace?: { name?: string } }[];
+};
+
 export const globalDashboardApi = createApi({
   reducerPath: "globalDashboardApi",
   baseQuery: baseQueryWithReauth,
@@ -11,7 +17,11 @@ export const globalDashboardApi = createApi({
       query: () => globalDashboardEndPoint,
       providesTags: ["GlobalDashboard"],
     }),
+    getMyTasks: builder.query<{ data: MyTasks }, void>({
+      query: () => `${globalDashboardEndPoint}/my-tasks`,
+      providesTags: ["GlobalDashboard"],
+    }),
   }),
 });
 
-export const { useGetGlobalDashboardQuery } = globalDashboardApi;
+export const { useGetGlobalDashboardQuery, useGetMyTasksQuery } = globalDashboardApi;

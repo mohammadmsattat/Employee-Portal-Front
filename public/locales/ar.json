@@ -380,5 +380,52 @@
       "approved": "تمت الموافقة على الطلب",
       "annualLeave": "إجازة سنوية"
     }
+  },
+  "home": {
+    "attendance": "اليوم",
+    "workedToday": "ساعات اليوم",
+    "myWeek": "ساعاتي",
+    "last7Days": "خلال آخر 7 أيام",
+    "leaveBalance": "رصيد الإجازات",
+    "annualDaysLeft": "من أصل {{total}} يوم إجازة سنوية",
+    "noLeave": "لا يوجد رصيد لعرضه",
+    "leaveDays": "أيام الإجازة",
+    "pending": "قيد الانتظار",
+    "openTasks": "المهام المفتوحة",
+    "approvals": "بانتظار موافقتك",
+    "myRequests": "آخر طلباتي",
+    "noRequests": "لا توجد طلبات بعد",
+    "myTasks": "مهامي",
+    "noTasks": "لا توجد مهام مفتوحة مسندة إليك",
+    "tasksFailed": "تعذر تحميل مهامك",
+    "noDueDate": "بدون موعد",
+    "overdue": "{{count}} متأخرة",
+    "days": "{{count}} يوم",
+    "hours": "{{count}} ساعة",
+    "status": {
+      "pending": "قيد الانتظار",
+      "approved": "مقبول",
+      "rejected": "مرفوض",
+      "cancelled": "ملغى"
+    },
+    "location": {
+      "remote": "دوام عن بُعد",
+      "locating": "جارٍ تحديد موقعك…",
+      "noWorkLocation": "لم يُحدد موقع العمل، تواصل مع الموارد البشرية",
+      "noLocation": "اسمح بالوصول إلى الموقع لتسجيل الحضور",
+      "inRange": "أنت في موقع العمل",
+      "outOfRange": "أنت خارج موقع العمل"
+    },
+    "leaveTypes": {
+      "annual": "سنوية",
+      "sick": "مرضية",
+      "maternity": "أمومة",
+      "paternity": "أبوة",
+      "marriage": "زواج",
+      "bereavement": "وفاة",
+      "hajj": "حج",
+      "special": "خاصة",
+      "unpaid": "بدون راتب"
+    }
   }
 }

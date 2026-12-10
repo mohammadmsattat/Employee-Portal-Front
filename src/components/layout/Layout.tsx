@@ -13,6 +13,8 @@ import { useTranslation } from "react-i18next";
 // What pages can ask of the layout, via useOutletContext
 export type LayoutContext = {
   openAttendanceModal: () => void;
+  openModal: (type: "leave" | "advance" | "overtime") => void;
+  attendance: ReturnType<typeof useAttendance>;
 };
 
 const Layout = () => {
@@ -33,6 +35,7 @@ const Layout = () => {
     if (type === "overtime") setOvertimeOpen(true);
   };
 
+  const attendance = useAttendance();
   const {
     lastCheckIn,
     lastCheckOut,
@@ -48,7 +51,7 @@ const Layout = () => {
     setMode,
     status,
     isRemoteAttendance,
-  } = useAttendance();
+  } = attendance;
 
   return (
     <div className="min-h-screen bg-[linear-gradient(165deg,#eef4fd_0%,#e8f0fd_55%,#d6e6fd_100%)] text-slate-950">
@@ -61,6 +64,8 @@ const Layout = () => {
             context={
               {
                 openAttendanceModal: () => setAttendanceOpen(true),
+                openModal,
+                attendance,
               } satisfies LayoutContext
             }
           />

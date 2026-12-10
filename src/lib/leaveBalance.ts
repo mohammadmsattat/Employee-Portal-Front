@@ -29,12 +29,9 @@ export const calculateLeaveBalances = (
     switch (leaveType.typeKey) {
       /* ================== ANNUAL ================== */
       case "annual":
-        return (
-          leaveType.annualRules?.reduce(
-            (acc, r) => acc + toNumber(r.days),
-            0,
-          ) || 0
-        );
+        // these are tiers by length of service, so they must not be added up
+        // (the server enforces the first one)
+        return toNumber(leaveType.annualRules?.[0]?.days);
 
       /* ================== SICK ================== */
       case "sick":

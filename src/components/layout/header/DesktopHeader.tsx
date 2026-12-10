@@ -62,7 +62,7 @@ const DesktopHeader = () => {
                   key={item.to}
                   to={item.to}
                   className={`flex h-10 items-center rounded-full px-3 text-label font-medium transition lg:px-6 ${
-                    active ? "bg-foreground text-white" : "text-foreground hover:bg-white"
+                    active ? "bg-primary text-primary-foreground shadow-[0_8px_18px_rgba(10,102,232,0.28)]" : "text-foreground hover:bg-white"
                   }`}
                 >
                   {t(item.labelKey)}

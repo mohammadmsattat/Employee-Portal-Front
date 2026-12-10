@@ -380,5 +380,52 @@
       "approved": "Request approved",
       "annualLeave": "Annual leave"
     }
+  },
+  "home": {
+    "attendance": "Today",
+    "workedToday": "worked today",
+    "myWeek": "My hours",
+    "last7Days": "in the last 7 days",
+    "leaveBalance": "Leave balance",
+    "annualDaysLeft": "of {{total}} annual days left",
+    "noLeave": "No leave balance to show",
+    "leaveDays": "Leave days",
+    "pending": "Pending",
+    "openTasks": "Open tasks",
+    "approvals": "Waiting for you",
+    "myRequests": "My latest requests",
+    "noRequests": "No requests yet",
+    "myTasks": "My tasks",
+    "noTasks": "No open tasks assigned to you",
+    "tasksFailed": "Couldn't load your tasks",
+    "noDueDate": "No due date",
+    "overdue": "{{count}} overdue",
+    "days": "{{count}} days",
+    "hours": "{{count}} hours",
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
+    },
+    "location": {
+      "remote": "Remote attendance",
+      "locating": "Finding your location…",
+      "noWorkLocation": "No work location set, contact HR",
+      "noLocation": "Allow location access to check in",
+      "inRange": "You are at the work location",
+      "outOfRange": "You are outside the work location"
+    },
+    "leaveTypes": {
+      "annual": "Annual",
+      "sick": "Sick",
+      "maternity": "Maternity",
+      "paternity": "Paternity",
+      "marriage": "Marriage",
+      "bereavement": "Bereavement",
+      "hajj": "Hajj",
+      "special": "Special",
+      "unpaid": "Unpaid"
+    }
   }
 }
