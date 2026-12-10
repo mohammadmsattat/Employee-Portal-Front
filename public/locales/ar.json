@@ -382,9 +382,9 @@
     }
   },
   "home": {
-    "attendance": "اليوم",
+    "attendance": "متتبع الوقت",
     "workedToday": "ساعات اليوم",
-    "myWeek": "ساعاتي",
+    "myWeek": "التقدم",
     "last7Days": "خلال آخر 7 أيام",
     "leaveBalance": "رصيد الإجازات",
     "annualDaysLeft": "من أصل {{total}} يوم إجازة سنوية",
@@ -426,6 +426,20 @@
       "hajj": "حج",
       "special": "خاصة",
       "unpaid": "بدون راتب"
+    },
+    "workTime": "وقت العمل",
+    "workTimeWeek": "ساعات العمل هذا الأسبوع",
+    "noTasksWeek": "لا توجد مهام هذا الأسبوع",
+    "noTasksDay": "لا توجد مهام في هذا اليوم",
+    "more": "+{{count}} أخرى",
+    "previousWeek": "الأسبوع السابق",
+    "nextWeek": "الأسبوع التالي",
+    "nothingHere": "لا يوجد شيء هنا",
+    "deck": {
+      "overdue": "المهام المتأخرة",
+      "dueSoon": "مستحقة هذا الأسبوع",
+      "approvals": "بانتظار موافقتك",
+      "noDate": "بدون موعد"
     }
   }
 }

@@ -382,9 +382,9 @@
     }
   },
   "home": {
-    "attendance": "Today",
+    "attendance": "Time tracker",
     "workedToday": "worked today",
-    "myWeek": "My hours",
+    "myWeek": "Progress",
     "last7Days": "in the last 7 days",
     "leaveBalance": "Leave balance",
     "annualDaysLeft": "of {{total}} annual days left",
@@ -426,6 +426,20 @@
       "hajj": "Hajj",
       "special": "Special",
       "unpaid": "Unpaid"
+    },
+    "workTime": "Work time",
+    "workTimeWeek": "Work time this week",
+    "noTasksWeek": "No tasks this week",
+    "noTasksDay": "No tasks on this day",
+    "more": "+{{count}} more",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "nothingHere": "Nothing here",
+    "deck": {
+      "overdue": "Delayed tasks",
+      "dueSoon": "Due this week",
+      "approvals": "Waiting for you",
+      "noDate": "Without a date"
     }
   }
 }

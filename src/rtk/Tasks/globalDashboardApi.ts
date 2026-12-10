@@ -2,10 +2,18 @@ import { createApi } from "@reduxjs/toolkit/query/react";
 import { globalDashboardEndPoint } from "@/Api/GlobalData";
 import { baseQueryWithReauth } from "@/rtk/Auth/baseQuery";
 
+export type MyTask = {
+  _id: string;
+  title: string;
+  startDate?: string;
+  dueDate?: string;
+  workspace?: { name?: string };
+};
+
 export type MyTasks = {
   total: number;
   overdue: number;
-  tasks: { _id: string; title: string; dueDate?: string; workspace?: { name?: string } }[];
+  tasks: MyTask[];
 };
 
 export const globalDashboardApi = createApi({

@@ -1,24 +1,18 @@
-// Hours worked on each of the last seven days.
+// Hours worked on each day of this week.
 import { useTranslation } from "react-i18next";
 import HomeCard from "./HomeCard";
+import { addDays, dayKey, hoursText, weekStart } from "./dates";
 import type { AttendanceSummary } from "@/lib/attendanceCalculator";
-
-const dayKey = (date: Date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-
-const hoursText = (hours: number) => {
-  const minutes = Math.round(hours * 60);
-  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
-};
 
 export default function WeekCard({ summary, className }: { summary: AttendanceSummary | null; className?: string }) {
   const { t, i18n } = useTranslation();
+  const today = dayKey(new Date());
+  const start = weekStart(new Date());
 
   const days = Array.from({ length: 7 }, (_, i) => {
-    const date = new Date();
-    date.setDate(date.getDate() - (6 - i));
-    const worked = summary?.dailyDetails.find((day) => day.date === dayKey(date))?.workedHours ?? 0;
-    return { date, worked };
+    const date = addDays(start, i);
+    const key = dayKey(date);
+    return { date, key, worked: summary?.dailyDetails.find((day) => day.date === key)?.workedHours ?? 0 };
   });
 
   const total = days.reduce((sum, day) => sum + day.worked, 0);
@@ -26,25 +20,41 @@ export default function WeekCard({ summary, className }: { summary: AttendanceSu
 
   return (
     <HomeCard title={t("home.myWeek")} to="/attendance" className={className}>
-      <div className="flex items-baseline gap-2">
-        <span dir="ltr" className="text-display font-light text-foreground">{hoursText(total)}</span>
-        <span className="text-caption text-muted-foreground">{t("home.last7Days")}</span>
+      <div className="flex items-end gap-3">
+        <span dir="ltr" className="text-[44px] font-light leading-none text-foreground">
+          {(Math.round(total * 10) / 10).toString()} h
+        </span>
+        <span className="max-w-[8rem] text-caption leading-tight text-muted-foreground">{t("home.workTimeWeek")}</span>
       </div>
 
-      <div className="mt-4 flex min-h-[160px] flex-1 items-stretch justify-between gap-2">
-        {days.map(({ date, worked }, i) => (
-          <div key={i} className="flex flex-1 flex-col items-center gap-2" title={hoursText(worked)}>
-            <div className="flex w-full flex-1 items-end justify-center">
-              <span
-                className={`w-2.5 rounded-full ${worked ? (i === 6 ? "bg-primary" : "bg-primary/45") : "bg-slate-200"}`}
-                style={{ height: `${Math.max((worked / longest) * 100, 6)}%` }}
-              />
+      <div className="mt-4 grid min-h-[190px] flex-1 grid-cols-7">
+        {days.map(({ date, key, worked }) => {
+          const isToday = key === today;
+          const height = `${Math.max((worked / longest) * 100, 8)}%`;
+
+          return (
+            <div key={key} className="flex flex-col items-center gap-2" title={hoursText(worked)}>
+              <div className="relative w-full flex-1">
+                <div className="absolute inset-x-0 bottom-0 top-8 flex items-end justify-center">
+                  <span
+                    className={`relative w-2.5 rounded-full ${worked ? (isToday ? "bg-primary" : "bg-blue-900") : "bg-slate-300/60"}`}
+                    style={{ height }}
+                  >
+                    {isToday && (
+                      <span dir="ltr" className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-3 py-1 text-caption font-semibold text-white">
+                        {hoursText(worked)}
+                      </span>
+                    )}
+                  </span>
+                </div>
+              </div>
+              <span className={`h-2 w-2 rounded-full ${isToday ? "bg-primary" : worked ? "bg-blue-900" : "bg-slate-300"}`} />
+              <span className={`text-caption ${isToday ? "font-bold text-primary" : "text-muted-foreground"}`}>
+                {date.toLocaleDateString(i18n.language, { weekday: "narrow" })}
+              </span>
             </div>
-            <span className={`text-caption ${i === 6 ? "font-bold text-primary" : "text-muted-foreground"}`}>
-              {date.toLocaleDateString(i18n.language, { weekday: "narrow" })}
-            </span>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </HomeCard>
   );

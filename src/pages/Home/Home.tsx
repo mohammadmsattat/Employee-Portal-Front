@@ -1,10 +1,11 @@
 import { useOutletContext } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import AttendanceCard from "@/components/home/AttendanceCard";
+import CalendarCard from "@/components/home/CalendarCard";
 import HomeCard, { Empty } from "@/components/home/HomeCard";
 import LeaveCard from "@/components/home/LeaveCard";
 import RequestRows from "@/components/home/RequestRows";
-import TasksCard from "@/components/home/TasksCard";
+import TaskDeck from "@/components/home/TaskDeck";
 import WeekCard from "@/components/home/WeekCard";
 import { Plus } from "@/components/icons";
 import type { LayoutContext } from "@/components/layout/Layout";
@@ -69,28 +70,21 @@ const Home = () => {
         </dl>
       </header>
 
-      <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <AttendanceCard attendance={attendance} openAttendanceModal={openAttendanceModal} />
-
-        {/* Managers only; first after attendance on phones */}
-        {approvalsCount > 0 && (
-          <HomeCard title={`${t("home.approvals")} (${approvalsCount})`} className="bg-gradient-to-br from-primary to-portal-hover lg:order-5 [&_h2]:text-white">
-            <RequestRows requests={approvals} approvals />
-          </HomeCard>
-        )}
-
-        <WeekCard summary={attendance.summary} className="order-last lg:order-none" />
-        <LeaveCard balances={leaveBalances} />
-
-        <HomeCard
-          title={t("home.myRequests")}
-          to="/leaves/Leaves"
-          className={approvalsCount > 0 ? "lg:order-4" : "lg:order-4 lg:col-span-2"}
-        >
-          {myRequests.length ? <RequestRows requests={myRequests} /> : <Empty text={t("home.noRequests")} />}
+      {/* Four columns on a laptop: the card stack takes the last one, the calendar two */}
+      <div className="mt-5 grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <AttendanceCard attendance={attendance} openAttendanceModal={openAttendanceModal} className="xl:order-3" />
+        <TaskDeck
+          tasks={myTasks?.tasks ?? []}
+          approvals={approvals}
+          approvalsCount={approvalsCount}
+          className="xl:order-4 xl:row-span-2"
+        />
+        <LeaveCard balances={leaveBalances} className="order-3 xl:order-1" />
+        <WeekCard summary={attendance.summary} className="order-4 xl:order-2" />
+        <HomeCard title={t("home.myRequests")} to="/leaves/Leaves" className="order-6 xl:order-5">
+          {myRequests.length ? <RequestRows requests={myRequests.slice(0, 4)} /> : <Empty text={t("home.noRequests")} />}
         </HomeCard>
-
-        <TasksCard data={myTasks} failed={tasksFailed} className="lg:order-6" />
+        <CalendarCard tasks={myTasks?.tasks ?? []} failed={tasksFailed} className="order-5 md:col-span-2 xl:order-6" />
       </div>
     </div>
   );
