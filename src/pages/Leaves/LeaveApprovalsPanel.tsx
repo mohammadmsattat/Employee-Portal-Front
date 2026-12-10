@@ -34,6 +34,7 @@ import { useManagerLeaves } from "@/hooks/Leaves/useManagerLeaves";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
+import { EmptyState } from "@/components/ui/empty-state";
 
 type LeaveApprovalsPanelProps = {
   highlightId?: string | null;
@@ -320,7 +321,11 @@ const LeaveApprovalsPanel = ({ highlightId }: LeaveApprovalsPanelProps) => {
                 />
               </div>
             ) : (
-              <EmptyState />
+              <EmptyState
+          icon={CheckCircle2}
+          title="No requests"
+          description="All leave requests have been reviewed"
+        />
             )}
           </PortalCard>
         </div>
@@ -433,7 +438,11 @@ const LeaveApprovalsPanel = ({ highlightId }: LeaveApprovalsPanelProps) => {
               );
             })
           ) : (
-            <EmptyState />
+            <EmptyState
+          icon={CheckCircle2}
+          title="No requests"
+          description="All leave requests have been reviewed"
+        />
           )}
         </div>
       </div>
@@ -455,15 +464,3 @@ const LeaveApprovalsPanel = ({ highlightId }: LeaveApprovalsPanelProps) => {
 export default LeaveApprovalsPanel;
 
 // ============= Sub-Components =============
-
-const EmptyState = () => (
-  <div className="px-5 py-12 text-center">
-    <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100/60 text-slate-300">
-      <CheckCircle2 className="h-6 w-6" />
-    </div>
-    <h4 className="text-sm font-medium text-slate-700">No requests</h4>
-    <p className="mt-0.5 text-xs text-slate-400">
-      All leave requests have been reviewed
-    </p>
-  </div>
-);

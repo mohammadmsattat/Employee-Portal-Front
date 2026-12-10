@@ -13,10 +13,8 @@ import {
   Eye,
   Calendar,
   Clock,
-  MoreHorizontal,
   AlertCircle,
   X,
-  ArrowUp,
   Archive,
   ArchiveRestore,
 } from "lucide-react";
@@ -24,135 +22,11 @@ import {
 import DeleteConfirmModal from "@/components/DeleteConfirmModal";
 import TaskViewModal from "../TaskViewModal";
 import { formatShortDate as formatDate } from "@/lib/format";
+import { StatusBadge } from "@/components/Tasks/TaskBadges";
 
 // ==================== CONSTANTS ====================
 
-const STATUS_CONFIG = {
-  todo: {
-    bg: "bg-slate-100",
-    text: "text-slate-600",
-    label: "Todo",
-    dot: "bg-slate-400",
-  },
-  in_progress: {
-    bg: "bg-blue-100",
-    text: "text-blue-600",
-    label: "In Progress",
-    dot: "bg-blue-500",
-  },
-  review: {
-    bg: "bg-purple-100",
-    text: "text-purple-600",
-    label: "Review",
-    dot: "bg-purple-500",
-  },
-  done: {
-    bg: "bg-emerald-100",
-    text: "text-emerald-600",
-    label: "Done",
-    dot: "bg-emerald-500",
-  },
-  completed: {
-    bg: "bg-emerald-100",
-    text: "text-emerald-600",
-    label: "Completed",
-    dot: "bg-emerald-500",
-  },
-  blocked: {
-    bg: "bg-red-100",
-    text: "text-red-600",
-    label: "Blocked",
-    dot: "bg-red-500",
-  },
-  pending: {
-    bg: "bg-yellow-100",
-    text: "text-yellow-600",
-    label: "Pending",
-    dot: "bg-yellow-500",
-  },
-  on_hold: {
-    bg: "bg-purple-100",
-    text: "text-purple-600",
-    label: "On Hold",
-    dot: "bg-purple-500",
-  },
-  cancelled: {
-    bg: "bg-red-100",
-    text: "text-red-600",
-    label: "Cancelled",
-    dot: "bg-red-500",
-  },
-};
-
-const PRIORITY_CONFIG = {
-  low: { bg: "bg-emerald-50", text: "text-emerald-600", label: "Low" },
-  medium: { bg: "bg-amber-50", text: "text-amber-600", label: "Medium" },
-  high: { bg: "bg-orange-100", text: "text-orange-600", label: "High" },
-  urgent: { bg: "bg-red-100", text: "text-red-600", label: "Urgent" },
-};
-
 // ==================== HELPERS ====================
-
-// ==================== BADGES ====================
-
-const StatusBadge = ({ status }) => {
-  const config = STATUS_CONFIG[status] || STATUS_CONFIG.todo;
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap ${config.bg} ${config.text}`}
-    >
-      <span className={`w-1.5 h-1.5 rounded-full ${config.dot}`} />
-      {config.label}
-    </span>
-  );
-};
-
-const PriorityBadge = ({ priority }) => {
-  const config = PRIORITY_CONFIG[priority] || PRIORITY_CONFIG.medium;
-  const isHigh = priority === "high" || priority === "urgent";
-
-  const priorityStyles = {
-    low: {
-      border: "border-emerald-400",
-      text: "text-emerald-700",
-      bg: "bg-emerald-100/80",
-      hover: "hover:bg-emerald-200/80",
-    },
-    medium: {
-      border: "border-amber-400",
-      text: "text-amber-700",
-      bg: "bg-amber-100/80",
-      hover: "hover:bg-amber-200/80",
-    },
-    high: {
-      border: "border-red-500",
-      text: "text-red-500",
-      bg: "bg-red-100/80",
-      hover: "hover:bg-red-200/20",
-    },
-    urgent: {
-      border: "border-rose-500",
-      text: "text-rose-700",
-      bg: "bg-rose-100/80",
-      hover: "hover:bg-rose-200/80",
-    },
-  };
-
-  const style = priorityStyles[priority] || priorityStyles.medium;
-
-  return (
-    <span
-      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border-2 transition-all duration-200 ${style.border} ${style.text} ${style.bg} ${style.hover}`}
-    >
-      {isHigh ? (
-        <ArrowUp className="h-3 w-3 shrink-0" />
-      ) : (
-        <Circle className="h-2 w-2 shrink-0 fill-current" />
-      )}
-      {config.label}
-    </span>
-  );
-};
 
 const StatusIcon = ({ status }) => {
   const icons = {

@@ -6,7 +6,7 @@ import {
   useVerifyResetCodeMutation,
   useResetPasswordMutation,
 } from "@/rtk/Auth/AuthApi";
-import { toast } from "sonner";
+import { toast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 
 /**
@@ -39,56 +39,56 @@ export const usePasswordReset = () => {
   // ===== Step 1: Send Reset Code =====
   const sendResetCode = async () => {
     if (!email) {
-      toast.error("Email is required");
+      toast({ title: "Email is required", variant: "destructive" });
       return;
     }
 
     try {
       await forgotPasswordMutation({ email }).unwrap();
       localStorage.setItem("resetEmail", email);
-      toast.success("Reset code sent to your email");
+      toast({ title: "Reset code sent to your email" });
       navigate("/verify-code", { state: { email } });
     } catch (err: any) {
       console.error(err);
-      toast.error(err?.data?.message || "Failed to send reset code");
+      toast({ title: err?.data?.message || "Failed to send reset code", variant: "destructive" });
     }
   };
 
   // ===== Step 2: Verify Reset Code =====
   const verifyCode = async () => {
     if (!email || !code) {
-      toast.error("Email and code are required");
+      toast({ title: "Email and code are required", variant: "destructive" });
       return;
     }
 
     try {
       await verifyCodeMutation({ email, resetCode: code }).unwrap();
-      toast.success("Code verified successfully");
+      toast({ title: "Code verified successfully" });
       navigate("/new-password", { state: { email } });
     } catch (err: any) {
       console.error(err);
-      toast.error(err?.data?.message || "Verification failed");
+      toast({ title: err?.data?.message || "Verification failed", variant: "destructive" });
     }
   };
 
   // ===== Step 3: Reset Password =====
   const resetPassword = async () => {
     if (!email) {
-      toast.error("Email is missing");
+      toast({ title: "Email is missing", variant: "destructive" });
       return;
     }
     if (newPassword !== confirmPassword) {
-      toast.error("Passwords do not match");
+      toast({ title: "Passwords do not match", variant: "destructive" });
       return;
     }
 
     try {
       await resetPasswordMutation({ email, newPassword }).unwrap();
-      toast.success("Password reset successfully");
+      toast({ title: "Password reset successfully" });
       navigate("/login");
     } catch (err: any) {
       console.error(err);
-      toast.error(err?.data?.message || "Failed to reset password");
+      toast({ title: err?.data?.message || "Failed to reset password", variant: "destructive" });
     }
   };
 

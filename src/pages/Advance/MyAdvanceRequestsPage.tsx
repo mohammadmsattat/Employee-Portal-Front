@@ -49,6 +49,7 @@ import UnifiedPagination from "@/components/ui/pagination";
 import LoadingFull from "@/components/ui/LoadingSkeleton";
 import type { TFunction } from "i18next";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/ui/empty-state";
 
 type RequestStatus = "" | "pending" | "approved" | "rejected" | "paid";
 
@@ -616,7 +617,11 @@ const MyAdvanceRequests = ({ embedded = false }: MyAdvanceRequestsProps) => {
         />
                 </div>
               ) : (
-                <EmptyState t={t} />
+                <EmptyState
+          icon={HandCoins}
+          title={t("myAdvanceRequestsPage.noRequests")}
+          description={t("myAdvanceRequestsPage.noRequestsDesc")}
+        />
               )}
             </PortalCard>
           </div>
@@ -809,7 +814,11 @@ const MyAdvanceRequests = ({ embedded = false }: MyAdvanceRequestsProps) => {
               );
             })
           ) : (
-            <EmptyState t={t} />
+            <EmptyState
+          icon={HandCoins}
+          title={t("myAdvanceRequestsPage.noRequests")}
+          description={t("myAdvanceRequestsPage.noRequestsDesc")}
+        />
           )}
         </div>
 
@@ -878,17 +887,3 @@ const StatsCard = ({
     </div>
   );
 };
-
-const EmptyState = ({ t }: { t: TFunction }) => (
-  <div className="px-5 py-12 text-center">
-    <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100/60 text-slate-300">
-      <HandCoins className="h-6 w-6" />
-    </div>
-    <h3 className="text-sm font-semibold text-slate-800">
-      {t("myAdvanceRequestsPage.noRequests")}
-    </h3>
-    <p className="mt-1 text-xs text-slate-400 max-w-sm mx-auto">
-      {t("myAdvanceRequestsPage.noRequestsDesc")}
-    </p>
-  </div>
-);

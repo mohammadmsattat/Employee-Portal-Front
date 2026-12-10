@@ -40,6 +40,7 @@ import { Button } from "@/components/ui/button";
 import LeaveRequestModal from "./LeaveRequestModal";
 import LeaveRequestViewModal from "./LeaveRequestViewModal";
 import type { ReactNode } from "react";
+import { EmptyState } from "@/components/ui/empty-state";
 const MyLeavesPanel = () => {
   const [expandedMobileCardId, setExpandedMobileCardId] = useState<
     string | null
@@ -296,7 +297,11 @@ const MyLeavesPanel = () => {
                 )}
               </div>
             ) : (
-              <EmptyState t={t} />
+              <EmptyState
+          icon={FileText}
+          title={t("myLeavesPage.noRequests")}
+          description={t("myLeavesPage.noRequestsMatchFilters")}
+        />
             )}
           </PortalCard>
         </div>
@@ -383,7 +388,11 @@ const MyLeavesPanel = () => {
               );
             })
           ) : (
-            <EmptyState t={t} />
+            <EmptyState
+          icon={FileText}
+          title={t("myLeavesPage.noRequests")}
+          description={t("myLeavesPage.noRequestsMatchFilters")}
+        />
           )}
         </div>
       </div>
@@ -437,14 +446,3 @@ const SummaryCard = ({
 };
 
 // ============= Empty State Component =============
-const EmptyState = ({ t }: { t: any }) => (
-  <div className="px-5 py-12 text-center">
-    <FileText className="mx-auto mb-4 h-12 w-12 text-slate-300" />
-    <h3 className="mb-2 text-lg font-semibold text-slate-900">
-      {t("myLeavesPage.noRequests")}
-    </h3>
-    <p className="mx-auto max-w-md text-sm text-slate-500">
-      {t("myLeavesPage.noRequestsMatchFilters")}
-    </p>
-  </div>
-);

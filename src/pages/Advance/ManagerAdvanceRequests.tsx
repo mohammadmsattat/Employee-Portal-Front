@@ -38,6 +38,7 @@ import { useManagerAdvances } from "@/hooks/Advance/useManagerAdvances";
 import type { AdvanceRequest } from "@/rtk/interfaces";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
+import { EmptyState } from "@/components/ui/empty-state";
 
 interface ManagerAdvanceRequestsProps {
   embedded?: boolean;
@@ -368,7 +369,11 @@ const ManagerAdvanceRequests = ({
                 />
               </div>
             ) : (
-              <EmptyState />
+              <EmptyState
+          icon={HandCoins}
+          title="No requests"
+          description="All advance requests have been reviewed"
+        />
             )}
           </PortalCard>
         </div>
@@ -480,7 +485,11 @@ const ManagerAdvanceRequests = ({
               );
             })
           ) : (
-            <EmptyState />
+            <EmptyState
+          icon={HandCoins}
+          title="No requests"
+          description="All advance requests have been reviewed"
+        />
           )}
         </div>
       </div>
@@ -538,15 +547,3 @@ const SummaryCard = ({
     </div>
   );
 };
-
-const EmptyState = () => (
-  <div className="px-5 py-12 text-center">
-    <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100/60 text-slate-300">
-      <HandCoins className="h-6 w-6" />
-    </div>
-    <h4 className="text-sm font-medium text-slate-700">No requests</h4>
-    <p className="mt-0.5 text-xs text-slate-400">
-      All advance requests have been reviewed
-    </p>
-  </div>
-);

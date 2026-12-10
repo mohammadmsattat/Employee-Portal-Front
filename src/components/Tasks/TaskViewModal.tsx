@@ -9,114 +9,18 @@ import {
   Paperclip,
   MessageCircle,
   Clock,
-  User,
   Tag,
   CheckCircle2,
   Circle,
-  AlertCircle,
-  Zap,
   Edit2,
   ListChecks,
   Trash2,
   CalendarDays,
   FileText,
-  Link2,
-  ChevronDown,
-  ChevronRight,
-  Flag,
   UserCircle,
-  Briefcase,
-  Ban,
-  Pause,
 } from "lucide-react";
 import { formatDate, formatRelativeTime } from "@/lib/format";
-
-// ==================== CONSTANTS ====================
-const STATUS_CONFIG = {
-  todo: {
-    bg: "bg-slate-100",
-    text: "text-slate-700",
-    label: "To Do",
-    dot: "bg-slate-400",
-    icon: Circle,
-  },
-  in_progress: {
-    bg: "bg-blue-100",
-    text: "text-blue-700",
-    label: "In Progress",
-    dot: "bg-blue-500",
-    icon: Zap,
-  },
-  review: {
-    bg: "bg-purple-100",
-    text: "text-purple-700",
-    label: "In Review",
-    dot: "bg-purple-500",
-    icon: AlertCircle,
-  },
-  done: {
-    bg: "bg-emerald-100",
-    text: "text-emerald-700",
-    label: "Done",
-    dot: "bg-emerald-500",
-    icon: CheckCircle2,
-  },
-  blocked: {
-    bg: "bg-red-100",
-    text: "text-red-700",
-    label: "Blocked",
-    dot: "bg-red-500",
-    icon: AlertCircle,
-  },
-  pending: {
-    bg: "bg-yellow-100",
-    text: "text-yellow-700",
-    label: "Pending",
-    dot: "bg-yellow-500",
-    icon: Clock,
-  },
-  on_hold: {
-    bg: "bg-purple-100",
-    text: "text-purple-700",
-    label: "On Hold",
-    dot: "bg-purple-500",
-    icon: Pause,
-  },
-  cancelled: {
-    bg: "bg-red-100",
-    text: "text-red-700",
-    label: "Cancelled",
-    dot: "bg-red-500",
-    icon: Ban,
-  },
-};
-
-const PRIORITY_CONFIG = {
-  low: {
-    bg: "bg-emerald-50",
-    text: "text-emerald-700",
-    label: "Low",
-    icon: "low",
-  },
-  medium: {
-    bg: "bg-amber-50",
-    text: "text-amber-700",
-    label: "Medium",
-    icon: "medium",
-  },
-  high: {
-    bg: "bg-orange-100",
-    text: "text-orange-700",
-    label: "High",
-    icon: "high",
-  },
-  urgent: {
-    bg: "bg-red-100",
-    text: "text-red-700",
-    label: "Urgent",
-    icon: "urgent",
-  },
-};
+import { StatusBadge, PriorityBadge } from "@/components/Tasks/TaskBadges";
 
 // ==================== HELPERS ====================
 
@@ -130,33 +34,6 @@ const getDaysUntilDue = (dueDate) => {
 };
 
 // ==================== SUB-COMPONENTS ====================
-
-// ===== Status Badge =====
-const StatusBadge = ({ status }) => {
-  const config = STATUS_CONFIG[status] || STATUS_CONFIG.todo;
-  const Icon = config.icon;
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${config.bg} ${config.text}`}
-    >
-      <Icon className="w-3.5 h-3.5" />
-      {config.label}
-    </span>
-  );
-};
-
-// ===== Priority Badge =====
-const PriorityBadge = ({ priority }) => {
-  const config = PRIORITY_CONFIG[priority] || PRIORITY_CONFIG.medium;
-  return (
-    <span
-      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold ${config.bg} ${config.text}`}
-    >
-      <Flag className="w-3.5 h-3.5" />
-      {config.label}
-    </span>
-  );
-};
 
 // ===== Info Row =====
 const InfoRow = ({

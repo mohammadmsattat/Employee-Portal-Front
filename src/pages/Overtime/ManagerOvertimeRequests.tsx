@@ -39,6 +39,7 @@ import { useManagerOvertimeRequests } from "@/hooks/Overtime/useManagerOvertimeR
 import type { OvertimeRequest } from "@/rtk/interfaces";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
+import { EmptyState } from "@/components/ui/empty-state";
 
 interface ManagerOvertimeRequestsProps {
   embedded?: boolean;
@@ -360,7 +361,11 @@ const ManagerOvertimeRequests = ({
                 />
               </div>
             ) : (
-              <EmptyState />
+              <EmptyState
+          icon={TimerReset}
+          title="No requests"
+          description="All overtime requests have been reviewed"
+        />
             )}
           </PortalCard>
         </div>
@@ -475,7 +480,11 @@ const ManagerOvertimeRequests = ({
               );
             })
           ) : (
-            <EmptyState />
+            <EmptyState
+          icon={TimerReset}
+          title="No requests"
+          description="All overtime requests have been reviewed"
+        />
           )}
         </div>
       </div>
@@ -533,15 +542,3 @@ const SummaryCard = ({
     </div>
   );
 };
-
-const EmptyState = () => (
-  <div className="px-5 py-12 text-center">
-    <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100/60 text-slate-300">
-      <TimerReset className="h-6 w-6" />
-    </div>
-    <h4 className="text-sm font-medium text-slate-700">No requests</h4>
-    <p className="mt-0.5 text-xs text-slate-400">
-      All overtime requests have been reviewed
-    </p>
-  </div>
-);

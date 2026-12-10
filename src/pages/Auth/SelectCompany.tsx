@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useHrSwitchCompanyMutation } from "@/rtk/Auth/AuthApi";
 import { Building2, ChevronRight, Briefcase, Check, Loader2, ArrowLeft, Users, Building, Shield } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from "@/hooks/use-toast";
 import { startSession } from "@/rtk/session";
 
 interface Company {
@@ -40,7 +40,7 @@ export const SelectCompany: React.FC<SelectCompanyProps> = ({ companies, selecti
         window.location.replace("/");
       }
     } catch (err: any) {
-      toast.error(err?.data?.message || "Failed to switch company");
+      toast({ title: err?.data?.message || "Failed to switch company", variant: "destructive" });
       setSelectedCompanyId(null);
     }
   };
