@@ -55,6 +55,7 @@ const AddLeaveRequestModal = ({ isOpen, onClose }) => {
           : t("buttons.requestLeave") || "Request Leave"
       }
       icon={<FileText className="h-5 w-5" />}
+      className="sm:max-w-3xl"
       footer={
         <>
           <Button

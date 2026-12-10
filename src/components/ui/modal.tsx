@@ -45,8 +45,8 @@ export const Modal = ({
     <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay
-          // Some screens behind close on a document "mousedown"; keep clicks in this popup from reaching them.
-          onMouseDown={(e) => e.stopPropagation()}
+          // Lets screens behind tell clicks in here apart from clicks outside themselves.
+          data-modal
           className={cn(
             "fixed inset-0 z-[999] flex items-end justify-center bg-foreground/50 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 sm:items-center sm:p-6",
             overlayClassName,

@@ -252,6 +252,7 @@ const SubTaskViewModal = ({
   // ===== Close on Outside Click =====
   useEffect(() => {
     const handleClickOutside = (e) => {
+      if (e.target.closest("[data-modal], [data-radix-popper-content-wrapper]")) return;
       if (modalRef.current && !modalRef.current.contains(e.target)) {
         onClose();
       }

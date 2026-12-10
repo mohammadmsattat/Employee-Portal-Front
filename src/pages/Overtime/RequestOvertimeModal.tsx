@@ -57,6 +57,7 @@ const AddOvertimeRequestModal = ({
           : t("buttons.newOvertimeRequest") || "New Overtime Request"
       }
       icon={<FileClock className="h-5 w-5" />}
+      className="sm:max-w-3xl"
       footer={
         <>
           <Button

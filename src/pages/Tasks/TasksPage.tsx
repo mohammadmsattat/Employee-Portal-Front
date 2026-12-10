@@ -57,7 +57,7 @@ import { ListMembersModal } from "@/components/Tasks/UpdatesModels/ManageListMem
 import DeleteConfirmModal from "@/components/DeleteConfirmModal";
 
 import { useFolderSidebarController } from "@/hooks/Tasks/useFolderSidebarController";
-import AddFolderModal from "@/components/Tasks/CreateModels/AddFolderModal ";
+import AddFolderModal from "@/components/Tasks/CreateModels/AddFolderModal";
 
 /* =========================
    SKELETONS
