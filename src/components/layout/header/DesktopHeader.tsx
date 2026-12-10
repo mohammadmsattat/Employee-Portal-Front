@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useTopbar } from "@/hooks/Topbar/useTopbar";
 import NotificationsDropdown from "@/components/NotificationsDropdown";
 import logo from "../../../../public/logo.png";
 
 import { User, LogOut } from "lucide-react";
-import { NAV_ITEMS } from "@/config/navigation";
+import { isPathActive, NAV_ITEMS } from "@/config/navigation";
+import LanguageToggle from "@/components/LanguageToggle";
 
 const DesktopHeader = () => {
   const {
@@ -14,9 +15,9 @@ const DesktopHeader = () => {
     userName,
     userEmail,
     userInitials,
-    isActive,
     handleLogout,
   } = useTopbar();
+  const { pathname } = useLocation();
 
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
@@ -43,48 +44,33 @@ const DesktopHeader = () => {
 
   return (
     <>
-      <header
-        ref={headerRef}
-        className="fixed left-0 right-0 top-0 z-50 hidden h-16 border-b border-slate-200 bg-white/95 backdrop-blur-xl md:flex"
-      >
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <header ref={headerRef} className="fixed inset-x-0 top-0 z-50 hidden px-4 pt-3 sm:px-6 md:flex lg:px-8">
+        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 rounded-full border border-slate-200 bg-white/95 px-3 shadow-[0_8px_30px_rgba(15,23,42,0.06)] backdrop-blur-xl">
           {/* BRAND */}
-          <Link to="/" className="flex shrink-0 items-center gap-2.5">
-            <img
-              src={logo}
-              alt="SmartHR"
-              className="h-9 w-9 rounded-lg object-contain ring-1 ring-slate-200/50"
-            />
-            <div className="hidden lg:block">
-              <p className="text-sm font-bold text-blue-700 leading-tight">
-                SmartHR
-              </p>
-              <p className="max-w-[160px] truncate text-[10px] text-slate-500 leading-tight">
-                Empoyee Portal
-              </p>
-            </div>
+          <Link to="/" className="flex shrink-0 items-center gap-2.5 rounded-full lg:border lg:border-input lg:py-1 lg:pe-4 lg:ps-1">
+            <img src={logo} alt="SmartHR" className="h-9 w-9 rounded-full object-contain" />
+            <span className="hidden text-label font-bold text-foreground lg:inline">SmartHR</span>
           </Link>
 
           {/* NAVIGATION */}
-          <nav className="flex items-center justify-center gap-1 lg:gap-2">
+          <nav className="flex items-center gap-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
-              const active = isActive(item.to);
+              const active = isPathActive(pathname, item);
 
               return (
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-all duration-200 lg:px-4
-                  ${
+                  title={t(item.labelKey)}
+                  className={`flex h-10 items-center justify-center gap-2 rounded-full px-3.5 text-label font-semibold transition lg:px-5 ${
                     active
-                      ? "bg-blue-50 text-blue-700 ring-1 ring-blue-100/50"
-                      : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
-                  }
-                `}
+                      ? "bg-primary text-primary-foreground shadow-[0_8px_18px_rgba(10,102,232,0.28)]"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  }`}
                 >
-                  <Icon className="h-4 w-4 shrink-0 " />
-                  <span className="hidden lg:inline ">{t(item.labelKey)}</span>
+                  <Icon className="h-4 w-4 shrink-0 lg:hidden xl:block" />
+                  <span className="hidden lg:inline">{t(item.labelKey)}</span>
                 </Link>
               );
             })}
@@ -120,7 +106,7 @@ const DesktopHeader = () => {
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 mt-3 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_20px_50px_rgba(15,23,42,0.12)]">
+                <div className="absolute end-0 mt-3 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_20px_50px_rgba(15,23,42,0.12)]">
                   <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-4">
                     <Avatar className="h-12 w-12">
                       <AvatarImage src="" />
@@ -147,6 +133,7 @@ const DesktopHeader = () => {
                       <User className="h-4 w-4 text-slate-500" />
                       {t("navigation.myProfile")}
                     </Link>
+                    <LanguageToggle className="my-1 w-full justify-center" />
                     <button
                       onClick={() => {
                         setProfileOpen(false);
@@ -165,7 +152,7 @@ const DesktopHeader = () => {
         </div>
       </header>
 
-      <div className="h-16 md:block" />
+      <div className="h-[76px]" />
     </>
   );
 };

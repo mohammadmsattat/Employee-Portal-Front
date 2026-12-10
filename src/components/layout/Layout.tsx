@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import AppHeader from "./header/AppHeader";
 import Bottombar from "./Bottombar";
+import RequestsTabs from "./RequestsTabs";
 import AddAdvanceRequestModal from "@/pages/Advance/AddAdvanceRequestModal";
 import AddOvertimeRequestModal from "@/pages/Overtime/RequestOvertimeModal";
 import AddLeaveRequestModal from "@/pages/Leaves/AddLeavesRequestModal";
@@ -57,6 +58,7 @@ const Layout = () => {
         <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-80 bg-[linear-gradient(180deg,rgba(37,99,235,0.12),rgba(244,247,251,0))]" />
 
         <div className="mx-auto max-w-7xl">
+          <RequestsTabs />
           <Outlet
             context={
               {

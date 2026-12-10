@@ -1,23 +1,7 @@
 // Shell of the sign-in and password screens: form on one side, HR showcase on the other.
 import { useTranslation } from "react-i18next";
-import { Globe } from "lucide-react";
+import LanguageToggle from "@/components/LanguageToggle";
 import HrShowcase, { PhoneShowcase } from "./HrShowcase";
-
-const LanguageToggle = () => {
-  const { i18n } = useTranslation();
-  const arabic = i18n.language === "ar";
-
-  return (
-    <button
-      type="button"
-      onClick={() => i18n.changeLanguage(arabic ? "en" : "ar")}
-      className="inline-flex h-10 items-center gap-2 rounded-full border border-input px-4 text-label font-semibold text-foreground transition hover:bg-muted"
-    >
-      <Globe className="h-4 w-4" />
-      {arabic ? "English" : "العربية"}
-    </button>
-  );
-};
 
 type AuthLayoutProps = {
   title: string;
