@@ -23,7 +23,6 @@ import {
 
 import DeleteConfirmModal from "@/components/DeleteConfirmModal";
 import TaskViewModal from "../TaskViewModal";
-import SubTaskViewModal from "../SubTaskViewModal";
 import { formatShortDate as formatDate } from "@/lib/format";
 
 // ==================== CONSTANTS ====================
@@ -823,10 +822,11 @@ const TasksTableViewMobile = ({
       />
 
       {/* ==================== SUBTASK VIEW MODAL ==================== */}
-      <SubTaskViewModal
+      <TaskViewModal
+        isSubTask
         isOpen={isSubTaskViewModalOpen}
         onClose={handleCloseSubTaskView}
-        subTask={viewSubTask}
+        task={viewSubTask}
         onEdit={() => {
           if (!viewSubTask) return;
           onOpenEditModal?.({

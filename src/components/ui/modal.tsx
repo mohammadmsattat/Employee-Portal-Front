@@ -10,6 +10,10 @@ type ModalProps = {
   onClose: () => void;
   title: React.ReactNode;
   eyebrow?: React.ReactNode;
+  /** Shown under the title, e.g. status badges. */
+  meta?: React.ReactNode;
+  /** Extra header buttons, before the close button. */
+  actions?: React.ReactNode;
   icon?: React.ReactNode;
   footer?: React.ReactNode;
   className?: string;
@@ -29,6 +33,8 @@ export const Modal = ({
   onClose,
   title,
   eyebrow,
+  meta,
+  actions,
   icon,
   footer,
   className,
@@ -45,8 +51,6 @@ export const Modal = ({
     <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay
-          // Lets screens behind tell clicks in here apart from clicks outside themselves.
-          data-modal
           className={cn(
             "fixed inset-0 z-[999] flex items-end justify-center bg-foreground/50 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 sm:items-center sm:p-6",
             overlayClassName,
@@ -86,7 +90,9 @@ export const Modal = ({
               <div className="min-w-0 flex-1">
                 {eyebrow && <p className="text-caption text-muted-foreground">{eyebrow}</p>}
                 <Dialog.Title className="text-section font-semibold text-foreground">{title}</Dialog.Title>
+                {meta}
               </div>
+              {actions}
               {!locked && (
                 <Dialog.Close
                   aria-label={t("buttons.cancel")}

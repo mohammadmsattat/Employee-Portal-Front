@@ -16,7 +16,6 @@ import {
 
 import DeleteConfirmModal from "../DeleteConfirmModal";
 import TaskViewModal from "./TaskViewModal";
-import SubTaskViewModal from "./SubTaskViewModal";
 import StatusDropdown from "./StatusDropdown";
 import PriorityDropdown, { type TaskPriority } from "./PriorityDropdown";
 import { formatDate } from "@/lib/format";
@@ -746,13 +745,14 @@ const TasksTableView = ({
         />
 
         {/* SUBTASK VIEW MODAL */}
-        <SubTaskViewModal
+        <TaskViewModal
+          isSubTask
           isOpen={isSubTaskViewModalOpen}
           onClose={() => {
             setIsSubTaskViewModalOpen(false);
             setViewSubTask(null);
           }}
-          subTask={viewSubTask}
+          task={viewSubTask}
           onEdit={() => {
             if (viewSubTask) {
               onOpenEditModal?.({
