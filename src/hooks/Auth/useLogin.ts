@@ -1,16 +1,8 @@
-// hooks/Auth/useLogin.ts
 import { useState } from "react";
-import { useHrLoginMutation } from "@/rtk/Auth/AuthApi";
-import { LoginRequest } from "@/interfaces";
 import { useTranslation } from "react-i18next";
+import { useHrLoginMutation } from "@/rtk/Auth/AuthApi";
+import { authError } from "@/lib/authError";
 import { startSession } from "@/rtk/session";
-
-const AUTH_ERROR_MESSAGES = {
-  INVALID_CREDENTIALS: "Incorrect email or password",
-  USER_NOT_FOUND: "No account found with this email",
-  ACCOUNT_DISABLED: "Your account has been disabled. Please contact support",
-  SERVER_ERROR: "Something went wrong. Please try again later",
-};
 
 export const useLogin = () => {
   const { t } = useTranslation();
@@ -18,79 +10,49 @@ export const useLogin = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [showCompanySelection, setShowCompanySelection] = useState(false);
   const [companies, setCompanies] = useState<any[]>([]);
   const [selectionToken, setSelectionToken] = useState("");
 
   const [logIn, { isLoading }] = useHrLoginMutation();
-
-  const mapErrorToCode = (err: any) => {
-    const msg = err?.data?.message;
-
-    if (!msg) return "SERVER_ERROR";
-
-    if (
-      msg.includes("Invalid") ||
-      msg.includes("credentials") ||
-      msg.includes("password")
-    ) {
-      return "INVALID_CREDENTIALS";
-    }
-
-    if (msg.includes("not found")) {
-      return "USER_NOT_FOUND";
-    }
-
-    if (msg.includes("disabled")) {
-      return "ACCOUNT_DISABLED";
-    }
-
-    return "SERVER_ERROR";
-  };
-
-  const saveLoginData = (data: any) => {
-    startSession(data.data, data.token);
-
-    // ✅ إطلاق حدث إشعار بتسجيل الدخول بنجاح لإغلاق المودال
-    window.dispatchEvent(new CustomEvent("login-success"));
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
     try {
-      const res = await logIn({
-        email: email.trim().toLowerCase(),
-        password,
-      } as LoginRequest).unwrap();
+      const res: any = await logIn({ email: email.trim().toLowerCase(), password }).unwrap();
 
-      // Multiple companies - show selection in same page
+      // One email can belong to several companies
       if (res.needCompanySelection && res.companies) {
         setCompanies(res.companies);
         setSelectionToken(res.selectionToken || "");
-        setShowCompanySelection(true);
         return;
       }
 
-      // Single company login
       if (res.token && res.data) {
-        saveLoginData(res);
+        startSession(res.data, res.token);
         window.location.replace("/");
         return;
       }
 
-      setError("Something went wrong. Please try again later");
-    } catch (err: any) {
-      const code = mapErrorToCode(err);
-      setError(AUTH_ERROR_MESSAGES[code as keyof typeof AUTH_ERROR_MESSAGES]);
+      setError(t("auth.errors.server"));
+    } catch (err) {
+      setError(
+        authError(err, t, {
+          400: "auth.errors.credentials",
+          401: "auth.errors.credentials",
+          403: "auth.errors.inactive",
+        }),
+      );
     }
   };
 
-  const handleBackToLogin = () => {
-    setShowCompanySelection(false);
+  // Back from the company list, optionally with a reason to show
+  const handleBackToLogin = (message = "") => {
     setCompanies([]);
     setSelectionToken("");
+    setPassword("");
+    setError(message);
   };
 
   return {
@@ -102,7 +64,6 @@ export const useLogin = () => {
     isLoading,
     handleSubmit,
     t,
-    showCompanySelection,
     companies,
     selectionToken,
     handleBackToLogin,

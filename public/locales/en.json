@@ -1,7 +1,7 @@
 {
   "login": {
-    "title": "Employee Portal",
-    "subtitle": "Sign in to your account",
+    "title": "Welcome back",
+    "subtitle": "Sign in to your employee portal",
     "email": "Email",
     "emailPlaceholder": "employee@company.com",
     "password": "Password",
@@ -21,7 +21,7 @@
   },
   "verifyCode": {
     "title": "Verification Code",
-    "subtitle": "Enter the 5-digit code sent to your email",
+    "subtitle": "Enter the 6-digit code sent to your email",
     "placeholder": "*****",
     "verify": "Verify",
     "verifying": "Verifying..."
@@ -345,5 +345,38 @@
     "selectDueDate": "Select due date",
     "tags": "Tags",
     "addSubtask": "Add Subtask"
+  },
+  "auth": {
+    "help": "Trouble signing in? Contact your HR team.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "selectCompany": "Select a company",
+    "selectCompanyHint": "Your email belongs to more than one company",
+    "codeSent": "If the email has an account, a code is on its way",
+    "resend": "Send a new code",
+    "passwordChanged": "Password changed. Sign in with the new one.",
+    "minLength": "At least {{count}} characters",
+    "errors": {
+      "credentials": "Incorrect email or password",
+      "inactive": "Your account is not active. Contact your HR team.",
+      "tooMany": "Too many attempts. Try again in a few minutes.",
+      "connection": "Can't reach the server. Check your connection.",
+      "server": "Something went wrong. Try again.",
+      "code": "That code is wrong or has expired",
+      "codeExpired": "The code has expired. Request a new one.",
+      "shortPassword": "Use at least {{count}} characters",
+      "mismatch": "Passwords do not match",
+      "selectionExpired": "That took too long. Please sign in again."
+    },
+    "showcase": {
+      "badge": "Employee Portal",
+      "title": "Your workday in one place",
+      "text": "Check in, request leave, follow approvals and keep up with your tasks.",
+      "checkedIn": "Checked in",
+      "leaveBalance": "Leave balance",
+      "days": "days",
+      "approved": "Request approved",
+      "annualLeave": "Annual leave"
+    }
   }
 }

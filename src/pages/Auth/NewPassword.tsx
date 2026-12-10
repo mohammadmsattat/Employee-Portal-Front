@@ -1,84 +1,63 @@
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { usePasswordReset } from "@/hooks/Auth/usePasswordReset";
+import { Link, Navigate } from "react-router-dom";
+import { Lock } from "lucide-react";
+import AuthLayout from "@/components/auth/AuthLayout";
+import { AuthButton, AuthField, FormError, authLinkClass } from "@/components/auth/fields";
+import { MIN_PASSWORD_LENGTH, usePasswordReset } from "@/hooks/Auth/usePasswordReset";
 
 export const NewPassword = () => {
   const {
+    stepEmail,
+    stepCode,
     newPassword,
     setNewPassword,
     confirmPassword,
     setConfirmPassword,
     resetting,
     resetPassword,
+    error,
     t,
   } = usePasswordReset();
 
+  if (!stepEmail || !stepCode) return <Navigate to="/forgot-password" replace />;
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-white px-4 sm:px-6 py-6">
-      <Card className="w-full max-w-sm sm:max-w-md shadow-lg border-border rounded-2xl">
-        <CardHeader className="text-center space-y-2 px-5 sm:px-6 pt-6">
-          <img
-            src="/logo.png"
-            alt="Logo"
-            className="h-10 sm:h-12 mx-auto mb-2"
-          />
-          <CardTitle className="text-xl sm:text-2xl font-bold text-portal-header">
-            {t("newPassword.title")}
-          </CardTitle>
-          <p className="text-xs sm:text-sm text-muted-foreground">
-            {t("newPassword.subtitle")}
-          </p>
-        </CardHeader>
-
-        <CardContent className="px-5 sm:px-6 pb-6">
-          <form
-            className="space-y-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              resetPassword();
-            }}
-          >
-            {/* New Password */}
-            <div>
-              <label className="text-sm sm:text-base font-medium">
-                {t("newPassword.newPassword")}
-              </label>
-              <Input
-                type="password"
-                placeholder={t("newPassword.passwordPlaceholder")}
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                className="h-10 sm:h-11 text-sm sm:text-base"
-              />
-            </div>
-
-            {/* Confirm Password */}
-            <div>
-              <label className="text-sm sm:text-base font-medium">
-                {t("newPassword.confirmPassword")}
-              </label>
-              <Input
-                type="password"
-                placeholder={t("newPassword.passwordPlaceholder")}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="h-10 sm:h-11 text-sm sm:text-base"
-              />
-            </div>
-
-            {/* Button */}
-            <Button
-              className="w-full h-10 sm:h-11 text-sm sm:text-base"
-              disabled={resetting}
-            >
-              {resetting
-                ? t("newPassword.resetting")
-                : t("newPassword.resetPassword")}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+    <AuthLayout title={t("newPassword.title")} subtitle={t("newPassword.subtitle")}>
+      <form
+        className="space-y-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          resetPassword();
+        }}
+      >
+        <AuthField
+          label={t("newPassword.newPassword")}
+          icon={Lock}
+          type="password"
+          autoComplete="new-password"
+          placeholder={t("auth.minLength", { count: MIN_PASSWORD_LENGTH })}
+          value={newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
+          required
+        />
+        <AuthField
+          label={t("newPassword.confirmPassword")}
+          icon={Lock}
+          type="password"
+          autoComplete="new-password"
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          required
+        />
+        <FormError message={error} />
+        <AuthButton loading={resetting}>
+          {t(resetting ? "newPassword.resetting" : "newPassword.resetPassword")}
+        </AuthButton>
+        <div className="text-center">
+          <Link to="/login" className={authLinkClass}>
+            {t("forgotPassword.backToLogin")}
+          </Link>
+        </div>
+      </form>
+    </AuthLayout>
   );
 };

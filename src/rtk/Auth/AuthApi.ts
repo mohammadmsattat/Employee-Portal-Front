@@ -87,10 +87,10 @@ export const authApi = createApi({
       ResetPasswordResponse,
       ResetPasswordRequest
     >({
-      query: ({ email, newPassword }) => ({
+      query: ({ email, resetCode, newPassword }) => ({
         url: HrResetPasswordEndPoint,
         method: "POST",
-        body: { email, newPassword },
+        body: { email, resetCode, newPassword },
       }),
       invalidatesTags: ["Auth"],
     }),
