@@ -21,6 +21,7 @@ const Login = () => {
     t,
     showCompanySelection,
     companies,
+    selectionToken,
     handleBackToLogin,
   } = useLogin();
 
@@ -57,6 +58,7 @@ const Login = () => {
                   >
                     <SelectCompany 
                       companies={companies} 
+                      selectionToken={selectionToken}
                       onBack={handleBackToLogin} 
                     />
                   </motion.div>

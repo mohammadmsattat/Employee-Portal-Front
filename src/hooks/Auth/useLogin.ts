@@ -21,6 +21,7 @@ export const useLogin = () => {
   const [error, setError] = useState("");
   const [showCompanySelection, setShowCompanySelection] = useState(false);
   const [companies, setCompanies] = useState<any[]>([]);
+  const [selectionToken, setSelectionToken] = useState("");
 
   const [logIn, { isLoading }] = useHrLoginMutation();
 
@@ -75,6 +76,7 @@ export const useLogin = () => {
       // Multiple companies - show selection in same page
       if (res.needCompanySelection && res.companies) {
         setCompanies(res.companies);
+        setSelectionToken(res.selectionToken || "");
         setShowCompanySelection(true);
         return;
       }
@@ -96,6 +98,7 @@ export const useLogin = () => {
   const handleBackToLogin = () => {
     setShowCompanySelection(false);
     setCompanies([]);
+    setSelectionToken("");
   };
 
   return {
@@ -109,6 +112,7 @@ export const useLogin = () => {
     t,
     showCompanySelection,
     companies,
+    selectionToken,
     handleBackToLogin,
   };
 };

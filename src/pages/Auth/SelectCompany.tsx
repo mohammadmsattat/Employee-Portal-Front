@@ -15,10 +15,11 @@ interface Company {
 
 interface SelectCompanyProps {
   companies: Company[];
+  selectionToken: string;
   onBack: () => void;
 }
 
-export const SelectCompany: React.FC<SelectCompanyProps> = ({ companies, onBack }) => {
+export const SelectCompany: React.FC<SelectCompanyProps> = ({ companies, selectionToken, onBack }) => {
   const navigate = useNavigate();
   const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(null);
   const [switchCompany, { isLoading }] = useHrSwitchCompanyMutation();
@@ -43,6 +44,7 @@ export const SelectCompany: React.FC<SelectCompanyProps> = ({ companies, onBack 
       const res = await switchCompany({
         staffId,
         companyId,
+        selectionToken,
       }).unwrap();
 
       if (res.token && res.data) {

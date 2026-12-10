@@ -46,6 +46,8 @@ export interface LoginResponse {
   needCompanySelection?: boolean;
 
   companies?: StaffCompany[];
+
+  selectionToken?: string;
 }
 
 // ===== SWITCH COMPANY =====
@@ -53,6 +55,7 @@ export interface LoginResponse {
 export interface SwitchCompanyRequest {
   staffId: string;
   companyId: string;
+  selectionToken?: string;
 }
 
 export interface SwitchCompanyResponse {
