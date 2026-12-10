@@ -13,17 +13,45 @@ type ModalProps = {
   icon?: React.ReactNode;
   footer?: React.ReactNode;
   className?: string;
+  bodyClassName?: string;
+  overlayClassName?: string;
+  tone?: "default" | "danger";
+  /** Allow a tap outside to close. Off by default so forms are not lost. */
+  dismissible?: boolean;
+  /** No X, Escape or outside tap: the user has to use a footer action. */
+  locked?: boolean;
   children: React.ReactNode;
 };
 
-/** Bottom sheet on phones, centered dialog from `sm` up. Closes with X or Escape only, so forms are not lost by a stray tap. */
-export const Modal = ({ open, onClose, title, eyebrow, icon, footer, className, children }: ModalProps) => {
+/** Bottom sheet on phones, centered dialog from `sm` up. */
+export const Modal = ({
+  open,
+  onClose,
+  title,
+  eyebrow,
+  icon,
+  footer,
+  className,
+  bodyClassName,
+  overlayClassName,
+  tone = "default",
+  dismissible = false,
+  locked = false,
+  children,
+}: ModalProps) => {
   const { t } = useTranslation();
 
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[999] flex items-end justify-center bg-foreground/50 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 sm:items-center sm:p-6">
+        <Dialog.Overlay
+          // Some screens behind close on a document "mousedown"; keep clicks in this popup from reaching them.
+          onMouseDown={(e) => e.stopPropagation()}
+          className={cn(
+            "fixed inset-0 z-[999] flex items-end justify-center bg-foreground/50 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 sm:items-center sm:p-6",
+            overlayClassName,
+          )}
+        >
           <Dialog.Content
             aria-describedby={undefined}
             // Keeps the phone keyboard closed until the user taps a field.
@@ -31,7 +59,12 @@ export const Modal = ({ open, onClose, title, eyebrow, icon, footer, className, 
               e.preventDefault();
               (e.currentTarget as HTMLElement).focus();
             }}
-            onInteractOutside={(e) => e.preventDefault()}
+            onInteractOutside={(e) => (locked || !dismissible) && e.preventDefault()}
+            onEscapeKeyDown={(e) => {
+              // Same reason as above: Escape should close only this popup.
+              e.stopPropagation();
+              if (locked) e.preventDefault();
+            }}
             className={cn(
               "flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-border bg-card shadow-xl outline-none data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom sm:max-w-2xl sm:rounded-xl sm:data-[state=open]:slide-in-from-bottom-4 sm:data-[state=closed]:slide-out-to-bottom-4",
               className,
@@ -41,7 +74,12 @@ export const Modal = ({ open, onClose, title, eyebrow, icon, footer, className, 
 
             <div className="flex items-center gap-3 border-b border-border px-5 py-3 sm:px-6 sm:py-4">
               {icon && (
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <div
+                  className={cn(
+                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
+                    tone === "danger" ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary",
+                  )}
+                >
                   {icon}
                 </div>
               )}
@@ -49,15 +87,17 @@ export const Modal = ({ open, onClose, title, eyebrow, icon, footer, className, 
                 {eyebrow && <p className="text-caption text-muted-foreground">{eyebrow}</p>}
                 <Dialog.Title className="text-section font-semibold text-foreground">{title}</Dialog.Title>
               </div>
-              <Dialog.Close
-                aria-label={t("buttons.cancel")}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
-              >
-                <X className="h-5 w-5" />
-              </Dialog.Close>
+              {!locked && (
+                <Dialog.Close
+                  aria-label={t("buttons.cancel")}
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  <X className="h-5 w-5" />
+                </Dialog.Close>
+              )}
             </div>
 
-            <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
+            <div className={cn("flex-1 overflow-y-auto px-5 py-5 sm:px-6", bodyClassName)}>{children}</div>
 
             {footer && (
               <div className="flex flex-col-reverse gap-3 border-t border-border px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
