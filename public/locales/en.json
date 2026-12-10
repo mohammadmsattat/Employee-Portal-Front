@@ -69,6 +69,7 @@
     "empty": "No notifications"
   },
   "buttons": {
+    "close": "Close",
     "requestLeave": "Request Leave",
     "requestAdvance": "Request Advance",
     "requestOvertime": "Request Overtime",

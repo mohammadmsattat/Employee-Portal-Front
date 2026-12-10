@@ -21,6 +21,7 @@ import {
 import { cn } from "@/lib/utils";
 import { formatDate, formatDateTime as formatTime } from "@/lib/format";
 import { Modal } from "@/components/ui/modal";
+import { FieldRow } from "@/components/requests/RequestFields";
 
 interface LeaveRequestViewModalProps {
   request: any;
@@ -74,17 +75,6 @@ const LeaveRequestViewModal = ({
     return "Pending";
   };
 
-  // FieldRow component
-  const FieldRow = ({ label, value }: { label: string; value: any }) => (
-    <div className="rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-3 sm:flex sm:w-full sm:items-start sm:border-0 sm:border-b sm:border-gray-100 sm:bg-transparent sm:px-0">
-      <div className="mb-1 text-xs font-medium uppercase text-slate-500 sm:mb-0 sm:w-1/3 sm:text-sm sm:normal-case">
-        {label}
-      </div>
-      <div className="break-words text-sm font-medium text-gray-800 sm:w-2/3 sm:font-normal">
-        {value || "-"}
-      </div>
-    </div>
-  );
 
   // Approval Flow Component
   const ApprovalFlow = ({ approval }: { approval: any }) => {
