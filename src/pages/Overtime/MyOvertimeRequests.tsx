@@ -42,7 +42,7 @@ import {
   MobileCardValue,
 } from "@/components/ui/MobileCard";
 import AddOvertimeRequestModal from "./RequestOvertimeModal";
-import FormatTime from "@/lib/FormatTime";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { useMyOvertimes } from "@/hooks/Overtime/useMyOvertimes";
 import UnifiedPagination from "@/components/ui/pagination";
 import LoadingFull from "@/components/ui/LoadingSkeleton";
@@ -159,7 +159,7 @@ const MyOvertimeRequests = ({ embedded = false }: MyOvertimeRequestsProps) => {
         r.overtimeTypeId?.typeKey
           ?.toLowerCase()
           .includes(searchQuery.toLowerCase()) ||
-        FormatTime(r.workDate)
+        formatDate(r.workDate)
           .toLowerCase()
           .includes(searchQuery.toLowerCase()),
     );
@@ -269,7 +269,7 @@ const MyOvertimeRequests = ({ embedded = false }: MyOvertimeRequestsProps) => {
       });
     }
     if (viewMode === "custom" && customStartDate && customEndDate) {
-      return `${FormatTime(customStartDate)} - ${FormatTime(customEndDate)}`;
+      return `${formatDate(customStartDate)} - ${formatDate(customEndDate)}`;
     }
     return "All Time";
   };
@@ -598,16 +598,16 @@ const MyOvertimeRequests = ({ embedded = false }: MyOvertimeRequestsProps) => {
                           className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors"
                         >
                           <TableCell className="text-sm text-center text-slate-700 py-3">
-                            {FormatTime(request.workDate)}
+                            {formatDate(request.workDate)}
                           </TableCell>
                           <TableCell className="text-sm text-center text-slate-700">
                             {request.overtimeTypeId?.typeKey || "-"}
                           </TableCell>
                           <TableCell className="text-sm text-center text-slate-700">
-                            {FormatTime(request.startTime, true)}
+                            {formatDateTime(request.startTime)}
                           </TableCell>
                           <TableCell className="text-sm text-center text-slate-700">
-                            {FormatTime(request.endTime, true)}
+                            {formatDateTime(request.endTime)}
                           </TableCell>
                           <TableCell className="text-center">
                             <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-slate-100 text-xs font-medium text-slate-600">
@@ -777,7 +777,7 @@ const MyOvertimeRequests = ({ embedded = false }: MyOvertimeRequestsProps) => {
                         <div className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-slate-500">
                           <CalendarDays className="h-3.5 w-3.5 shrink-0" />
                           <span className="truncate">
-                            {FormatTime(request.workDate)}
+                            {formatDate(request.workDate)}
                           </span>
                         </div>
                       </div>
@@ -802,7 +802,7 @@ const MyOvertimeRequests = ({ embedded = false }: MyOvertimeRequestsProps) => {
                             Date
                           </p>
                           <p className="mt-0.5 text-sm font-medium text-slate-700">
-                            {FormatTime(request.workDate)}
+                            {formatDate(request.workDate)}
                           </p>
                         </div>
                         <div className="rounded-md bg-slate-50 p-2.5">
@@ -818,7 +818,7 @@ const MyOvertimeRequests = ({ embedded = false }: MyOvertimeRequestsProps) => {
                             Start
                           </p>
                           <p className="mt-0.5 text-sm font-medium text-slate-700">
-                            {FormatTime(request.startTime, true)}
+                            {formatDateTime(request.startTime)}
                           </p>
                         </div>
                         <div className="rounded-md bg-slate-50 p-2.5">
@@ -826,7 +826,7 @@ const MyOvertimeRequests = ({ embedded = false }: MyOvertimeRequestsProps) => {
                             End
                           </p>
                           <p className="mt-0.5 text-sm font-medium text-slate-700">
-                            {FormatTime(request.endTime, true)}
+                            {formatDateTime(request.endTime)}
                           </p>
                         </div>
                       </div>

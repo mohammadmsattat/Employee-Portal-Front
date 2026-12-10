@@ -7,6 +7,7 @@ import { LeaveRequest, LeaveStatus, IUser } from "@/rtk/interfaces";
 import { differenceInCalendarDays, format } from "date-fns";
 import { useTranslation } from "react-i18next";
 import { calculateLeaveBalances } from "@/lib/leaveBalance";
+import { formatDate } from "@/lib/format";
 
 type StatusFilter = "" | LeaveStatus;
 
@@ -91,8 +92,6 @@ export const useMyLeaves = () => {
   const totalPages = data?.totalPages || 1;
 
   // ============= Helper Functions =============
-  const formatDate = (dateString: string) =>
-    dateString ? format(new Date(dateString), "MMM dd, yyyy") : "-";
 
   const calculateDays = (start: string, end: string) =>
     start && end

@@ -6,6 +6,7 @@ import StatusBadge from "@/components/portal/StatusBadge";
 import { format } from "date-fns";
 import { useTranslation } from "react-i18next";
 import { CheckCircle2, HandCoins, X, XCircle, UserRound, CalendarDays, Paperclip } from "lucide-react";
+import { formatDate } from "@/lib/format";
 
 interface Props {
   request: any;
@@ -34,9 +35,6 @@ const ManagerAdvanceRequestModal = ({
     if (isNaN(parsed.getTime())) return "-";
     return format(parsed, "PPP p");
   };
-
-  const formatDate = (date?: string | Date) =>
-    date ? format(new Date(date), "PPP") : "-";
 
   // FieldRow with table-like design
   const FieldRow = ({ label, value }: { label: string; value: any }) => (

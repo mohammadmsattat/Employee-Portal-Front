@@ -29,6 +29,7 @@ import UpdateTaskTimeLogModal from "./TaskMenuActoions/TimeLogModal";
 import UpdateTaskStatusModal from "./TaskMenuActoions/StatusModal ";
 import UpdateTaskDatesModal from "./TaskMenuActoions/DatesModal ";
 import AttachmentSection from "../Attachments/AttachmentSection";
+import { formatDate as formatDateBase } from "@/lib/format";
 
 type EntityType = "task" | "subtask";
 
@@ -88,16 +89,8 @@ interface DetailItemProps {
    HELPERS
 ========================= */
 
-const formatDate = (value?: string | Date | null) => {
-  if (!value) return "Not set";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Not set";
-  return date.toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "2-digit",
-  });
-};
+const formatDate = (value?: string | Date | null) =>
+  formatDateBase(value, "Not set");
 
 const formatStatus = (status?: string) => {
   const statuses: Record<string, string> = {

@@ -17,24 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import { usePersistentTaskTimer } from "@/hooks/Tasks/DetailsModels/TaskMenuActions/usePersistentTaskTimer";
 
 import { useCreateTimeLogMutation } from "@/rtk/Tasks/timeTrackingApi";
-
-const formatDate = (value) => {
-  if (!value) return "-";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return "-";
-  }
-
-  return date.toLocaleString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-};
+import { formatDateTime as formatDate } from "@/lib/format";
 
 const convertLocalDateToISO = (value) => {
   if (!value) {

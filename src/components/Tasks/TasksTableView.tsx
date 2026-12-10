@@ -19,11 +19,7 @@ import TaskViewModal from "./TaskViewModal";
 import SubTaskViewModal from "./SubTaskViewModal";
 import StatusDropdown from "./StatusDropdown";
 import PriorityDropdown, { type TaskPriority } from "./PriorityDropdown";
-
-const formatDate = (date: string | Date | null) => {
-  if (!date) return "—";
-  return new Date(date).toLocaleDateString();
-};
+import { formatDate } from "@/lib/format";
 
 // ===== HELPER: Calculate Progress =====
 const calculateProgress = (task: any) => {

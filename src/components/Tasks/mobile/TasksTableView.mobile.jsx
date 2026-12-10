@@ -24,6 +24,7 @@ import {
 import DeleteConfirmModal from "@/components/DeleteConfirmModal";
 import TaskViewModal from "../TaskViewModal";
 import SubTaskViewModal from "../SubTaskViewModal";
+import { formatShortDate as formatDate } from "@/lib/format";
 
 // ==================== CONSTANTS ====================
 
@@ -92,14 +93,6 @@ const PRIORITY_CONFIG = {
 };
 
 // ==================== HELPERS ====================
-
-const formatDate = (date) => {
-  if (!date) return "—";
-  return new Date(date).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
-};
 
 // ==================== BADGES ====================
 

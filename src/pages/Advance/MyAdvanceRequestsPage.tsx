@@ -44,7 +44,7 @@ import {
 } from "@/components/ui/MobileCard";
 import { useMyAdvanceRequests } from "@/hooks/Advance/useMyAdvanceRequests";
 import AddAdvanceRequestModal from "./AddAdvanceRequestModal";
-import FormatTime from "@/lib/FormatTime";
+import { formatDate } from "@/lib/format";
 import UnifiedPagination from "@/components/ui/pagination";
 import LoadingFull from "@/components/ui/LoadingSkeleton";
 import type { TFunction } from "i18next";
@@ -249,7 +249,7 @@ const MyAdvanceRequests = ({ embedded = false }: MyAdvanceRequestsProps) => {
       });
     }
     if (viewMode === "custom" && customStartDate && customEndDate) {
-      return `${FormatTime(customStartDate)} - ${FormatTime(customEndDate)}`;
+      return `${formatDate(customStartDate)} - ${formatDate(customEndDate)}`;
     }
     return "All Time";
   };
@@ -596,7 +596,7 @@ const MyAdvanceRequests = ({ embedded = false }: MyAdvanceRequestsProps) => {
                             </span>
                           </TableCell>
                           <TableCell className="text-sm text-slate-700">
-                            {FormatTime(request.createdAt)}
+                            {formatDate(request.createdAt)}
                           </TableCell>
                           <TableCell className="text-end">
                             <StatusBadge status={request.status as any} />
@@ -799,7 +799,7 @@ const MyAdvanceRequests = ({ embedded = false }: MyAdvanceRequestsProps) => {
                             Date
                           </p>
                           <p className="mt-0.5 text-sm font-medium text-slate-700">
-                            {FormatTime(request.createdAt)}
+                            {formatDate(request.createdAt)}
                           </p>
                         </div>
                       </div>

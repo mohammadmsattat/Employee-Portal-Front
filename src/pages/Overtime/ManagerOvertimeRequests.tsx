@@ -1,4 +1,3 @@
-import { format } from "date-fns";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -39,6 +38,7 @@ import {
 import { useManagerOvertimeRequests } from "@/hooks/Overtime/useManagerOvertimeRequests";
 import type { OvertimeRequest } from "@/rtk/interfaces";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/format";
 
 interface ManagerOvertimeRequestsProps {
   embedded?: boolean;
@@ -86,13 +86,6 @@ const ManagerOvertimeRequests = ({
 
     return () => clearTimeout(timer);
   }, [highlightId, isLoading]);
-
-  const formatDate = (date?: string) => {
-    if (!date) return "-";
-    const parsed = new Date(date);
-    if (isNaN(parsed.getTime())) return "-";
-    return format(parsed, "PPP");
-  };
 
   const counts = {
     total: data?.data?.length || 0,

@@ -35,9 +35,9 @@ import {
   MobileCardValue,
 } from "@/components/ui/MobileCard";
 import { useManagerAdvances } from "@/hooks/Advance/useManagerAdvances";
-import { format } from "date-fns";
 import type { AdvanceRequest } from "@/rtk/interfaces";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/format";
 
 interface ManagerAdvanceRequestsProps {
   embedded?: boolean;
@@ -86,13 +86,6 @@ const ManagerAdvanceRequests = ({
 
     return () => clearTimeout(timer);
   }, [highlightId, isLoading]);
-
-  const formatDate = (date?: string) => {
-    if (!date) return "-";
-    const parsed = new Date(date);
-    if (isNaN(parsed.getTime())) return "-";
-    return format(parsed, "P");
-  };
 
   const counts = {
     total: data?.data?.length || 0,

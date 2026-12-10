@@ -23,7 +23,7 @@ import {
   MobileCardValue,
 } from "@/components/ui/MobileCard";
 import { useManagerLeaves } from "@/hooks/Leaves/useManagerLeaves";
-import { format } from "date-fns";
+import { formatDate } from "@/lib/format";
 
 const ManagerLeaveRequests = () => {
   const {
@@ -53,8 +53,6 @@ const ManagerLeaveRequests = () => {
     isMobile,
     t,
   } = useManagerLeaves();
-
-  const formatDate = (date) => format(new Date(date), "PPP");
 
   if (isLoading)
     return (

@@ -31,6 +31,7 @@ import {
 import { useGetGlobalDashboardQuery } from "@/rtk/Tasks/globalDashboardApi";
 import LoadingFull from "../ui/LoadingSkeleton";
 import { cn } from "@/lib/utils";
+import { formatDate as formatDateBase } from "@/lib/format";
 
 // -----------------------------------------------------------------------------
 // Types
@@ -122,18 +123,8 @@ const getStatusLabel = (status: string) =>
 const getPriorityLabel = (priority: string) =>
   PRIORITY_LABELS[priority] ?? formatLabel(priority);
 
-const formatDate = (date: string) => {
-  if (!date) return "No due date";
-
-  const parsedDate = new Date(date);
-  if (Number.isNaN(parsedDate.getTime())) return "Invalid date";
-
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(parsedDate);
-};
+const formatDate = (value?: string | Date | null) =>
+  formatDateBase(value, "No due date");
 
 const isTaskOverdue = (task: RecentTask) => {
   if (!task.dueDate || task.status === "done") return false;

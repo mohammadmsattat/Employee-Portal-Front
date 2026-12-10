@@ -31,9 +31,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useManagerLeaves } from "@/hooks/Leaves/useManagerLeaves";
-import { format } from "date-fns";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/format";
 
 type LeaveApprovalsPanelProps = {
   highlightId?: string | null;
@@ -82,8 +82,6 @@ const LeaveApprovalsPanel = ({ highlightId }: LeaveApprovalsPanelProps) => {
 
     return () => clearTimeout(timer);
   }, [highlightId, isLoading]);
-
-  const formatDate = (date: string) => format(new Date(date), "PPP");
 
   const counts = {
     total: data?.paginationResult?.totalDocuments || data?.data?.length || 0,

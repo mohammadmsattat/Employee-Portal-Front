@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import StatusBadge from "@/components/portal/StatusBadge";
-import { format } from "date-fns";
 import { useTranslation } from "react-i18next";
 import {
   CalendarDays,
@@ -14,6 +13,7 @@ import {
   X,
   XCircle,
 } from "lucide-react";
+import { formatDate } from "@/lib/format";
 
 interface LeaveRequestModalProps {
   request: any;
@@ -41,9 +41,6 @@ const LeaveRequestModal = ({
     const e = new Date(end).getTime();
     return Math.max(1, Math.floor((e - s) / (1000 * 60 * 60 * 24)) + 1);
   };
-
-  const formatDate = (date?: string | Date) =>
-    date ? format(new Date(date), "PPP") : "-";
 
   const handleRejectClick = () => setIsRejecting(true);
   const submitRejection = () => onReject(request, rejectReason);

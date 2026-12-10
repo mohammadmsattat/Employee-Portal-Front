@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import StatusBadge from "@/components/portal/StatusBadge";
-import { format } from "date-fns";
 import { useTranslation } from "react-i18next";
 import {
   CalendarDays,
@@ -20,6 +19,7 @@ import {
   Briefcase,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { formatDate, formatDateTime as formatTime } from "@/lib/format";
 
 interface LeaveRequestViewModalProps {
   request: any;
@@ -38,12 +38,6 @@ const LeaveRequestViewModal = ({
     const e = new Date(end).getTime();
     return Math.max(1, Math.floor((e - s) / (1000 * 60 * 60 * 24)) + 1);
   };
-
-  const formatDate = (date?: string | Date) =>
-    date ? format(new Date(date), "PPP") : "-";
-
-  const formatTime = (date?: string | Date) =>
-    date ? format(new Date(date), "PPp") : "-";
 
   // الحصول على حالة الخطوة
   const getStepStatusIcon = (status: string) => {

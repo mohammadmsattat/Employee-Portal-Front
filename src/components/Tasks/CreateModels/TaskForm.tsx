@@ -29,6 +29,7 @@ import MemberSearchSelect from "@/components/ui/MemberSearchSelect";
 // ✅ NEW: Attachment imports
 import AttachmentUploader from "@/components/Tasks/Attachments/AttachmentUploader";
 import PendingAttachmentList from "@/components/Tasks/Attachments/PendingAttachmentList";
+import { formatDate as formatDateBase } from "@/lib/format";
 
 type Mode = "task" | "subtask";
 
@@ -84,14 +85,8 @@ const TaskForm = ({
   canUpload = false,
 }: Props) => {
   // Format date for display
-  const formatDate = (date: Date | null) => {
-    if (!date) return "";
-    return new Date(date).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
+  const formatDate = (value?: string | Date | null) =>
+    formatDateBase(value, "");
 
   // Use handleFieldChange from props or fallback to direct setFormData
   const onFieldChange =

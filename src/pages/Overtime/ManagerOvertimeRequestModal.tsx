@@ -6,6 +6,7 @@ import StatusBadge from "@/components/portal/StatusBadge";
 import { format } from "date-fns";
 import { useTranslation } from "react-i18next";
 import { CheckCircle2, TimerReset, X, XCircle, UserRound, CalendarDays, Clock3, Paperclip } from "lucide-react";
+import { formatDate } from "@/lib/format";
 
 interface Props {
   request: any;
@@ -34,9 +35,6 @@ const ManagerOvertimeRequestModal = ({
     if (isNaN(parsed.getTime())) return "-";
     return format(parsed, "PPP p");
   };
-
-  const formatDate = (date?: string | Date) =>
-    date ? format(new Date(date), "PPP") : "-";
 
   const calculateHours = (start: string, end: string) => {
     if (!start || !end) return "-";

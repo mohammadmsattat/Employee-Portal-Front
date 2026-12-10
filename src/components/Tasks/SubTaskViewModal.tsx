@@ -23,6 +23,7 @@ import {
   Flag,
   UserCircle,
 } from "lucide-react";
+import { formatDate, formatRelativeTime } from "@/lib/format";
 
 // ==================== CONSTANTS ====================
 const STATUS_CONFIG = {
@@ -71,29 +72,6 @@ const PRIORITY_CONFIG = {
 };
 
 // ==================== HELPERS ====================
-const formatDate = (date) => {
-  if (!date) return "—";
-  return new Date(date).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-};
-
-
-const formatRelativeTime = (date: string | Date | null | undefined): string => {
-  if (!date) return "—";
-  const now = new Date();
-  const target = new Date(date);
-  const diff = now.getTime() - target.getTime(); // ✅ استخدام getTime()
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-
-  if (days === 0) return "Today";
-  if (days === 1) return "Yesterday";
-  if (days < 7) return `${days} days ago`;
-  if (days < 30) return `${Math.floor(days / 7)} weeks ago`;
-  return formatDate(date);
-};
 
 const getDaysUntilDue = (dueDate: string | Date | null | undefined): number | null => {
   if (!dueDate) return null;

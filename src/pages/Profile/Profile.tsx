@@ -14,7 +14,6 @@ import {
   GraduationCap,
   LogOut,
 } from "lucide-react";
-import { format } from "date-fns";
 import Layout from "@/components/layout/Layout";
 import PortalCard from "@/components/portal/PortalCard";
 
@@ -22,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import ProfileSectionCard from "@/components/profile/ProfileSectionCard";
 import { useSignOut } from "@/hooks/Auth/useSignOut";
+import { formatDate } from "@/lib/format";
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -32,9 +32,6 @@ const Profile = () => {
     navigate("/login");
     return null;
   }
-
-  const formatDate = (dateString: string) =>
-    dateString ? format(new Date(dateString), "MMM dd, yyyy") : "-";
 
   const getInitials = (name: string) =>
     name
