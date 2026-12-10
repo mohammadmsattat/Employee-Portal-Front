@@ -9,6 +9,7 @@ type ModalProps = {
   open: boolean;
   onClose: () => void;
   title: React.ReactNode;
+  eyebrow?: React.ReactNode;
   icon?: React.ReactNode;
   footer?: React.ReactNode;
   className?: string;
@@ -16,7 +17,7 @@ type ModalProps = {
 };
 
 /** Bottom sheet on phones, centered dialog from `sm` up. Closes with X or Escape only, so forms are not lost by a stray tap. */
-export const Modal = ({ open, onClose, title, icon, footer, className, children }: ModalProps) => {
+export const Modal = ({ open, onClose, title, eyebrow, icon, footer, className, children }: ModalProps) => {
   const { t } = useTranslation();
 
   return (
@@ -44,7 +45,10 @@ export const Modal = ({ open, onClose, title, icon, footer, className, children 
                   {icon}
                 </div>
               )}
-              <Dialog.Title className="min-w-0 flex-1 text-section font-semibold text-foreground">{title}</Dialog.Title>
+              <div className="min-w-0 flex-1">
+                {eyebrow && <p className="text-caption text-muted-foreground">{eyebrow}</p>}
+                <Dialog.Title className="text-section font-semibold text-foreground">{title}</Dialog.Title>
+              </div>
               <Dialog.Close
                 aria-label={t("buttons.cancel")}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"

@@ -5,8 +5,9 @@ import { Textarea } from "@/components/ui/textarea";
 import StatusBadge from "@/components/portal/StatusBadge";
 import { format } from "date-fns";
 import { useTranslation } from "react-i18next";
-import { CheckCircle2, HandCoins, X, XCircle, UserRound, CalendarDays, Paperclip } from "lucide-react";
+import { CheckCircle2, HandCoins, XCircle, Paperclip } from "lucide-react";
 import { formatDate } from "@/lib/format";
+import { Modal } from "@/components/ui/modal";
 
 interface Props {
   request: any;
@@ -50,125 +51,15 @@ const ManagerAdvanceRequestModal = ({
 
   const handleRejectClick = () => setIsRejecting(true);
   const submitRejection = () => onReject(request, rejectReason);
-console.log(request);
-
   return (
-    <div className="fixed inset-0 z-[999] flex items-end justify-center bg-slate-950/55 backdrop-blur-sm sm:items-center sm:p-6">
-      <div className="flex max-h-[94vh] w-full flex-col overflow-hidden rounded-t-[30px] bg-white shadow-[0_-20px_80px_rgba(15,23,42,0.28)] sm:max-w-2xl sm:rounded-2xl">
-        {/* Header with Gradient matching Layout */}
-        <div
-          className="relative overflow-hidden px-5 py-4 sm:px-7 sm:py-5"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(37, 99, 235, 0.12), rgba(244, 247, 251, 0))",
-          }}
-        >
-          {/* Decorative blur elements */}
-          <div className="absolute -right-10 -top-12 h-32 w-32 rounded-full bg-blue-200/20 blur-2xl" />
-          <div className="absolute -left-10 top-8 h-24 w-24 rounded-full bg-indigo-200/20 blur-2xl" />
-
-          <div className="mx-auto mb-3 h-1.5 w-14 rounded-full bg-blue-200/40 sm:hidden" />
-
-          <div className="relative flex items-start justify-between gap-4">
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl sm:rounded-xl bg-blue-100/60 text-blue-600 ring-1 ring-blue-200/40">
-                <HandCoins className="h-5 w-5" />
-              </div>
-
-              <div className="min-w-0">
-                <p className="text-xs font-medium text-blue-600/80">
-                  {t("managerAdvanceRequestModal.title") || "Advance Request"}
-                </p>
-
-                <h3 className="text-lg font-bold text-blue-900">
-                  {request?.advanceTypeId?.typeKey || "Advance Request"}
-                </h3>
-              </div>
-            </div>
-
-            <button
-              onClick={onClose}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl sm:rounded-lg bg-white/60 text-slate-400 transition hover:bg-white/80 hover:text-slate-600 backdrop-blur-sm"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-
-          <div className="relative mt-3 inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 text-xs font-medium text-blue-700 ring-1 ring-blue-200/30 backdrop-blur-sm">
-            <HandCoins className="h-3.5 w-3.5" />
-            <span>
-              {request?.amount || "0"} {t("managerAdvanceRequestModal.amount") || "amount"}
-            </span>
-          </div>
-        </div>
-
-        {/* Body - Table-like rows */}
-        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
-          <div className="space-y-2 sm:space-y-0 px-4 sm:border sm:rounded-lg sm:border-slate-200">
-            {/* Employee */}
-            <FieldRow
-              label={t("managerAdvanceRequestModal.employee") || "Employee"}
-              value={request?.userId?.fullName}
-            />
-
-            {/* Advance Type */}
-            <FieldRow
-              label={t("managerAdvanceRequestModal.advanceType") || "Advance Type"}
-              value={request?.advanceTypeId?.typeKey}
-            />
-
-            {/* Requested At */}
-            <FieldRow
-              label={t("managerAdvanceRequestModal.requestedAt") || "Requested At"}
-              value={safeFormat(request?.createdAt)}
-            />
-
-            {/* Amount */}
-            <FieldRow
-              label={t("managerAdvanceRequestModal.amount") || "Amount"}
-              value={request?.amount}
-            />
-
-            {/* Reason */}
-            <FieldRow
-              label={t("managerAdvanceRequestModal.reason") || "Reason"}
-              value={request?.reason}
-            />
-
-            {/* Status */}
-            <div className="rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-3 sm:flex sm:w-full sm:items-start sm:border-0 sm:border-b sm:border-gray-100 sm:bg-transparent sm:px-0">
-              <div className="mb-1 text-xs font-medium uppercase text-gray-500 sm:mb-0 sm:w-1/3 sm:text-sm sm:normal-case">
-                {t("managerAdvanceRequestModal.status") || "Status"}
-              </div>
-              <div className="sm:w-2/3">
-                <StatusBadge status={request?.status} />
-              </div>
-            </div>
-
-            {/* Attachment */}
-            {request?.attachment && (
-              <div className="rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-3 sm:flex sm:w-full sm:items-start sm:border-0 sm:border-b sm:border-gray-100 sm:bg-transparent sm:px-0">
-                <div className="mb-1 text-xs font-medium uppercase text-gray-500 sm:mb-0 sm:w-1/3 sm:text-sm sm:normal-case">
-                  {t("managerAdvanceRequestModal.attachment") || "Attachment"}
-                </div>
-                <div className="sm:w-2/3">
-                  <a
-                    href={request.attachment}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 transition hover:text-blue-700"
-                  >
-                    <Paperclip className="h-4 w-4" />
-                    {t("managerAdvanceRequestModal.viewFile") || "View File"}
-                  </a>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Sticky Actions */}
-        <div className="border-t border-slate-100 bg-white px-5 py-4 sm:px-7">
+    <Modal
+      open
+      onClose={onClose}
+      title={request?.advanceTypeId?.typeKey || "Advance Request"}
+      eyebrow={t("managerAdvanceRequestModal.title") || "Advance Request"}
+      icon={<HandCoins className="h-5 w-5" />}
+      footer={
+        <div className="w-full">
           {request?.status === "pending" && !isRejecting && (
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <Button
@@ -253,8 +144,77 @@ console.log(request);
             </div>
           )}
         </div>
+      }
+    >
+      <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 ring-1 ring-blue-200/30 backdrop-blur-sm">
+        <HandCoins className="h-3.5 w-3.5" />
+        <span>
+          {request?.amount || "0"} {t("managerAdvanceRequestModal.amount") || "amount"}
+        </span>
       </div>
-    </div>
+
+      <div className="space-y-2 sm:space-y-0 px-4 sm:border sm:rounded-lg sm:border-slate-200">
+        {/* Employee */}
+        <FieldRow
+          label={t("managerAdvanceRequestModal.employee") || "Employee"}
+          value={request?.userId?.fullName}
+        />
+
+        {/* Advance Type */}
+        <FieldRow
+          label={t("managerAdvanceRequestModal.advanceType") || "Advance Type"}
+          value={request?.advanceTypeId?.typeKey}
+        />
+
+        {/* Requested At */}
+        <FieldRow
+          label={t("managerAdvanceRequestModal.requestedAt") || "Requested At"}
+          value={safeFormat(request?.createdAt)}
+        />
+
+        {/* Amount */}
+        <FieldRow
+          label={t("managerAdvanceRequestModal.amount") || "Amount"}
+          value={request?.amount}
+        />
+
+        {/* Reason */}
+        <FieldRow
+          label={t("managerAdvanceRequestModal.reason") || "Reason"}
+          value={request?.reason}
+        />
+
+        {/* Status */}
+        <div className="rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-3 sm:flex sm:w-full sm:items-start sm:border-0 sm:border-b sm:border-gray-100 sm:bg-transparent sm:px-0">
+          <div className="mb-1 text-xs font-medium uppercase text-gray-500 sm:mb-0 sm:w-1/3 sm:text-sm sm:normal-case">
+            {t("managerAdvanceRequestModal.status") || "Status"}
+          </div>
+          <div className="sm:w-2/3">
+            <StatusBadge status={request?.status} />
+          </div>
+        </div>
+
+        {/* Attachment */}
+        {request?.attachment && (
+          <div className="rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-3 sm:flex sm:w-full sm:items-start sm:border-0 sm:border-b sm:border-gray-100 sm:bg-transparent sm:px-0">
+            <div className="mb-1 text-xs font-medium uppercase text-gray-500 sm:mb-0 sm:w-1/3 sm:text-sm sm:normal-case">
+              {t("managerAdvanceRequestModal.attachment") || "Attachment"}
+            </div>
+            <div className="sm:w-2/3">
+              <a
+                href={request.attachment}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 transition hover:text-blue-700"
+              >
+                <Paperclip className="h-4 w-4" />
+                {t("managerAdvanceRequestModal.viewFile") || "View File"}
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
+    </Modal>
   );
 };
 
