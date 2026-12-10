@@ -1,5 +1,4 @@
-import { useState, useEffect, useRef } from "react";
-
+import React, { useState, useEffect, useRef } from "react";
 import {
   ChevronDown,
   ChevronRight,
@@ -19,24 +18,48 @@ import DeleteConfirmModal from "../DeleteConfirmModal";
 import TaskViewModal from "./TaskViewModal";
 import SubTaskViewModal from "./SubTaskViewModal";
 import StatusDropdown from "./StatusDropdown";
+import PriorityDropdown, { type TaskPriority } from "./PriorityDropdown";
 
-const formatDate = (date) => {
+const formatDate = (date: string | Date | null) => {
   if (!date) return "—";
-
   return new Date(date).toLocaleDateString();
 };
 
 // ===== HELPER: Calculate Progress =====
-const calculateProgress = (task) => {
+const calculateProgress = (task: any) => {
   const subTasks = task.subTasks || [];
 
   if (subTasks.length === 0) {
     return task.status === "done" ? 100 : 0;
   }
 
-  const completed = subTasks.filter((st) => st.status === "done").length;
+  const completed = subTasks.filter((st: any) => st.status === "done").length;
   return Math.round((completed / subTasks.length) * 100);
 };
+
+interface TasksTableViewProps {
+  tasks?: any[];
+  permissions?: any;
+  listId?: string;
+  onAddSubTask?: (task: any) => void;
+  onOpenEditModal?: (data: any) => void;
+  onOpenDetailsModal?: (task: any) => void;
+  highlightedTaskId?: string | null;
+  onOpenChecklistModal?: (task: any) => void;
+  onChangeStatus?: (task: any, newStatus: string) => Promise<void> | void;
+  onChangePriority?: (
+    task: any,
+    newPriority: TaskPriority,
+  ) => Promise<void> | void;
+  onArchiveTask?: (task: any) => Promise<void> | void;
+  onUnarchiveTask?: (task: any) => Promise<void> | void;
+  onDeleteTask?: (taskId: string) => Promise<void> | void;
+  onDeleteSubTask?: (data: {
+    taskId: string;
+    subTaskId: string;
+  }) => Promise<void> | void;
+  toast?: (data: any) => void;
+}
 
 const TasksTableView = ({
   tasks = [],
@@ -49,16 +72,23 @@ const TasksTableView = ({
   highlightedTaskId,
   onOpenChecklistModal,
   onChangeStatus,
+  onChangePriority,
   onArchiveTask,
   onUnarchiveTask,
   // DELETE
   onDeleteTask,
   onDeleteSubTask,
   toast,
-}) => {
-  const [expanded, setExpanded] = useState({});
+}: TasksTableViewProps) => {
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
-  const [deleteState, setDeleteState] = useState({
+  const [deleteState, setDeleteState] = useState<{
+    open: boolean;
+    type: string | null;
+    taskId: string | null;
+    subTaskId: string | null;
+    title: string;
+  }>({
     open: false,
     type: null,
     taskId: null,
@@ -67,20 +97,23 @@ const TasksTableView = ({
   });
 
   const [deleteLoading, setDeleteLoading] = useState(false);
-  const [updatingTaskId, setUpdatingTaskId] = useState(null);
-  const [archivingTaskId, setArchivingTaskId] = useState(null);
+  const [updatingTaskId, setUpdatingTaskId] = useState<string | null>(null);
+  const [updatingPriorityTaskId, setUpdatingPriorityTaskId] = useState<
+    string | null
+  >(null);
+  const [archivingTaskId, setArchivingTaskId] = useState<string | null>(null);
 
   // ✅ State for Task View Modal
-  const [viewTask, setViewTask] = useState(null);
+  const [viewTask, setViewTask] = useState<any>(null);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
 
   // ✅ State for SubTask View Modal
-  const [viewSubTask, setViewSubTask] = useState(null);
+  const [viewSubTask, setViewSubTask] = useState<any>(null);
   const [isSubTaskViewModalOpen, setIsSubTaskViewModalOpen] = useState(false);
 
   // ✅ Highlight state
-  const rowRefs = useRef({});
-  const [highlightedRow, setHighlightedRow] = useState(null);
+  const rowRefs = useRef<Record<string, HTMLTableRowElement | null>>({});
+  const [highlightedRow, setHighlightedRow] = useState<string | null>(null);
 
   // ✅ Effect للـ highlight + scroll
   useEffect(() => {
@@ -100,19 +133,19 @@ const TasksTableView = ({
     return () => clearTimeout(timer);
   }, [highlightedTaskId, tasks]);
 
-  const toggle = (taskId) => {
+  const toggle = (taskId: string) => {
     setExpanded((prev) => ({
       ...prev,
       [taskId]: !prev[taskId],
     }));
   };
 
-  const handleViewTask = (task) => {
+  const handleViewTask = (task: any) => {
     setViewTask(task);
     setIsViewModalOpen(true);
   };
 
-  const handleViewSubTask = (subTask) => {
+  const handleViewSubTask = (subTask: any) => {
     setViewSubTask(subTask);
     setIsSubTaskViewModalOpen(true);
   };
@@ -121,11 +154,15 @@ const TasksTableView = ({
     try {
       setDeleteLoading(true);
 
-      if (deleteState.type === "task") {
+      if (deleteState.type === "task" && deleteState.taskId) {
         await onDeleteTask?.(deleteState.taskId);
       }
 
-      if (deleteState.type === "subtask") {
+      if (
+        deleteState.type === "subtask" &&
+        deleteState.taskId &&
+        deleteState.subTaskId
+      ) {
         await onDeleteSubTask?.({
           taskId: deleteState.taskId,
           subTaskId: deleteState.subTaskId,
@@ -146,15 +183,18 @@ const TasksTableView = ({
     }
   };
 
-  const getProgressColor = (progress) => {
+  const getProgressColor = (progress: number) => {
     if (progress === 100) return "bg-emerald-500";
     if (progress >= 70) return "bg-blue-500";
     if (progress >= 40) return "bg-amber-500";
     return "bg-slate-400";
   };
 
-  const getStatusConfig = (status) => {
-    const configs = {
+  const getStatusConfig = (status: string) => {
+    const configs: Record<
+      string,
+      { label: string; className: string; dot: string }
+    > = {
       todo: {
         label: "To Do",
         className: "bg-slate-100 text-slate-600 border-slate-200",
@@ -201,8 +241,11 @@ const TasksTableView = ({
     );
   };
 
-  const getPriorityConfig = (priority) => {
-    const configs = {
+  const getPriorityConfig = (priority: string) => {
+    const configs: Record<
+      string,
+      { label: string; className: string; dot: string }
+    > = {
       low: {
         label: "Low",
         className: "bg-slate-50 text-slate-500 border-slate-200",
@@ -234,7 +277,7 @@ const TasksTableView = ({
     );
   };
 
-  const StatusBadge = ({ status }) => {
+  const StatusBadge = ({ status }: { status: string }) => {
     const config = getStatusConfig(status);
 
     return (
@@ -247,8 +290,8 @@ const TasksTableView = ({
     );
   };
 
-  const PriorityBadge = ({ priority }) => {
-    const config = getPriorityConfig(priority);
+  const PriorityBadge = ({ priority }: { priority?: string | null }) => {
+    const config = getPriorityConfig(priority || "");
 
     return (
       <span
@@ -300,10 +343,9 @@ const TasksTableView = ({
                   task.status === "done" || task.status === "cancelled";
 
                 return (
-                  <>
+                  <React.Fragment key={task._id}>
                     {/* MAIN TASK */}
                     <tr
-                      key={task._id}
                       ref={(el) => {
                         if (el) rowRefs.current[task._id] = el;
                       }}
@@ -437,7 +479,7 @@ const TasksTableView = ({
                                         e.stopPropagation();
 
                                         if (task.subTasks?.length > 0) {
-                                          toast({
+                                          toast?.({
                                             title: "Cannot delete task",
                                             description:
                                               "You must delete all subtasks first.",
@@ -513,7 +555,25 @@ const TasksTableView = ({
 
                       {/* PRIORITY */}
                       <td className="px-4 py-3">
-                        <PriorityBadge priority={task.priority} />
+                        {isArchived ? (
+                          <PriorityBadge priority={task.priority} />
+                        ) : (
+                          <PriorityDropdown
+                            priority={task.priority}
+                            onChange={async (newPriority) => {
+                              if (!onChangePriority) return;
+
+                              try {
+                                setUpdatingPriorityTaskId(task._id);
+                                await onChangePriority(task, newPriority);
+                              } finally {
+                                setUpdatingPriorityTaskId(null);
+                              }
+                            }}
+                            disabled={!permissions?.canUpdateTask}
+                            loading={updatingPriorityTaskId === task._id}
+                          />
+                        )}
                       </td>
 
                       {/* PROGRESS */}
@@ -548,7 +608,7 @@ const TasksTableView = ({
 
                     {/* SUBTASKS */}
                     {isOpen &&
-                      subTasks.map((sub) => (
+                      subTasks.map((sub: any) => (
                         <tr
                           key={sub._id}
                           className="group bg-slate-50 border-t text-sm hover:bg-slate-100 transition"
@@ -659,7 +719,7 @@ const TasksTableView = ({
                           </td>
                         </tr>
                       ))}
-                  </>
+                  </React.Fragment>
                 );
               })}
             </tbody>

@@ -713,6 +713,37 @@ const TasksPage = () => {
     }
   };
 
+  const handleChangePriority = async (task: any, newPriority: string) => {
+    if (!selectedList?._id) {
+      toast({
+        title: "Cannot update priority",
+        description: "No list selected.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      await updateTask({
+        listId: selectedList._id,
+        id: task._id,
+        data: { priority: newPriority },
+      }).unwrap();
+
+      toast({
+        title: "Priority updated",
+        description: `Task priority changed to "${newPriority}"`,
+      });
+    } catch (error: any) {
+      toast({
+        title: "Update failed",
+        description: error?.data?.message || "Could not update priority.",
+        variant: "destructive",
+      });
+      throw error;
+    }
+  };
+
   const handleChangeStatus = async (task, newStatus) => {
     if (!selectedList?._id) {
       toast({
@@ -1101,6 +1132,7 @@ const TasksPage = () => {
                   tasks={tasks}
                   listId={selectedList?._id}
                   highlightedTaskId={highlightedTaskId}
+                  onChangePriority={handleChangePriority}
                   permissions={permissions}
                   onAddSubTask={(task) => {
                     setSubTaskParent(task);
@@ -1122,6 +1154,7 @@ const TasksPage = () => {
                   permissions={permissions}
                   listId={selectedList?._id}
                   highlightedTaskId={highlightedTaskId}
+                  onChangePriority={handleChangePriority}
                   onAddSubTask={(task) => {
                     setSubTaskParent(task);
                     setOpenTaskModal(true);
