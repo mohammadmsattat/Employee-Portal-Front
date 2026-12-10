@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
-import { CheckCircle2, FileText, Plus, LucideIcon } from "lucide-react";
+import { CheckCircle2, FileText, Plus, LucideIcon } from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import AddOvertimeRequestModal from "./RequestOvertimeModal";

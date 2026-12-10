@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ChevronRight, Loader2 } from "lucide-react";
+import { ArrowLeft, ChevronRight, Loader2 } from "@/components/icons";
 import { FormError, authLinkClass } from "@/components/auth/fields";
 import { useHrSwitchCompanyMutation } from "@/rtk/Auth/AuthApi";
 import { authError } from "@/lib/authError";

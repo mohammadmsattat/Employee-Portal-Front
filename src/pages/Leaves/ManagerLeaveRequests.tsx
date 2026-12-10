@@ -9,7 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { FileText, Search, X, Eye } from "lucide-react";
+import { FileText, Search, X, Eye } from "@/components/icons";
 import LoadingFull from "@/components/ui/LoadingSkeleton";
 import LeaveRequestModal from "./LeaveRequestModal";
 import UnifiedPagination from "@/components/ui/pagination";

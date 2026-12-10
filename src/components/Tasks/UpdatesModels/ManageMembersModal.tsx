@@ -1,7 +1,7 @@
 // ManageMembersModal.jsx - نسخة محسنة بتصميم متطابق مع المنصة
 
 import { useMemo, useState } from "react";
-import { Plus, Users, Loader2, CheckCircle2, Trash2, Bell, UserPlus, Briefcase } from "lucide-react";
+import { Plus, Users, Loader2, CheckCircle2, Trash2, Bell, UserPlus, Briefcase } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 
 import {

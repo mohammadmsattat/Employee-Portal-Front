@@ -14,7 +14,7 @@ import {
   Plus,
   Minus,
   Eye,
-} from "lucide-react";
+} from "@/components/icons";
 import { useState, useMemo } from "react";
 import PortalCard from "@/components/portal/PortalCard";
 import StatusBadge from "@/components/portal/StatusBadge";

@@ -1,6 +1,6 @@
 import { useStatusModal } from "@/hooks/Tasks/DetailsModels/TaskMenuActions/useStatusModal ";
 import { Task, TaskStatus } from "@/interfaces/tasks";
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 import { useState, useEffect } from "react";
 
 const statusColors: Record<TaskStatus, string> = {

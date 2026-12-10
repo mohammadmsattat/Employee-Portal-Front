@@ -1,6 +1,6 @@
 // pages/attendance/components/StatusBadge.tsx
 
-import { CheckCircle2, AlertCircle, XCircle } from "lucide-react";
+import { CheckCircle2, AlertCircle, XCircle } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 interface StatusBadgeProps {

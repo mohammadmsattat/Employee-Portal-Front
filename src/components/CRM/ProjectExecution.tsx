@@ -8,7 +8,7 @@ import {
   Play,
   SkipForward,
   AlertCircle,
-} from "lucide-react";
+} from "@/components/icons";
 
 import type { ReactNode } from "react";
 

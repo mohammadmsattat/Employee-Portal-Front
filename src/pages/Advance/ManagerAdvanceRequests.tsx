@@ -1,4 +1,4 @@
-import { HandCoins } from "lucide-react";
+import { HandCoins } from "@/components/icons";
 import StatusBadge from "@/components/portal/StatusBadge";
 import { ManagerRequestList } from "@/components/requests/ManagerRequestList";
 import { useManagerAdvances } from "@/hooks/Advance/useManagerAdvances";

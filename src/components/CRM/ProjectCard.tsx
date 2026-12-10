@@ -10,7 +10,7 @@ import {
   CircleDot,
   Layers3,
   Clock,
-} from "lucide-react";
+} from "@/components/icons";
 
 import {
   projectStages,

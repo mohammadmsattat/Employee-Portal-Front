@@ -1,4 +1,4 @@
-import { CalendarDays, Clock3, TimerReset } from "lucide-react";
+import { CalendarDays, Clock3, TimerReset } from "@/components/icons";
 import StatusBadge from "@/components/portal/StatusBadge";
 import { ManagerRequestList } from "@/components/requests/ManagerRequestList";
 import { useManagerOvertimeRequests } from "@/hooks/Overtime/useManagerOvertimeRequests";

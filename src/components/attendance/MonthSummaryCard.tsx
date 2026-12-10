@@ -7,7 +7,7 @@ import {
   ArrowRight,
   Calendar,
   CalendarPlus,
-} from "lucide-react";
+} from "@/components/icons";
 
 import PortalCard from "@/components/portal/PortalCard";
 import { StatBox } from "./StatBox";

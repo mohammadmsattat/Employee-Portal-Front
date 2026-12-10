@@ -17,7 +17,7 @@ import {
   ChevronRight,
   User,
   Briefcase,
-} from "lucide-react";
+} from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { formatDate, formatDateTime as formatTime } from "@/lib/format";
 import { Modal } from "@/components/ui/modal";

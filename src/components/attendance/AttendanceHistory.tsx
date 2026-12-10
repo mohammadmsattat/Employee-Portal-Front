@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/table";
 
 import PortalCard from "@/components/portal/PortalCard";
-import { Clock, Calendar, CalendarDays } from "lucide-react";
+import { Clock, Calendar, CalendarDays } from "@/components/icons";
 import { AttendanceDayGroup } from "@/lib/attendanceHelpers";
 import { FilterType } from "@/hooks/Attendance/useAttendanceFilters";
 import { AttendanceTableRow } from "./AttendanceTableRow";

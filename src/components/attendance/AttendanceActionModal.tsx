@@ -7,7 +7,7 @@ import {
   LogOut,
   MapPin,
   ShieldCheck,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { Modal } from "@/components/ui/modal";
 

@@ -22,7 +22,7 @@ import {
   AlertCircle,
   UserMinus,
   Paperclip,
-} from "lucide-react";
+} from "@/components/icons";
 import { Calendar } from "@/components/ui/calendar";
 import MemberSearchSelect from "@/components/ui/MemberSearchSelect";
 

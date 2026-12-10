@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
-import { HandCoins } from "lucide-react";
+import { HandCoins } from "@/components/icons";
 import { AttachmentRow, FieldList, FieldRow, StatusRow } from "@/components/requests/RequestFields";
 import { ReviewRequestModal } from "@/components/requests/ReviewRequestModal";
 

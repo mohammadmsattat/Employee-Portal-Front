@@ -14,7 +14,7 @@ import {
   ChevronRight,
   CircleDashed,
   Target,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   PieChart,
   Pie,

@@ -1,7 +1,7 @@
 // AddFolderModal.jsx - نسخة محسنة بتصميم متطابق مع المنصة
 
 import { useEffect } from "react";
-import { Users, Plus, Bell, Trash2, FolderOpen, UserPlus } from "lucide-react";
+import { Users, Plus, Bell, Trash2, FolderOpen, UserPlus } from "@/components/icons";
 
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";

@@ -1,7 +1,7 @@
 // components/SubTasks/AddSubTaskModal.tsx
 
 import { useCreateSubTask } from "@/hooks/Tasks/CreateModels/useCreateSubTask";
-import { ListChecks } from "lucide-react";
+import { ListChecks } from "@/components/icons";
 import TaskForm from "./TaskForm";
 import { useTranslation } from "react-i18next";
 import { useEffect } from "react";

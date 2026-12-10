@@ -13,7 +13,7 @@ import {
   Pause,
   Clock,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/icons";
 import type { TaskEntity, Workspace, List } from "./TaskDetailsModal";
 
 interface StatusConfig {

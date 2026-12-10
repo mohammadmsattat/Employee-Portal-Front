@@ -1,6 +1,6 @@
 // Decorative picture of the HR portal (sample values, not real data).
 import { useTranslation } from "react-i18next";
-import { CalendarCheck, Check, Fingerprint, Wallet } from "lucide-react";
+import { CalendarCheck, Check, Fingerprint, Wallet } from "@/components/icons";
 
 const card = "absolute rounded-3xl bg-white p-4 text-foreground shadow-[0_24px_60px_rgba(4,30,76,0.28)]";
 

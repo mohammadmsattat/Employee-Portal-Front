@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, memo } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "@/components/icons";
 
 // ==================== TYPES ====================
 export type TaskStatus =

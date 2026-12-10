@@ -10,7 +10,7 @@ import {
   StickyNote,
   Trash2,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { useToast } from "@/hooks/use-toast";
 

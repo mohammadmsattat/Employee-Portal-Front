@@ -1,7 +1,7 @@
 // AddTaskModal.jsx - نسخة محدثة مع دعم المرفقات
 
 import { useTranslation } from "react-i18next";
-import { ClipboardList, ListChecks } from "lucide-react";
+import { ClipboardList, ListChecks } from "@/components/icons";
 import { useAddTaskModal } from "@/hooks/Tasks/CreateModels/useCreateTaskModal";
 import TaskForm from "./TaskForm";
 import { useEffect } from "react";

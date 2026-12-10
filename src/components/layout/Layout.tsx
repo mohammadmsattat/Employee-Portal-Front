@@ -51,12 +51,10 @@ const Layout = () => {
   } = useAttendance();
 
   return (
-    <div className="min-h-screen bg-[#f4f7fb] text-slate-950">
+    <div className="min-h-screen bg-[linear-gradient(165deg,#eef4fd_0%,#e8f0fd_55%,#d6e6fd_100%)] text-slate-950">
       <AppHeader />
 
       <main className="relative min-h-screen w-full px-4 pb-28 pt-5 sm:px-6 md:px-8 md:pb-10 md:pt-8 xl:px-10">
-        <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-80 bg-[linear-gradient(180deg,rgba(37,99,235,0.12),rgba(244,247,251,0))]" />
-
         <div className="mx-auto max-w-7xl">
           <RequestsTabs />
           <Outlet

@@ -9,7 +9,7 @@ import {
   CheckCircle2,
   AlertCircle,
   XCircle,
-} from "lucide-react";
+} from "@/components/icons";
 import { cn } from "@/lib/utils";
 import PortalCard from "@/components/portal/PortalCard";
 import { AttendanceFingerprint } from "@/interfaces/attendance";

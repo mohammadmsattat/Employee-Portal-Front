@@ -1,4 +1,4 @@
-import { Fingerprint, ChevronRight } from "lucide-react";
+import { Fingerprint, ChevronRight } from "@/components/icons";
 
 interface AttendanceCardProps {
   mode: string;

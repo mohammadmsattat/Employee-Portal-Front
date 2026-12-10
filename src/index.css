@@ -126,3 +126,8 @@ input:-webkit-autofill:hover,
 input:-webkit-autofill:focus {
   transition: background-color 99999s ease-out 0s;
 }
+
+/* Softer icon strokes across the portal */
+svg.lucide {
+  stroke-width: 1.75;
+}

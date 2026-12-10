@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { formatDate } from "@/lib/format";
-import { CalendarDays, FileText } from "lucide-react";
+import { CalendarDays, FileText } from "@/components/icons";
 import { AttachmentRow, FieldList, FieldRow, RejectionRow, StatusRow } from "@/components/requests/RequestFields";
 import { ReviewRequestModal } from "@/components/requests/ReviewRequestModal";
 

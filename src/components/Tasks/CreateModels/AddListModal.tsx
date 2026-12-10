@@ -1,6 +1,6 @@
 // AddListModal.jsx - نسخة محسنة بتصميم متطابق مع المنصة
 
-import { Users, Bell, Trash2, List, UserPlus, Eye, EyeOff, Plus } from "lucide-react";
+import { Users, Bell, Trash2, List, UserPlus, Eye, EyeOff, Plus } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   useCreateList,

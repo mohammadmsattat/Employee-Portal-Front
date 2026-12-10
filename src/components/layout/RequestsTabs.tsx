@@ -20,7 +20,7 @@ export default function RequestsTabs() {
               key={to}
               to={to}
               className={`flex h-10 items-center justify-center gap-2 rounded-full px-3 text-label font-semibold transition sm:px-6 ${
-                active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"
+                active ? "bg-foreground text-white" : "text-muted-foreground hover:bg-muted"
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" />

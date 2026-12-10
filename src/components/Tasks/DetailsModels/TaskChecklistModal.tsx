@@ -8,7 +8,7 @@ import {
   ListChecks,
   Sparkles,
   RefreshCw,
-} from "lucide-react";
+} from "@/components/icons";
 import { Modal } from "@/components/ui/modal";
 
 import { Button } from "@/components/ui/button";

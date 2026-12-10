@@ -8,7 +8,7 @@ import {
   MessageSquare,
   X,
   History, // ✅ جديد
-} from "lucide-react";
+} from "@/components/icons";
 import { useState, useRef, useEffect, useCallback, memo } from "react";
 import MentionInput from "./MentionInput";
 

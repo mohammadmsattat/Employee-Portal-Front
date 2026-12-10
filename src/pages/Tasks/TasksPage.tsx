@@ -9,7 +9,7 @@ import {
   ChevronLeft,
   Archive,
   LayoutDashboard,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { useTopbar } from "@/hooks/Topbar/useTopbar";
 import TasksTableView from "@/components/Tasks/TasksTableView";

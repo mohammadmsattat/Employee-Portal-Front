@@ -1,4 +1,4 @@
-import { Bell, CheckCheck, Clock3, FileText, CalendarDays } from "lucide-react";
+import { Bell, CheckCheck, Clock3, FileText, CalendarDays } from "@/components/icons";
 
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";

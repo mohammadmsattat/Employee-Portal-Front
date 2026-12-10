@@ -1,5 +1,5 @@
 // Label/value rows shared by the leave, advance and overtime popups.
-import { Paperclip } from "lucide-react";
+import { Paperclip } from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import StatusBadge from "@/components/portal/StatusBadge";
 

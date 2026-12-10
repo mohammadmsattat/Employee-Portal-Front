@@ -10,7 +10,7 @@ import {
   Briefcase,
   Gift,
   Inbox,
-} from "lucide-react";
+} from "@/components/icons";
 import { StatCardMobile } from "@/components/home/StatCardMobile";
 import { StatCardWeb } from "@/components/home/StatCardWeb";
 import { LeaveBalanceItem } from "@/components/home/LeaveBalanceItem";

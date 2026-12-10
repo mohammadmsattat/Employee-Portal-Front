@@ -1,6 +1,6 @@
 // Inputs and buttons of the sign-in and password screens.
 import { useId } from "react";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "@/components/icons";
 import { Input, type InputProps } from "@/components/ui/input";
 
 type AuthFieldProps = InputProps & {

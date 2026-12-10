@@ -6,7 +6,7 @@ import {
   Lock,
   RefreshCw,
   Loader2,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { useGetAllTasksQuery } from "@/rtk/Tasks/tasksApi";
 

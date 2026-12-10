@@ -1,5 +1,5 @@
 import { Link, Navigate } from "react-router-dom";
-import { Lock, Mail } from "lucide-react";
+import { Lock, Mail } from "@/components/icons";
 import AuthLayout from "@/components/auth/AuthLayout";
 import { AuthButton, AuthField, FormError, authLinkClass } from "@/components/auth/fields";
 import { useLogin } from "@/hooks/Auth/useLogin";

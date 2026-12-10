@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { X, UserMinus, Users, Loader2 } from "lucide-react";
+import { X, UserMinus, Users, Loader2 } from "@/components/icons";
 
 import MemberSearchSelect from "@/components/ui/MemberSearchSelect";
 

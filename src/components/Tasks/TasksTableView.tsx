@@ -12,7 +12,7 @@ import {
   Eye,
   Archive,
   ArchiveRestore,
-} from "lucide-react";
+} from "@/components/icons";
 
 import DeleteConfirmModal from "../DeleteConfirmModal";
 import TaskViewModal from "./TaskViewModal";

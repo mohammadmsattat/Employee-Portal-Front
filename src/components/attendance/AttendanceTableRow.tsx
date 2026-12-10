@@ -2,7 +2,7 @@
 
 import { Fragment } from "react";
 import { TableCell, TableRow } from "@/components/ui/table";
-import { ChevronDown, LogIn, LogOut, Timer, Clock } from "lucide-react";
+import { ChevronDown, LogIn, LogOut, Timer, Clock } from "@/components/icons";
 import { AttendanceFingerprint } from "@/interfaces/attendance";
 import { StatusBadge } from "./StatusBadge";
 import { AttendanceLogRow } from "./AttendanceLogRow";

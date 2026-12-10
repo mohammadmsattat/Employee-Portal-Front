@@ -16,7 +16,7 @@ import {
   PopoverTrigger,
   PopoverContent,
 } from "@/components/ui/popover";
-import { Calendar as CalendarIcon, Clock3, FileClock, Paperclip, Timer, Upload, X } from "lucide-react";
+import { Calendar as CalendarIcon, Clock3, FileClock, Paperclip, Timer, Upload, X } from "@/components/icons";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useAddOvertimeRequestModal } from "@/hooks/Overtime/useAddOvertimeRequestModal";

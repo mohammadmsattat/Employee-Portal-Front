@@ -11,7 +11,7 @@ import {
   Clock,
   Users,
   TrendingUp,
-} from "lucide-react";
+} from "@/components/icons";
 import { useGetDashboardQuery } from "@/rtk/Tasks/workspaceDashboardApi";
 import {
   PieChart,

@@ -1,4 +1,4 @@
-import { AlertTriangle, Loader2, Trash2 } from "lucide-react";
+import { AlertTriangle, Loader2, Trash2 } from "@/components/icons";
 import { Modal } from "@/components/ui/modal";
 
 const DeleteConfirmModal = ({

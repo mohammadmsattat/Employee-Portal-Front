@@ -1,5 +1,5 @@
 // Loading, empty and error states of the Tasks page.
-import { Inbox, WifiOff, RefreshCw } from "lucide-react";
+import { Inbox, WifiOff, RefreshCw } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 
 /* =========================

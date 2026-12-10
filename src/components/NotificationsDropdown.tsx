@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Bell, BellRing, CheckCheck, X } from "lucide-react";
+import { NotificationsIcon, Bell, CheckCheck, X } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -105,11 +105,11 @@ const NotificationsDropdown = ({
       {/* BUTTON */}
       <button
         onClick={() => onOpenChange(!open)}
-        className="relative flex h-10 w-10 mr-2 items-center justify-center rounded-sm transition hover:bg-slate-100"
+        className="relative flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-white text-foreground transition hover:bg-muted md:border-0 md:bg-white/70 md:hover:bg-white"
       >
-        <BellRing className="h-5 w-5 text-slate-500 transform rotate-12" />
+        <NotificationsIcon className="h-5 w-5" />
         {unread.length > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-sm bg-red-500 px-1 text-[11px] font-bold text-white">
+          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-bold text-white">
             {unread.length}
           </span>
         )}
@@ -119,9 +119,9 @@ const NotificationsDropdown = ({
       {open && (
         <div
           className={`
-            absolute top-12 z-50
+            absolute top-14 z-50 overflow-hidden
             w-[92vw] max-w-[380px]
-            rounded-sm border border-slate-200
+            rounded-3xl border border-slate-200
             bg-white shadow-xl
             ${isRTL ? "left-0" : "right-0"}
           `}
@@ -140,7 +140,7 @@ const NotificationsDropdown = ({
                 variant="ghost"
                 size="sm"
                 onClick={handleMarkAll}
-                className="h-8 rounded-sm text-xs"
+                className="h-8 rounded-2xl text-xs"
               >
                 <CheckCheck className="mr-1 h-4 w-4" />
                 {t("notifications.clearAll")}
@@ -168,12 +168,12 @@ const NotificationsDropdown = ({
                 onClick={() => handleNotificationClick(n)}
                 className="
                   group relative mb-2 cursor-pointer
-                  rounded-sm border border-slate-200
+                  rounded-2xl border border-slate-200
                   bg-white p-3
                   transition hover:bg-slate-50
                 "
               >
-                <span className="absolute right-3 top-3 h-2 w-2 rounded-sm bg-blue-500" />
+                <span className="absolute right-3 top-3 h-2 w-2 rounded-full bg-blue-500" />
                 <p className="pr-4 text-sm font-medium text-slate-800">
                   {n.message}
                 </p>
@@ -203,7 +203,7 @@ const NotificationsDropdown = ({
           <div className="border-t border-slate-100 p-2">
             <Button
               variant="ghost"
-              className="w-full rounded-sm"
+              className="w-full rounded-2xl"
               onClick={() => navigate("/notifications")}
             >
               View all notifications

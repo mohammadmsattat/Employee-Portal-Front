@@ -22,7 +22,7 @@ import {
   Users,
   X as XIcon,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/icons";
 
 import UpdateTaskMembersModal from "./TaskMenuActoions/MembersModal";
 import UpdateTaskTimeLogModal from "./TaskMenuActoions/TimeLogModal";

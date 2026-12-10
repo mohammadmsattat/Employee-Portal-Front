@@ -1,6 +1,6 @@
 // pages/attendance/components/AttendanceLogRow.tsx
 
-import { LogIn, LogOut, Timer } from "lucide-react";
+import { LogIn, LogOut, Timer } from "@/components/icons";
 import { AttendanceFingerprint } from "@/interfaces/attendance";
 
 interface AttendanceLogRowProps {

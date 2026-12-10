@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Plus, FileText, CheckCircle2 } from "lucide-react";
+import { Plus, FileText, CheckCircle2 } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import AddLeaveRequestModal from "./AddLeavesRequestModal";
 import MyLeavesPanel from "./MyLeavesPanel";

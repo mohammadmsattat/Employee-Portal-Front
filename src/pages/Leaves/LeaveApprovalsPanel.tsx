@@ -9,7 +9,7 @@ import {
   UserRound,
   X,
   Filter,
-} from "lucide-react";
+} from "@/components/icons";
 import PortalCard from "@/components/portal/PortalCard";
 import StatusBadge from "@/components/portal/StatusBadge";
 import LoadingFull from "@/components/ui/LoadingSkeleton";

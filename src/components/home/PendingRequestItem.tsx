@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { CalendarDays, FileText, Clock3, ChevronRight } from "lucide-react";
+import { CalendarDays, FileText, Clock3, ChevronRight } from "@/components/icons";
 
 interface PendingRequestItemProps {
   request: any;

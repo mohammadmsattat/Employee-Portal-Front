@@ -22,7 +22,7 @@ import {
   ArrowRight,
   CheckCircle2,
   PackageCheck,
-} from "lucide-react";
+} from "@/components/icons";
 
 import PortalCard from "@/components/portal/PortalCard";
 

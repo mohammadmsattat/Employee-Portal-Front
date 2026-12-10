@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
-import { CheckCircle2, FileText, LucideIcon, Plus } from "lucide-react";
+import { CheckCircle2, FileText, LucideIcon, Plus } from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import AddAdvanceRequestModal from "./AddAdvanceRequestModal";

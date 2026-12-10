@@ -1,4 +1,4 @@
-import { CalendarDays, Loader2, X } from "lucide-react";
+import { CalendarDays, Loader2, X } from "@/components/icons";
 import { Label } from "@/components/ui/label";
 import { useDatesModal } from "@/hooks/Tasks/DetailsModels/TaskMenuActions/useDatesModal";
 

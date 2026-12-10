@@ -1,5 +1,5 @@
 import { Link, Navigate } from "react-router-dom";
-import { KeyRound } from "lucide-react";
+import { KeyRound } from "@/components/icons";
 import AuthLayout from "@/components/auth/AuthLayout";
 import { AuthButton, AuthField, FormError, authLinkClass } from "@/components/auth/fields";
 import { CODE_LENGTH, toDigits, usePasswordReset } from "@/hooks/Auth/usePasswordReset";

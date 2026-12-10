@@ -18,7 +18,7 @@ import {
   CalendarDays,
   FileText,
   UserCircle,
-} from "lucide-react";
+} from "@/components/icons";
 import { formatDate, formatRelativeTime } from "@/lib/format";
 import { StatusBadge, PriorityBadge } from "@/components/Tasks/TaskBadges";
 

@@ -8,7 +8,7 @@ import {
   Calendar,
   Filter,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { FilterType } from "@/hooks/Attendance/useAttendanceFilters";
 

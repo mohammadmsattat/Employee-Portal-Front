@@ -1,6 +1,6 @@
 // pages/attendance/components/AttendanceMobileCard.tsx
 
-import { ChevronDown, CalendarDays, Fingerprint, Clock } from "lucide-react";
+import { ChevronDown, CalendarDays, Fingerprint, Clock } from "@/components/icons";
 import { AttendanceFingerprint } from "@/interfaces/attendance";
 import { StatusBadge } from "./StatusBadge";
 import { AttendanceLogRow } from "./AttendanceLogRow";

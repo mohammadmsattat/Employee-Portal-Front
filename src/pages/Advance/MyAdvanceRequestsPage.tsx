@@ -1,4 +1,4 @@
-import { Calendar, FileText, HandCoins } from "lucide-react";
+import { Calendar, FileText, HandCoins } from "@/components/icons";
 import { MyRequestList } from "@/components/requests/MyRequestList";
 import { useMyAdvanceRequests } from "@/hooks/Advance/useMyAdvanceRequests";
 import { formatDate } from "@/lib/format";

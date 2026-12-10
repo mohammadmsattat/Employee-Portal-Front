@@ -16,7 +16,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Calendar as CalendarIcon, Upload, FileText, X, Paperclip } from "lucide-react";
+import { Calendar as CalendarIcon, Upload, FileText, X, Paperclip } from "@/components/icons";
 import { format, isSameDay } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useAddLeaveRequestModal } from "@/hooks/Leaves/useAddLeaveRequest";

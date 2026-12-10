@@ -13,7 +13,7 @@ import {
   ShieldAlert,
   GraduationCap,
   LogOut,
-} from "lucide-react";
+} from "@/components/icons";
 import PortalCard from "@/components/portal/PortalCard";
 
 import { Button } from "@/components/ui/button";

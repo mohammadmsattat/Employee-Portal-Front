@@ -1,7 +1,7 @@
 // pages/attendance/components/EmptyState.tsx
 
 import { FilterType } from "@/hooks/Attendance/useAttendanceFilters";
-import { Clock } from "lucide-react";
+import { Clock } from "@/components/icons";
 
 interface EmptyStateProps {
   filterType: FilterType;

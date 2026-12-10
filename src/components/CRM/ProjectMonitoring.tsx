@@ -14,7 +14,7 @@ import {
   ListChecks,
   CheckCircle2,
   TrendingUp,
-} from "lucide-react";
+} from "@/components/icons";
 
 import PortalCard from "@/components/portal/PortalCard";
 

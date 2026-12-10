@@ -10,7 +10,7 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
-import { BadgeDollarSign, Paperclip, Upload, Wallet, X } from "lucide-react";
+import { BadgeDollarSign, Paperclip, Upload, Wallet, X } from "@/components/icons";
 import { useAddAdvanceRequestModal } from "@/hooks/Advance/useAddAdvanceRequestModal";
 import { useTranslation } from "react-i18next";
 

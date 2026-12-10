@@ -1,8 +1,8 @@
-import { Globe } from "lucide-react";
+import { LanguageIcon } from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
-export default function LanguageToggle({ className }: { className?: string }) {
+export default function LanguageToggle({ className, labelClassName }: { className?: string; labelClassName?: string }) {
   const { i18n } = useTranslation();
   const arabic = i18n.language === "ar";
 
@@ -15,8 +15,8 @@ export default function LanguageToggle({ className }: { className?: string }) {
         className,
       )}
     >
-      <Globe className="h-4 w-4" />
-      {arabic ? "English" : "العربية"}
+      <LanguageIcon className="h-4 w-4" />
+      <span className={labelClassName}>{arabic ? "English" : "العربية"}</span>
     </button>
   );
 }

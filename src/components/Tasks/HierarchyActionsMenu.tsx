@@ -5,7 +5,7 @@ import {
   Trash2,
   Users,
   BarChart3,
-} from "lucide-react";
+} from "@/components/icons";
 
 type HierarchyActionsMenuProps = {
   isOpen: boolean;

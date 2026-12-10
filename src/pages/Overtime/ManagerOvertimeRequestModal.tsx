@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { formatDate } from "@/lib/format";
-import { TimerReset } from "lucide-react";
+import { TimerReset } from "@/components/icons";
 import { AttachmentRow, FieldList, FieldRow, RejectionRow, StatusRow } from "@/components/requests/RequestFields";
 import { ReviewRequestModal } from "@/components/requests/ReviewRequestModal";
 

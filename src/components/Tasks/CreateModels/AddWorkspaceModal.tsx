@@ -1,7 +1,7 @@
 // AddWorkspaceModal.jsx - نسخة محسنة للتجاوب مع الموبايل
 
 import { useState } from "react";
-import { Plus, Users, Bell, Trash2, Folder, UserPlus } from "lucide-react";
+import { Plus, Users, Bell, Trash2, Folder, UserPlus } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useCreateWorkspace } from "@/hooks/Tasks/CreateModels/useCreateWorkspace";

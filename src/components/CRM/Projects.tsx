@@ -26,7 +26,7 @@ import {
   SlidersHorizontal,
   User,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 
 import PortalCard from "@/components/portal/PortalCard";
 import { useProjects } from "@/hooks/CRM/useProjects";
