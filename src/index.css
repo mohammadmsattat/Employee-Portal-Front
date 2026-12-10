@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Manrope:wght@300;400;500;600;700&display=swap");
 @import url("./App.css");
 
 @tailwind base;
@@ -10,54 +10,54 @@
 @layer base {
   :root {
     /* Page backgrounds */
-    --background: 210 40% 98%; /* #F8FAFC - slate-50 */
-    --foreground: 222 47% 11%; /* Dark text */
+    --background: 216 45% 98%; /* #F7F9FC */
+    --foreground: 217 15% 17%; /* #262B33 */
 
     /* Cards */
     --card: 0 0% 100%; /* White */
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 217 15% 17%; /* #262B33 */
 
     /* Popover/Dropdown */
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 217 15% 17%; /* #262B33 */
 
-    /* Primary Blue - #2563EB */
-    --primary: 217 91% 60%;
+    /* Primary blue */
+    --primary: 215 92% 47%; /* #0A66E8 */
     --primary-foreground: 0 0% 100%;
 
-    /* Secondary - Light blue background */
-    --secondary: 214 100% 97%; /* #EFF6FF - blue-50 */
-    --secondary-foreground: 222 47% 11%;
+    /* Secondary */
+    --secondary: 217 100% 96%; /* #EAF2FF */
+    --secondary-foreground: 217 15% 17%; /* #262B33 */
 
     /* Muted */
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 218 36% 96%; /* #F0F3F8 */
+    --muted-foreground: 213 12% 43%; /* #5F6B7A */
 
     /* Accent */
-    --accent: 214 100% 97%;
-    --accent-foreground: 222 47% 11%;
+    --accent: 218 100% 93%; /* #DCE9FF */
+    --accent-foreground: 217 15% 17%; /* #262B33 */
 
     /* Destructive */
-    --destructive: 0 84% 60%;
+    --destructive: 0 72% 51%; /* #DC2626 */
     --destructive-foreground: 0 0% 100%;
 
-    /* Borders - #DBEAFE blue-100 */
-    --border: 214 95% 93%;
-    --input: 214 32% 91%;
-    --ring: 217 91% 60%;
+    /* Borders */
+    --border: 218 40% 92%; /* #E3E9F3 */
+    --input: 217 35% 87%; /* #D3DCEA */
+    --ring: 215 92% 47%; /* #0A66E8 */
 
     --radius: 0.75rem;
 
     /* Custom portal colors */
-    --portal-header: 221 83% 53%; /* #1E40AF - blue-800 */
-    --portal-hover: 224 76% 48%; /* #1D4ED8 - blue-700 */
-    --portal-light-bg: 214 100% 97%; /* #EFF6FF */
-    --portal-card-border: 214 95% 93%; /* #DBEAFE */
+    --portal-header: 215 92% 47%; /* #0A66E8 */
+    --portal-hover: 216 92% 39%; /* #0853C0 */
+    --portal-light-bg: 217 100% 96%; /* #EAF2FF */
+    --portal-card-border: 218 40% 92%; /* #E3E9F3 */
 
     /* Status colors */
-    --status-pending: 217 91% 60%;
-    --status-approved: 142 76% 36%;
-    --status-rejected: 0 84% 60%;
+    --status-pending: 26 90% 37%; /* #B45309 */
+    --status-approved: 142 72% 29%; /* #15803D */
+    --status-rejected: 0 72% 51%; /* #DC2626 */
 
     /* Sidebar (keeping for compatibility) */
     --sidebar-background: 0 0% 98%;
@@ -67,7 +67,7 @@
     --sidebar-accent: 240 5% 96%;
     --sidebar-accent-foreground: 240 6% 10%;
     --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217 91% 60%;
+    --sidebar-ring: 215 92% 47%; /* #0A66E8 */
   }
 
   .dark {
@@ -108,5 +108,14 @@
 
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/* iOS zooms the page when a focused field is under 16px */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
   }
 }
