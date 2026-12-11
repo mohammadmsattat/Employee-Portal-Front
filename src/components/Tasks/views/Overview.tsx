@@ -57,13 +57,13 @@ const Overview = ({
   ...views
 }: TaskViewProps & { name: string; subtitle: string; time: { user: any; seconds: number }[]; onBack: () => void }) => {
   const { t } = useTranslation();
-  const [filter, setFilter] = useState<Filter>("open");
+  const [filter, setFilter] = useState<Filter | "">("");
   const [personId, setPersonId] = useState("");
 
   const people = useMemo(() => {
-    const rows = new Map<string, { user: any; open: number; overdue: number; done: number; seconds: number }>();
+    const rows = new Map<string, { user: any; open: number; overdue: number; week: number; done: number; seconds: number }>();
     const row = (user: any) => {
-      if (!rows.has(user._id)) rows.set(user._id, { user, open: 0, overdue: 0, done: 0, seconds: 0 });
+      if (!rows.has(user._id)) rows.set(user._id, { user, open: 0, overdue: 0, week: 0, done: 0, seconds: 0 });
       return rows.get(user._id);
     };
     views.tasks.forEach((task) =>
@@ -71,6 +71,7 @@ const Overview = ({
         const person = row(user);
         if (matches.open(task)) person.open += 1;
         if (matches.overdue(task)) person.overdue += 1;
+        if (matches.week(task)) person.week += 1;
         if (matches.done(task)) person.done += 1;
       }),
     );
@@ -79,16 +80,18 @@ const Overview = ({
   }, [views.tasks, time]);
 
   const ofPerson = (task: any) => !personId || task.assignedTo?.some((p) => p._id === personId);
-  const shown = views.tasks.filter((task) => matches[filter](task) && ofPerson(task));
-  const mineOnly = views.tasks.filter(ofPerson);
+  // The picked card narrows the chart, the people and the list below
+  const shown = views.tasks.filter((task) => (!filter || matches[filter](task)) && ofPerson(task));
+  const listed = filter ? people.filter((row) => row[filter] > 0 || row.user._id === personId).sort((a, b) => b[filter] - a[filter]) : people;
+  const active = (key: string) => (key === filter ? "rounded-lg bg-blue-50 py-1 text-primary" : "");
   const byStatus = Object.keys(STATUS_COLORS)
     .map((status) => ({
       status,
       name: t(`tasks.statuses.${status}`),
-      value: mineOnly.filter((task) => task.status === status).length,
+      value: shown.filter((task) => task.status === status).length,
     }))
     .filter((item) => item.value > 0);
-  const columns = "grid grid-cols-[minmax(0,1fr)_repeat(4,minmax(48px,80px))] items-center gap-2";
+  const columns = "grid grid-cols-[minmax(0,1fr)_repeat(5,minmax(40px,76px))] items-center gap-2";
 
   return (
     <div className="space-y-4">
@@ -115,7 +118,7 @@ const Overview = ({
             key={key}
             type="button"
             aria-pressed={filter === key}
-            onClick={() => setFilter(key)}
+            onClick={() => setFilter(filter === key ? "" : key)}
             className={cn(
               "rounded-3xl border bg-white p-4 text-start transition hover:shadow-md",
               filter === key ? "border-primary ring-1 ring-primary" : "border-slate-200",
@@ -149,7 +152,7 @@ const Overview = ({
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-3xl font-bold text-slate-900">{mineOnly.length}</span>
+                  <span className="text-3xl font-bold text-slate-900">{shown.length}</span>
                   <span className="text-xs text-slate-400">{t("tasks.overview.tasks")}</span>
                 </div>
               </div>
@@ -168,16 +171,16 @@ const Overview = ({
         </section>
 
         <section className="h-[340px] overflow-auto rounded-3xl border border-slate-200 bg-white px-3 pb-3">
-          <div className="min-w-[440px]">
+          <div className="min-w-[460px]">
             <div className={cn(columns, "sticky top-0 z-10 bg-white px-2 pb-2 pt-4 text-[11px] font-semibold uppercase text-slate-400")}>
               <span>{t("tasks.overview.person")}</span>
-              {["open", "overdue", "done", "time"].map((key) => (
-                <span key={key} className="text-center">
+              {["open", "overdue", "week", "done", "time"].map((key) => (
+                <span key={key} className={cn("text-center", active(key))}>
                   {t(`tasks.overview.short.${key}`)}
                 </span>
               ))}
             </div>
-            {people.map((row) => (
+            {listed.map((row) => (
               <button
                 key={row.user._id}
                 type="button"
@@ -191,19 +194,20 @@ const Overview = ({
                     <bdi>{row.user.fullName}</bdi>
                   </span>
                 </span>
-                <span className="text-center font-semibold text-slate-800">{row.open}</span>
-                <span className={cn("text-center font-semibold", row.overdue ? "text-red-600" : "text-slate-300")}>{row.overdue}</span>
-                <span className="text-center font-semibold text-slate-800">{row.done}</span>
+                <span className={cn("text-center font-semibold text-slate-800", active("open"))}>{row.open}</span>
+                <span className={cn("text-center font-semibold", row.overdue ? "text-red-600" : "text-slate-300", active("overdue"))}>{row.overdue}</span>
+                <span className={cn("text-center font-semibold text-slate-800", active("week"))}>{row.week}</span>
+                <span className={cn("text-center font-semibold text-slate-800", active("done"))}>{row.done}</span>
                 <span className="text-center text-slate-600">{row.seconds ? formatSpent(row.seconds, t) : "—"}</span>
               </button>
             ))}
-            {!people.length && <p className="p-6 text-center text-sm text-slate-400">{t("tasks.overview.noPeople")}</p>}
+            {!listed.length && <p className="p-6 text-center text-sm text-slate-400">{t("tasks.overview.noPeople")}</p>}
           </div>
         </section>
       </div>
 
       <h2 className="text-sm font-bold text-slate-800">
-        {t(`tasks.overview.${filter}`)} ({shown.length})
+        {t(`tasks.overview.${filter || "all"}`)} ({shown.length})
       </h2>
       {shown.length ? (
         <ListView {...views} tasks={shown} showPlace />

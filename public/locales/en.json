@@ -336,11 +336,13 @@
         "open": "Open",
         "overdue": "Late",
         "done": "Done",
-        "time": "Time"
+        "time": "Time",
+        "week": "Week"
       },
       "byStatus": "Tasks by status",
       "tasks": "Tasks",
-      "noPeople": "No one is assigned yet"
+      "noPeople": "No one is assigned yet",
+      "all": "All tasks"
     }
   },
   "auth": {
