@@ -1,6 +1,6 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
 
-import { buildTaskUrl } from "@/Api/GlobalData";
+import { buildTaskUrl, globalDashboardEndPoint } from "@/Api/GlobalData";
 import { baseQueryWithReauth } from "@/rtk/Auth/baseQuery";
 
 type GetAllTasksArgs = {
@@ -12,6 +12,8 @@ type GetAllTasksArgs = {
   assignedTo?: string;
   due?: string;
   includeArchived?: boolean; // ✅ جديد
+  /** "all" returns active and archived tasks together. */
+  archived?: "all";
 };
 
 type TaskChecklistArgs = {
@@ -34,6 +36,13 @@ export const taskApi = createApi({
       providesTags: ["Tasks"],
     }),
 
+    // My tasks from every list, each with where it lives
+    getMyBoard: builder.query<any, { archived?: "all" }>({
+      query: ({ archived }) =>
+        `${globalDashboardEndPoint}/my-board${archived ? "?archived=all" : ""}`,
+      providesTags: ["Tasks"],
+    }),
+
     // =====================================
     // GET ALL TASKS
     // GET /api/lists/:listId/tasks
@@ -48,8 +57,11 @@ export const taskApi = createApi({
         assignedTo,
         due,
         includeArchived,
+        archived,
       }) => {
+
         const params = new URLSearchParams();
+        if (archived) params.set("archived", archived);
 
         if (page !== undefined) {
           params.set("page", String(page));
@@ -278,6 +290,7 @@ export const taskApi = createApi({
 export const {
   useGetAllTasksQuery,
   useGetAssignableQuery,
+  useGetMyBoardQuery,
   useGetTaskByIdQuery,
   useCreateTaskMutation,
   useUpdateTaskMutation,

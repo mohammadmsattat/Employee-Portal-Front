@@ -109,5 +109,10 @@ export const useTaskListSelection = (
     });
   };
 
-  return { selectedList, selectedContext, selectList };
+  const clearList = () => {
+    setSelectedList(null);
+    setSelectedContext(null);
+  };
+
+  return { selectedList, selectedContext, selectList, clearList };
 };

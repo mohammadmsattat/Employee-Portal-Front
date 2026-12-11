@@ -224,7 +224,59 @@
     "inList": "In list",
     "selectList": "Select a list...",
     "noListsFound": "No lists found",
-    "attachments": "Attachments"
+    "attachments": "Attachments",
+    "overdue": "Overdue",
+    "archived": "Archived",
+    "actions": "Actions",
+    "open": "Open",
+    "edit": "Edit",
+    "checklist": "Checklist",
+    "archive": "Archive",
+    "unarchive": "Unarchive",
+    "delete": "Delete",
+    "subtasks": "Subtasks",
+    "previous": "Previous",
+    "next": "Next",
+    "today": "Today",
+    "noTasksInRange": "No tasks in these dates",
+    "noDate": "No date",
+    "actionFailed": "Could not save the change",
+    "myTasks": "My tasks",
+    "loadFailed": "Could not load",
+    "lists": "Lists",
+    "search": "Search tasks...",
+    "allPriorities": "All priorities",
+    "allPeople": "Everyone",
+    "showCancelled": "Show cancelled",
+    "showArchived": "Show archived",
+    "noTasks": "No tasks here",
+    "deleteConfirm": "Delete \"{{name}}\"? This cannot be undone.",
+    "zoom": {
+      "weeks": "2 weeks",
+      "month": "Month"
+    },
+    "views": {
+      "list": "List",
+      "cards": "Cards",
+      "timeline": "Timeline"
+    },
+    "statuses": {
+      "todo": "To Do",
+      "in_progress": "In Progress",
+      "review": "In Review",
+      "pending": "Pending",
+      "on_hold": "On Hold",
+      "done": "Done",
+      "cancelled": "Cancelled",
+      "completed": "Completed",
+      "blocked": "Blocked"
+    },
+    "priorities": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "urgent": "Urgent"
+    }
   },
   "auth": {
     "help": "Trouble signing in? Contact your HR team.",

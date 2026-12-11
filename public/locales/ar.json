@@ -224,7 +224,59 @@
     "inList": "في القائمة",
     "selectList": "اختر قائمة...",
     "noListsFound": "لا توجد قوائم",
-    "attachments": "المرفقات"
+    "attachments": "المرفقات",
+    "overdue": "متأخرة",
+    "archived": "مؤرشفة",
+    "actions": "إجراءات",
+    "open": "فتح",
+    "edit": "تعديل",
+    "checklist": "قائمة التحقق",
+    "archive": "أرشفة",
+    "unarchive": "إلغاء الأرشفة",
+    "delete": "حذف",
+    "subtasks": "المهام الفرعية",
+    "previous": "السابق",
+    "next": "التالي",
+    "today": "اليوم",
+    "noTasksInRange": "لا توجد مهام في هذه الفترة",
+    "noDate": "بدون تاريخ",
+    "actionFailed": "تعذر حفظ التغيير",
+    "myTasks": "مهامي",
+    "loadFailed": "تعذر التحميل",
+    "lists": "القوائم",
+    "search": "ابحث في المهام...",
+    "allPriorities": "كل الأولويات",
+    "allPeople": "الجميع",
+    "showCancelled": "عرض الملغاة",
+    "showArchived": "عرض المؤرشفة",
+    "noTasks": "لا توجد مهام هنا",
+    "deleteConfirm": "حذف \"{{name}}\"؟ لا يمكن التراجع عن ذلك.",
+    "zoom": {
+      "weeks": "أسبوعان",
+      "month": "شهر"
+    },
+    "views": {
+      "list": "قائمة",
+      "cards": "بطاقات",
+      "timeline": "الجدول الزمني"
+    },
+    "statuses": {
+      "todo": "للتنفيذ",
+      "in_progress": "قيد التنفيذ",
+      "review": "قيد المراجعة",
+      "pending": "معلقة",
+      "on_hold": "متوقفة مؤقتاً",
+      "done": "منجزة",
+      "cancelled": "ملغاة",
+      "completed": "مكتملة",
+      "blocked": "محظورة"
+    },
+    "priorities": {
+      "low": "منخفضة",
+      "medium": "متوسطة",
+      "high": "عالية",
+      "urgent": "عاجلة"
+    }
   },
   "auth": {
     "help": "تواجه مشكلة في الدخول؟ تواصل مع فريق الموارد البشرية.",
