@@ -337,7 +337,10 @@
         "overdue": "Late",
         "done": "Done",
         "time": "Time"
-      }
+      },
+      "byStatus": "Tasks by status",
+      "tasks": "Tasks",
+      "noPeople": "No one is assigned yet"
     }
   },
   "auth": {

@@ -14,8 +14,8 @@ const ListView = (props: TaskViewProps) => {
   const [openIds, setOpenIds] = useState<Record<string, boolean>>({});
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
-      <div className="hidden grid-cols-[minmax(0,1fr)_130px_130px_140px_190px_40px] gap-3 border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-400 lg:grid">
+    <div className="max-h-[70vh] overflow-y-auto rounded-3xl border border-slate-200 bg-white">
+      <div className="sticky top-0 z-10 hidden bg-white grid-cols-[minmax(0,1fr)_130px_130px_140px_190px_40px] gap-3 border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-400 lg:grid">
         <span>{t("tasks.title")}</span>
         <span>{t("tasks.assignTo")}</span>
         <span>{t("tasks.priority")}</span>

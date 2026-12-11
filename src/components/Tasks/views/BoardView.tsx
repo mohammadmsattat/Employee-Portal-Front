@@ -68,7 +68,7 @@ const BoardView = ({ showCancelled, ...props }: TaskViewProps & { showCancelled:
             }}
             onDrop={() => drop(status)}
             className={cn(
-              "flex w-[82vw] max-w-[300px] shrink-0 snap-start flex-col gap-2 rounded-3xl bg-slate-100/70 p-2 sm:w-72",
+              "flex max-h-[70vh] w-[82vw] max-w-[300px] shrink-0 snap-start flex-col gap-2 rounded-3xl bg-slate-100/70 p-2 sm:w-72",
               over === status && dragged && "ring-2 ring-primary",
             )}
           >
@@ -80,6 +80,7 @@ const BoardView = ({ showCancelled, ...props }: TaskViewProps & { showCancelled:
               </span>
             </header>
 
+            <div className="min-h-0 space-y-2 overflow-y-auto p-0.5">
             {tasks.map((task) => {
               const locked = !props.permsFor(task).canUpdateTask || task.isArchived;
 
@@ -127,6 +128,7 @@ const BoardView = ({ showCancelled, ...props }: TaskViewProps & { showCancelled:
                 </article>
               );
             })}
+            </div>
           </section>
         );
       })}

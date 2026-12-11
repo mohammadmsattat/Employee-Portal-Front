@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { AlertTriangle, ArrowLeft, CalendarDays, CheckCircle2, ListTodo } from "@/components/icons";
 import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { formatSpent } from "@/components/Tasks/panel/TimeSection";
@@ -28,6 +29,16 @@ const matches: Record<Filter, (task: any) => boolean> = {
     const now = new Date();
     return done.getMonth() === now.getMonth() && done.getFullYear() === now.getFullYear();
   },
+};
+
+const STATUS_COLORS: Record<string, string> = {
+  todo: "#94a3b8",
+  in_progress: "#3b82f6",
+  review: "#f59e0b",
+  pending: "#eab308",
+  on_hold: "#a855f7",
+  done: "#10b981",
+  cancelled: "#ef4444",
 };
 
 const CARDS: { key: Filter; icon: any; tone: string }[] = [
@@ -69,6 +80,14 @@ const Overview = ({
 
   const ofPerson = (task: any) => !personId || task.assignedTo?.some((p) => p._id === personId);
   const shown = views.tasks.filter((task) => matches[filter](task) && ofPerson(task));
+  const mineOnly = views.tasks.filter(ofPerson);
+  const byStatus = Object.keys(STATUS_COLORS)
+    .map((status) => ({
+      status,
+      name: t(`tasks.statuses.${status}`),
+      value: mineOnly.filter((task) => task.status === status).length,
+    }))
+    .filter((item) => item.value > 0);
   const columns = "grid grid-cols-[minmax(0,1fr)_repeat(4,minmax(48px,80px))] items-center gap-2";
 
   return (
@@ -113,10 +132,44 @@ const Overview = ({
         ))}
       </div>
 
-      {people.length > 0 && (
-        <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white p-3">
+      <div className="grid gap-3 xl:grid-cols-[360px_minmax(0,1fr)]">
+        <section className="flex h-[340px] flex-col rounded-3xl border border-slate-200 bg-white p-4">
+          <h2 className="text-sm font-bold text-slate-800">{t("tasks.overview.byStatus")}</h2>
+          {byStatus.length ? (
+            <>
+              <div className="relative min-h-0 flex-1">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={byStatus} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="90%" paddingAngle={3} stroke="none">
+                      {byStatus.map((item) => (
+                        <Cell key={item.status} fill={STATUS_COLORS[item.status]} />
+                      ))}
+                    </Pie>
+                    <Tooltip contentStyle={{ borderRadius: 12, border: "none", boxShadow: "0 4px 12px rgba(0,0,0,0.12)" }} />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="text-3xl font-bold text-slate-900">{mineOnly.length}</span>
+                  <span className="text-xs text-slate-400">{t("tasks.overview.tasks")}</span>
+                </div>
+              </div>
+              <ul className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-slate-600">
+                {byStatus.map((item) => (
+                  <li key={item.status} className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: STATUS_COLORS[item.status] }} />
+                    {item.name} <b className="text-slate-900">{item.value}</b>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="m-auto text-sm text-slate-400">{t("tasks.noTasks")}</p>
+          )}
+        </section>
+
+        <section className="h-[340px] overflow-auto rounded-3xl border border-slate-200 bg-white px-3 pb-3">
           <div className="min-w-[440px]">
-            <div className={cn(columns, "px-2 pb-2 text-[11px] font-semibold uppercase text-slate-400")}>
+            <div className={cn(columns, "sticky top-0 z-10 bg-white px-2 pb-2 pt-4 text-[11px] font-semibold uppercase text-slate-400")}>
               <span>{t("tasks.overview.person")}</span>
               {["open", "overdue", "done", "time"].map((key) => (
                 <span key={key} className="text-center">
@@ -144,9 +197,10 @@ const Overview = ({
                 <span className="text-center text-slate-600">{row.seconds ? formatSpent(row.seconds, t) : "—"}</span>
               </button>
             ))}
+            {!people.length && <p className="p-6 text-center text-sm text-slate-400">{t("tasks.overview.noPeople")}</p>}
           </div>
-        </div>
-      )}
+        </section>
+      </div>
 
       <h2 className="text-sm font-bold text-slate-800">
         {t(`tasks.overview.${filter}`)} ({shown.length})
