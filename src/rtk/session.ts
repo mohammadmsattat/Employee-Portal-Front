@@ -18,11 +18,13 @@ export const startSession = (user: any, token: string) => {
   localStorage.setItem("sessionExpiresAt", String(payload.exp * 1000));
   localStorage.setItem("user", JSON.stringify(user));
   localStorage.setItem("company", user.companyId);
-  localStorage.setItem(
-    "location",
-    JSON.stringify(user.groupId?.locationId || null),
-  );
-  localStorage.setItem("group", JSON.stringify(user.groupId || null));
+  saveGroup(user.groupId);
+};
+
+// The employee's HR group and its work location
+export const saveGroup = (group: any) => {
+  localStorage.setItem("location", JSON.stringify(group?.locationId || null));
+  localStorage.setItem("group", JSON.stringify(group || null));
 };
 
 // Clears the saved session. The full page load also drops all cached data.

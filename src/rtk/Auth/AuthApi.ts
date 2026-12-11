@@ -8,7 +8,9 @@ import {
   HrVerifyResetCodeEndPoint,
   HrForgotPasswordEndPoint,
   HrSwitchCompanyEndPoint,
+  HrMyGroupEndPoint,
 } from "@/Api/GlobalData";
+import { saveGroup } from "@/rtk/session";
 
 import {
   LoginRequest,
@@ -50,6 +52,20 @@ export const authApi = createApi({
         body: data,
       }),
       invalidatesTags: ["Auth"],
+    }),
+
+    getMyGroup: builder.query<{ status: boolean; data: any }, void>({
+      query: () => HrMyGroupEndPoint,
+      providesTags: ["Auth"],
+      // other screens read the saved copy, so keep it up to date
+      async onQueryStarted(_, { queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          saveGroup(data.data);
+        } catch {
+          // offline or signed out: the saved copy stays
+        }
+      },
     }),
 
     hrSignOut: builder.mutation<SignOutResponse, SignOutRequest>({
@@ -101,6 +117,7 @@ export const {
   useHrLoginMutation,
   useHrSwitchCompanyMutation,
   useHrSignOutMutation,
+  useGetMyGroupQuery,
   useForgotPasswordMutation,
   useVerifyResetCodeMutation,
   useResetPasswordMutation,

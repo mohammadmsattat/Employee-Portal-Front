@@ -11,6 +11,7 @@ import {
   FingerprintType,
 } from "@/interfaces/attendance";
 
+import { useGetMyGroupQuery } from "@/rtk/Auth/AuthApi";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { useGetMyLeaveRequestsQuery } from "@/rtk/leaves/leaveRequestsApi";
@@ -116,8 +117,16 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
      GROUP SETTINGS
   ======================================================= */
 
+  // Fresh from the server; the saved copy is used until it arrives.
+  const { data: myGroup } = useGetMyGroupQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+    refetchOnFocus: true,
+  });
+  const storedGroup = useMemo(getStoredGroup, []);
+  const hrGroup = myGroup ? myGroup.data : storedGroup;
+
   const groupSettings: GroupSettings | null = useMemo(() => {
-    const group = getStoredGroup();
+    const group = hrGroup;
 
     if (!group) {
       return null;
@@ -166,7 +175,7 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
           }
         : null,
     };
-  }, []);
+  }, [hrGroup]);
 
   /* =======================================================
      ATTENDANCE TYPE
@@ -179,7 +188,7 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
   ======================================================= */
 
   const workLocation: LatLng | null = useMemo(() => {
-    const group = getStoredGroup();
+    const group = hrGroup;
 
     if (!group) {
       return null;
@@ -195,7 +204,7 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
       latitude: Number(location.latitude),
       longitude: Number(location.longitude),
     };
-  }, []);
+  }, [hrGroup]);
 
   /* =======================================================
      CURRENT GEOLOCATION
