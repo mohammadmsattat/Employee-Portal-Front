@@ -28,7 +28,6 @@ const AddSubTaskModal = ({
   const { t } = useTranslation();
 
   const {
-    data,
     formData,
     setFormData,
     handleFieldChange,
@@ -73,7 +72,7 @@ const AddSubTaskModal = ({
         onSubmit={handleSubmit}
         isLoading={isLoading}
         t={t}
-        staffData={data?.data}
+        listId={listId}
         onClose={onClose}
         errors={errors}
       />

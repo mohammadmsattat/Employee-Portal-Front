@@ -28,6 +28,12 @@ export const taskApi = createApi({
   tagTypes: ["Tasks", "GlobalDashboard"],
 
   endpoints: (builder) => ({
+    // People who can be assigned: members of the list, its folder or workspace
+    getAssignable: builder.query<any, string>({
+      query: (listId) => `${buildTaskUrl(listId)}/assignable`,
+      providesTags: ["Tasks"],
+    }),
+
     // =====================================
     // GET ALL TASKS
     // GET /api/lists/:listId/tasks
@@ -271,6 +277,7 @@ export const taskApi = createApi({
 
 export const {
   useGetAllTasksQuery,
+  useGetAssignableQuery,
   useGetTaskByIdQuery,
   useCreateTaskMutation,
   useUpdateTaskMutation,

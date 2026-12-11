@@ -11,7 +11,6 @@ const AddTaskModal = ({ isOpen, onClose, listId, workspaceId, allLists }) => {
   const { t } = useTranslation();
 
   const {
-    data,
     formData,
     setFormData,
     handleFieldChange,
@@ -81,7 +80,7 @@ const AddTaskModal = ({ isOpen, onClose, listId, workspaceId, allLists }) => {
         onSubmit={handleSubmit}
         isLoading={isLoading}
         t={t}
-        staffData={data?.data}
+        listId={formData.list}
         lists={allLists || []}
         onClose={onClose}
         errors={errors}

@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { useGetAllStaffQuery } from "@/rtk/Staff/StaffApi";
-
-import { useUpdateTaskMutation } from "@/rtk/Tasks/tasksApi";
+import { useGetAssignableQuery, useUpdateTaskMutation } from "@/rtk/Tasks/tasksApi";
 import { useUpdateSubTaskMutation } from "@/rtk/Tasks/subTasksApi";
 
 import { useToast } from "@/hooks/use-toast";
@@ -30,11 +28,16 @@ export const useMembersModal = ({
   const [updateSubTask, { isLoading: updatingSubTask }] =
     useUpdateSubTaskMutation();
 
+  // Only members of this list can be assigned
   const {
-    data: staffResponse,
+    data: assignable,
     isLoading: staffLoading,
     isError: staffError,
-  } = useGetAllStaffQuery({});
+    refetch: refetchAssignable,
+  } = useGetAssignableQuery(listId, {
+    skip: !isOpen || !listId,
+    refetchOnMountOrArgChange: true,
+  });
 
   /*
    * يدعم الشكلين القديم والجديد.
@@ -174,13 +177,19 @@ export const useMembersModal = ({
     }
   };
 
-  const staff = Array.isArray(staffResponse?.data)
-    ? staffResponse.data
-    : Array.isArray(staffResponse)
-      ? staffResponse
-      : [];
+  // Keep earlier assignees visible, even if they are not members anymore
+  const members: any[] = assignable?.data || [];
+  const staff = [
+    ...members,
+    ...(Array.isArray(task?.assignedTo) ? task.assignedTo : []).filter(
+      (person: any) =>
+        person?._id && !members.some((member) => member._id === person._id),
+    ),
+  ];
 
   return {
+    assignable,
+    refetchAssignable,
     staff,
     staffLoading,
     staffError,

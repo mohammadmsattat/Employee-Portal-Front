@@ -191,7 +191,7 @@ export const TasksSidebarModals = ({
         isOpen={deleteState.open}
         loading={deleteLoading}
         title={`Delete ${deleteState.type}`}
-        description={`Are you sure you want to delete "${deleteState.name}"? This action cannot be undone.`}
+        description={`Are you sure you want to delete "${deleteState.name}"? All tasks inside it will be deleted too. This action cannot be undone.`}
         stateName={deleteState.name}
         onClose={() => setDeleteState({ open: false })}
         onConfirm={() => {

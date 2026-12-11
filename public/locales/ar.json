@@ -199,6 +199,10 @@
     }
   },
   "tasks": {
+    "addMember": "إضافة عضو",
+    "assignToMeHint": "اتركه فارغاً لإسناد المهمة إليك",
+    "noMembers": "لا يوجد أعضاء بعد. أضف عضواً أولاً.",
+    "allMembersAssigned": "تم إسناد المهمة لجميع الأعضاء",
     "newTask": "مهمة جديدة",
     "createSubTask": "إنشاء مهمة فرعية",
     "createTask": "إنشاء مهمة",

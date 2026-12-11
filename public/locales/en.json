@@ -199,6 +199,10 @@
     }
   },
   "tasks": {
+    "addMember": "Add member",
+    "assignToMeHint": "Leave empty to assign it to yourself",
+    "noMembers": "No members yet. Add a member first.",
+    "allMembersAssigned": "All members are assigned",
     "newTask": "New Task",
     "createSubTask": "Create Subtask",
     "createTask": "Create Task",

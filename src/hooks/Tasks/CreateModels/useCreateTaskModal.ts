@@ -192,15 +192,6 @@ export const useAddTaskModal = ({
           delete newErrors.priority;
         }
         break;
-
-      case "assignedTo":
-        if (!value || (Array.isArray(value) && value.length === 0)) {
-          newErrors.assignedTo = "Please assign a team member";
-        } else {
-          delete newErrors.assignedTo;
-        }
-        break;
-
       case "startDate":
         if (!value) {
           newErrors.startDate = "Start date is required";
@@ -237,7 +228,6 @@ export const useAddTaskModal = ({
       { field: "list", value: formData.list },
       { field: "status", value: formData.status },
       { field: "priority", value: formData.priority },
-      { field: "assignedTo", value: formData.assignedTo },
       { field: "startDate", value: formData.startDate },
       { field: "dueDate", value: formData.dueDate },
     ];
@@ -270,14 +260,7 @@ export const useAddTaskModal = ({
             newErrors.priority = "Priority is required";
             isValid = false;
           }
-          break;
-        case "assignedTo":
-          if (!value || (Array.isArray(value) && value.length === 0)) {
-            newErrors.assignedTo = "Please assign a team member";
-            isValid = false;
-          }
-          break;
-        case "startDate":
+          break;        case "startDate":
           if (!value) {
             newErrors.startDate = "Start date is required";
             isValid = false;

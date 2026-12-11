@@ -1,3 +1,4 @@
+import { useState } from "react";
 // TaskForm.jsx - نسخة محدثة مع دعم المرفقات
 
 import { Label } from "@/components/ui/label";
@@ -30,6 +31,8 @@ import MemberSearchSelect from "@/components/ui/MemberSearchSelect";
 import AttachmentUploader from "@/components/Tasks/Attachments/AttachmentUploader";
 import PendingAttachmentList from "@/components/Tasks/Attachments/PendingAttachmentList";
 import { formatDate as formatDateBase } from "@/lib/format";
+import { useGetAssignableQuery } from "@/rtk/Tasks/tasksApi";
+import { ListMembersModal } from "@/components/Tasks/UpdatesModels/ManageListMembersModal";
 
 type Mode = "task" | "subtask";
 
@@ -48,7 +51,7 @@ interface Props {
   onSubmit: () => void;
   isLoading?: boolean;
   t: any;
-  staffData?: any[];
+  listId?: string;
   lists?: any[];
   onClose?: () => void;
   errors?: any;
@@ -73,7 +76,7 @@ const TaskForm = ({
   onSubmit,
   isLoading,
   t,
-  staffData = [],
+  listId,
   lists = [],
   onClose,
   errors = {},
@@ -101,7 +104,12 @@ const TaskForm = ({
       ? formData.assignedTo
       : [];
 
-  const staffList = Array.isArray(staffData) ? staffData : [];
+  // Only members of this list can be assigned
+  const { data: assignable, refetch: refetchAssignable } =
+    useGetAssignableQuery(listId, { skip: !listId, refetchOnMountOrArgChange: true });
+  const [membersOpen, setMembersOpen] = useState(false);
+
+  const staffList: any[] = assignable?.data || [];
 
   const availableStaff = staffList.filter(
     (staff) => !assignedMemberIds.includes(staff._id),
@@ -433,8 +441,18 @@ const TaskForm = ({
 
             {t("tasks.assignTo")}
 
-            <span className="ml-1 text-red-500">*</span>
+            {mode !== "task" && <span className="ml-1 text-red-500">*</span>}
           </Label>
+
+          {assignable?.canManage && (
+            <button
+              type="button"
+              onClick={() => setMembersOpen(true)}
+              className="ml-auto text-xs font-semibold text-blue-600 hover:underline"
+            >
+              {t("tasks.addMember")}
+            </button>
+          )}
 
           {assignedMemberIds.length > 0 && (
             <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-600">
@@ -465,14 +483,14 @@ const TaskForm = ({
                   handleAddAssignee(userId);
                 }
               }}
-              placeholder="Search employee..."
+              placeholder={t("tasks.searchEmployee")}
             />
           </div>
         ) : (
           <div className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3 text-xs text-slate-500 sm:rounded-lg">
             {staffList.length === 0
-              ? "No employees available"
-              : "All employees are assigned"}
+              ? t("tasks.noMembers")
+              : t("tasks.allMembersAssigned")}
           </div>
         )}
 
@@ -520,6 +538,25 @@ const TaskForm = ({
               );
             })}
           </div>
+        )}
+
+        {mode === "task" && assignedMemberIds.length === 0 && (
+          <p className="mt-1.5 text-xs text-slate-500">
+            {t("tasks.assignToMeHint")}
+          </p>
+        )}
+
+        {membersOpen && (
+          <ListMembersModal
+            isOpen
+            onClose={() => {
+              setMembersOpen(false);
+              refetchAssignable();
+            }}
+            list={assignable?.list}
+            workspace={{ _id: assignable?.workspaceId }}
+            folderId={assignable?.folderId}
+          />
         )}
 
         {errors.assignedTo && (

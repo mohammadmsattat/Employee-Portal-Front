@@ -5,6 +5,8 @@ import { X, UserMinus, Users, Loader2 } from "@/components/icons";
 import MemberSearchSelect from "@/components/ui/MemberSearchSelect";
 
 import { useMembersModal } from "@/hooks/Tasks/DetailsModels/TaskMenuActions/useMembersModal";
+import { useTranslation } from "react-i18next";
+import { ListMembersModal } from "@/components/Tasks/UpdatesModels/ManageListMembersModal";
 
 interface UpdateTaskMembersModalProps {
   isOpen: boolean;
@@ -24,6 +26,8 @@ const UpdateTaskMembersModal = ({
   listId,
 }: UpdateTaskMembersModalProps) => {
   const {
+    assignable,
+    refetchAssignable,
     staff,
     staffLoading,
     staffError,
@@ -90,6 +94,9 @@ const UpdateTaskMembersModal = ({
   const availableStaff = useMemo(() => {
     return staffList.filter((user) => !selectedMemberIds.includes(user._id));
   }, [staffList, selectedMemberIds]);
+
+  const { t } = useTranslation();
+  const [listMembersOpen, setListMembersOpen] = useState(false);
 
   if (!isOpen || !task?._id) {
     return null;
@@ -158,9 +165,21 @@ const UpdateTaskMembersModal = ({
         <>
           {/* ADD MEMBER */}
           <div className="mb-4">
-            <p className="mb-1.5 text-xs font-medium text-slate-500">
-              Add Member
-            </p>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-slate-500">
+                {t("tasks.assignTo")}
+              </p>
+
+              {assignable?.canManage && (
+                <button
+                  type="button"
+                  onClick={() => setListMembersOpen(true)}
+                  className="text-xs font-semibold text-blue-600 hover:underline"
+                >
+                  {t("tasks.addMember")}
+                </button>
+              )}
+            </div>
 
             {availableStaff.length > 0 ? (
               <div className={isSaving ? "pointer-events-none opacity-60" : ""}>
@@ -172,12 +191,12 @@ const UpdateTaskMembersModal = ({
 
                     addMember(userId);
                   }}
-                  placeholder="Search employee..."
+                  placeholder={t("tasks.searchEmployee")}
                 />
               </div>
             ) : (
               <div className="rounded-xl bg-slate-50 px-3 py-3 text-xs text-slate-400">
-                No additional employees available.
+                {t("tasks.allMembersAssigned")}
               </div>
             )}
           </div>
@@ -289,6 +308,19 @@ const UpdateTaskMembersModal = ({
           Cancel
         </button>
       </div>
+
+      {listMembersOpen && (
+        <ListMembersModal
+          isOpen
+          onClose={() => {
+            setListMembersOpen(false);
+            refetchAssignable();
+          }}
+          list={assignable?.list}
+          workspace={{ _id: assignable?.workspaceId }}
+          folderId={assignable?.folderId}
+        />
+      )}
     </div>
   );
 };
