@@ -2,6 +2,7 @@
 import { useTranslation } from "react-i18next";
 import { ChevronRight } from "@/components/icons";
 import { cn } from "@/lib/utils";
+import { PersonAvatar } from "@/components/people/PersonAvatar";
 import type { RequestItem } from "@/hooks/requests/useRequests";
 import { KIND_ICON, STATUS_CLASS, summaryLine, typeName } from "./requestText";
 
@@ -27,9 +28,13 @@ export const RequestCard = ({ item, approving, onOpen }: Props) => {
           approving && item.canAct && "ring-2 ring-primary/30",
         )}
       >
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
-          <Icon className="h-5 w-5" />
-        </span>
+        {approving ? (
+          <PersonAvatar name={item.person} image={item.personImage} />
+        ) : (
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
+            <Icon className="h-5 w-5" />
+          </span>
+        )}
 
         <span className="min-w-0 flex-1">
           <span className="block truncate text-body font-semibold text-foreground">{approving ? item.person : type}</span>

@@ -30,6 +30,7 @@ export type HomeRequest = {
   createdAt: string;
   /** Who asked, for requests waiting on this user. */
   person?: string;
+  personImage?: string;
   days?: string | number;
   hours?: number;
   amount?: number;
@@ -42,6 +43,7 @@ const toRequests = (kind: RequestKind, list: any[] = []): HomeRequest[] =>
     status: item.status,
     createdAt: item.createdAt,
     person: item.userId?.fullName,
+    personImage: item.userId?.profileImage,
     days: item.days,
     hours: item.hours,
     amount: item.amount,

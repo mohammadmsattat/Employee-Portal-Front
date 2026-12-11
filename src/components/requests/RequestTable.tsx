@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { ChevronDown, ChevronUp } from "@/components/icons";
 import { hoursText } from "@/components/home/dates";
 import { formatDate, formatShortDate } from "@/lib/format";
-import { cn, getInitials } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { PersonAvatar } from "@/components/people/PersonAvatar";
 import type { RequestItem } from "@/hooks/requests/useRequests";
 import { KIND_ICON, STATUS_CLASS, dateRange, money, typeName } from "./requestText";
 
@@ -87,7 +88,7 @@ export const RequestTable = ({ items, approving, sort, onSort, onOpen }: Props) 
       <tbody>
         {items.map((item) => {
           const mine = approving && item.canAct;
-          const approver = item.steps.find((step) => step.current)?.name;
+          const approver = item.steps.find((step) => step.current);
 
           return (
             <tr
@@ -100,9 +101,7 @@ export const RequestTable = ({ items, approving, sort, onSort, onOpen }: Props) 
               {approving && (
                 <td className={cell}>
                   <div className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-label font-semibold text-white">
-                      {getInitials(item.person)}
-                    </span>
+                    <PersonAvatar name={item.person} image={item.personImage} />
                     <span className="text-body font-semibold text-foreground">{item.person}</span>
                   </div>
                 </td>
@@ -111,7 +110,18 @@ export const RequestTable = ({ items, approving, sort, onSort, onOpen }: Props) 
               <td className={cn(cell, "text-foreground")}>{when(item)}</td>
               <td className={cn(cell, "font-semibold text-foreground")}>{amount(item)}</td>
               <td className={cn(cell, "text-muted-foreground")}>{formatDate(item.createdAt)}</td>
-              {!approving && <td className={cn(cell, "text-muted-foreground")}>{approver || "—"}</td>}
+              {!approving && (
+                <td className={cn(cell, "text-muted-foreground")}>
+                  {approver?.name ? (
+                    <div className="flex items-center gap-2">
+                      <PersonAvatar name={approver.name} image={approver.image} className="h-8 w-8 text-caption" />
+                      <span>{approver.name}</span>
+                    </div>
+                  ) : (
+                    "—"
+                  )}
+                </td>
+              )}
               <td className={cell}>
                 <span
                   className={cn(

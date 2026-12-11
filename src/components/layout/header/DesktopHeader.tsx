@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { useTopbar } from "@/hooks/Topbar/useTopbar";
 import NotificationsDropdown from "@/components/NotificationsDropdown";
 import logo from "../../../../public/logo.png";
@@ -12,9 +12,9 @@ import LanguageToggle from "@/components/LanguageToggle";
 const DesktopHeader = () => {
   const {
     t,
+    user,
     userName,
     userEmail,
-    userInitials,
     handleLogout,
   } = useTopbar();
   const { pathname } = useLocation();
@@ -97,18 +97,13 @@ const DesktopHeader = () => {
                 title={userName}
                 className="flex h-12 w-12 items-center justify-center rounded-full bg-white/70 text-foreground transition hover:bg-white"
               >
-                <ProfileIcon className="h-5 w-5" />
+                <PersonAvatar name={userName} image={user?.profileImage} className="h-12 w-12" />
               </button>
 
               {profileOpen && (
                 <div className="absolute end-0 mt-3 w-72 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_20px_50px_rgba(15,23,42,0.12)]">
                   <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-4">
-                    <Avatar className="h-12 w-12">
-                      <AvatarImage src="" />
-                      <AvatarFallback className="bg-blue-50 text-sm font-bold text-blue-700">
-                        {userInitials}
-                      </AvatarFallback>
-                    </Avatar>
+                    <PersonAvatar name={userName} image={user?.profileImage} className="h-12 w-12" />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-slate-900">
                         {userName}

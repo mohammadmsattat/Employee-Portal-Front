@@ -20,6 +20,8 @@ type ModalProps = {
   bodyClassName?: string;
   overlayClassName?: string;
   tone?: "default" | "danger";
+  /** The rounded, softly tinted look with large titles. */
+  soft?: boolean;
   /** Allow a tap outside to close. Off by default so forms are not lost. */
   dismissible?: boolean;
   /** No X, Escape or outside tap: the user has to use a footer action. */
@@ -41,6 +43,7 @@ export const Modal = ({
   bodyClassName,
   overlayClassName,
   tone = "default",
+  soft = false,
   dismissible = false,
   locked = false,
   children,
@@ -71,17 +74,19 @@ export const Modal = ({
             }}
             className={cn(
               "flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-border bg-card shadow-xl outline-none data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom sm:max-w-2xl sm:rounded-xl sm:data-[state=open]:slide-in-from-bottom-4 sm:data-[state=closed]:slide-out-to-bottom-4",
+              soft && "rounded-t-[32px] border-0 bg-[linear-gradient(165deg,#f7faff_0%,#eaf2fd_55%,#dbe9fd_100%)] sm:rounded-[32px]",
               className,
             )}
           >
             <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-border sm:hidden" />
 
-            <div className="flex items-center gap-3 border-b border-border px-5 py-3 sm:px-6 sm:py-4">
+            <div className={cn("flex items-center gap-3 px-5 py-3 sm:px-6 sm:py-4", soft ? "sm:pt-6" : "border-b border-border")}>
               {icon && (
                 <div
                   className={cn(
                     "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
-                    tone === "danger" ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary",
+                    soft && "h-12 w-12 rounded-full bg-white",
+                    tone === "danger" ? "bg-destructive/10 text-destructive" : soft ? "text-primary" : "bg-primary/10 text-primary",
                   )}
                 >
                   {icon}
@@ -89,24 +94,27 @@ export const Modal = ({
               )}
               <div className="min-w-0 flex-1">
                 {eyebrow && <p className="text-caption text-muted-foreground">{eyebrow}</p>}
-                <Dialog.Title className="text-section font-semibold text-foreground">{title}</Dialog.Title>
+                <Dialog.Title className={cn("text-foreground", soft ? "text-[26px] font-light leading-tight" : "text-section font-semibold")}>{title}</Dialog.Title>
                 {meta}
               </div>
               {actions}
               {!locked && (
                 <Dialog.Close
                   aria-label={t("buttons.cancel")}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                  className={cn(
+                    "flex h-10 w-10 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground",
+                    soft ? "self-start rounded-full bg-white/80 hover:bg-white" : "rounded-lg hover:bg-muted",
+                  )}
                 >
                   <X className="h-5 w-5" />
                 </Dialog.Close>
               )}
             </div>
 
-            <div className={cn("flex-1 overflow-y-auto px-5 py-5 sm:px-6", bodyClassName)}>{children}</div>
+            <div className={cn("flex-1 overflow-y-auto px-5 py-5 sm:px-6", soft && "pt-2 sm:pt-2", bodyClassName)}>{children}</div>
 
             {footer && (
-              <div className="flex flex-col-reverse gap-3 border-t border-border px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+              <div className={cn("flex flex-col-reverse gap-3 px-5 py-4 sm:flex-row sm:justify-end sm:px-6", soft ? "sm:pb-6" : "border-t border-border")}>
                 {footer}
               </div>
             )}

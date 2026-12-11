@@ -25,6 +25,7 @@ export type ApprovalStep = {
   number: number;
   status: string;
   name?: string;
+  image?: string;
   comment?: string;
   current: boolean;
 };
@@ -37,6 +38,7 @@ export type RequestItem = {
   typeKey: string;
   /** Who asked (shown to approvers). */
   person?: string;
+  personImage?: string;
   /** Waiting for this user's answer. */
   canAct: boolean;
   from?: string;
@@ -63,6 +65,7 @@ const toItem = (kind: RequestKind, raw: any, userId: string): RequestItem => {
       number: step.stepNumber,
       status: step.status,
       name: step.approverName ?? step.approverId?.fullName,
+      image: step.approverId?.profileImage,
       comment: step.comment || undefined,
       current: raw.status === "pending" && step.stepNumber === approval.currentStep,
     }));
@@ -74,6 +77,7 @@ const toItem = (kind: RequestKind, raw: any, userId: string): RequestItem => {
     createdAt: raw.createdAt,
     typeKey: type?.typeKey ?? "",
     person: raw.userId?.fullName,
+    personImage: raw.userId?.profileImage,
     canAct: raw.status === "pending" && idOf(approval.currentApprover) === userId,
     from: kind === "leave" ? raw.startDate : kind === "overtime" ? raw.startTime : undefined,
     to: kind === "leave" ? raw.endDate : kind === "overtime" ? raw.endTime : undefined,

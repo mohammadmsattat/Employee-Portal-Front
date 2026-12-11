@@ -2,6 +2,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AdvanceIcon, LeaveIcon, OvertimeIcon } from "@/components/icons";
+import { PersonAvatar } from "@/components/people/PersonAvatar";
 import type { HomeRequest, RequestKind } from "@/hooks/home/useHome";
 
 const KIND_ICONS = { leave: LeaveIcon, overtime: OvertimeIcon, advance: AdvanceIcon };
@@ -33,9 +34,13 @@ export default function RequestRows({ requests, approvals }: { requests: HomeReq
               to={`/requests?highlight=${request.id}`}
               className="flex items-center gap-3 rounded-2xl bg-white px-3 py-2.5 transition hover:bg-secondary"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
-                <Icon className="h-5 w-5" />
-              </span>
+              {approvals ? (
+                <PersonAvatar name={request.person} image={request.personImage} className="h-10 w-10" />
+              ) : (
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
+                  <Icon className="h-5 w-5" />
+                </span>
+              )}
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-label font-semibold text-foreground">
                   {approvals && request.person ? request.person : t(`navigation.${request.kind}`)}

@@ -10,11 +10,12 @@ export const LeaveBalancesModal = ({ balances, onClose }: { balances: LeaveBalan
   const { t } = useTranslation();
 
   return (
-    <Modal open onClose={onClose} dismissible title={t("requests.balancesTitle")} icon={<LeaveIcon className="h-5 w-5" />} className="sm:max-w-md">
+    <Modal
+      soft open onClose={onClose} dismissible title={t("requests.balancesTitle")} icon={<LeaveIcon className="h-5 w-5" />} className="sm:max-w-md">
       {balances.length ? (
         <ul className="space-y-2">
           {balances.map((balance) => (
-            <li key={balance._id} className="rounded-2xl bg-slate-100 px-4 py-3">
+            <li key={balance._id} className="rounded-2xl bg-white px-4 py-3">
               <div className="flex items-center justify-between gap-3">
                 <span className="truncate text-body font-semibold text-foreground">{typeName(t, "leave", balance.typeKey)}</span>
                 <span className="shrink-0 text-label text-muted-foreground">

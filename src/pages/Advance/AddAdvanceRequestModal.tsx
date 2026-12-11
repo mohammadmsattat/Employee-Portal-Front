@@ -21,6 +21,7 @@ const AddAdvanceRequestModal = ({ isOpen, onClose }: { isOpen: boolean; onClose:
 
   return (
     <Modal
+      soft
       open={isOpen}
       onClose={onClose}
       title={t("requests.form.advanceTitle")}

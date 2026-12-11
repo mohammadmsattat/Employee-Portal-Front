@@ -9,7 +9,8 @@ export const NewRequestModal = ({ onClose, onPick }: { onClose: () => void; onPi
   const { t } = useTranslation();
 
   return (
-    <Modal open onClose={onClose} dismissible title={t("requests.new")} icon={<Plus className="h-5 w-5" />} className="sm:max-w-md">
+    <Modal
+      soft open onClose={onClose} dismissible title={t("requests.new")} icon={<Plus className="h-5 w-5" />} className="sm:max-w-md">
       <ul className="space-y-2">
         {(["leave", "overtime", "advance"] as const).map((kind) => {
           const Icon = KIND_ICON[kind];
@@ -19,7 +20,7 @@ export const NewRequestModal = ({ onClose, onPick }: { onClose: () => void; onPi
               <button
                 type="button"
                 onClick={() => onPick(kind)}
-                className="flex w-full items-center gap-3 rounded-3xl bg-slate-100 p-4 text-start transition hover:bg-secondary"
+                className="flex w-full items-center gap-3 rounded-3xl bg-white p-4 text-start transition hover:bg-secondary"
               >
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-white">
                   <Icon className="h-6 w-6" />
