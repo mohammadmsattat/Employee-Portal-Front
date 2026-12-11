@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   BarChart3,
@@ -45,6 +44,8 @@ const COLORS = [
   "bg-rose-50 text-rose-600",
   "bg-cyan-50 text-cyan-600",
 ];
+
+const isManager = (role?: string | null) => role === "owner" || role === "manager";
 
 const colorOf = (id = "") =>
   COLORS[[...String(id)].reduce((sum, char) => sum + char.charCodeAt(0), 0) % COLORS.length];
@@ -128,7 +129,7 @@ const RenameRow = ({ initial, onSave, onCancel }: { initial: string; onSave: (na
 };
 
 /** One line of the menu: icon, name, open/close arrow, actions. Every line uses the same columns. */
-const Row = ({ icon, name, indent, open, active, strong, onClick, menu }: {
+const Row = ({ icon, name, indent, open, active, strong, onClick, menu, stats }: {
   icon: ReactNode;
   name: string;
   indent?: string;
@@ -137,6 +138,7 @@ const Row = ({ icon, name, indent, open, active, strong, onClick, menu }: {
   strong?: boolean;
   onClick: () => void;
   menu?: ReactNode;
+  stats?: ReactNode;
 }) => (
   <div className={cn("group flex h-11 items-center gap-1 rounded-2xl pe-1.5", indent, active ? "bg-primary text-white shadow-sm" : "hover:bg-slate-100")}>
     <button type="button" onClick={onClick} aria-expanded={open} aria-current={active} className="flex h-full min-w-0 flex-1 items-center gap-2.5 ps-1.5 text-start">
@@ -151,11 +153,31 @@ const Row = ({ icon, name, indent, open, active, strong, onClick, menu }: {
         {open !== undefined && <ChevronRight className={cn("h-4 w-4 text-slate-400 transition-transform", open ? "rotate-90" : "rtl:rotate-180")} />}
       </span>
     </button>
+    {stats || <span className="w-7 shrink-0" />}
     {menu || <span className="w-7 shrink-0" />}
   </div>
 );
 
+/** Opens the statistics of a workspace or folder. */
+const StatsButton = ({ active, onClick }: { active: boolean; onClick: () => void }) => {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      aria-label={t("tasks.overview.title")}
+      title={t("tasks.overview.title")}
+      className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-lg", active ? "bg-primary text-white" : "text-primary hover:bg-blue-100")}
+    >
+      <BarChart3 className="h-4 w-4" />
+    </button>
+  );
+};
+
 type Props = {
+  activeStatsId?: string | null;
+  onShowStats: (scope: "workspace" | "folder", id: string) => void;
   mine: boolean;
   onShowMine: () => void;
   loading?: boolean;
@@ -176,10 +198,9 @@ type Props = {
 };
 
 /** Workspaces, their folders and lists. Used by the desktop sidebar and the mobile drawer. */
-const WorkspaceTree = ({ mine, onShowMine, loading, error, plain, workspaceTree, activeListId, refetchTree, ...props }: Props) => {
+const WorkspaceTree = ({ mine, onShowMine, loading, error, plain, workspaceTree, activeListId, activeStatsId, onShowStats, refetchTree, ...props }: Props) => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const { user } = useTopbar();
+    const { user } = useTopbar();
   const { handleRename } = useFolderSidebarController({ refetchTree });
 
   const [renaming, setRenaming] = useState<string | null>(null);
@@ -267,10 +288,14 @@ const WorkspaceTree = ({ mine, onShowMine, loading, error, plain, workspaceTree,
                     <Layers className="h-3.5 w-3.5" />
                   </span>
                 }
+                stats={
+                  isManager(workspaceRole) && (
+                    <StatsButton active={activeStatsId === workspace._id} onClick={() => onShowStats("workspace", workspace._id)} />
+                  )
+                }
                 menu={
                   <RowMenu
                     actions={[
-                      workspaceRole === "owner" && { key: "dashboard", icon: BarChart3, run: () => navigate(`/workspace/${workspace._id}/dashboard`) },
                       canUpdateWorkspace(workspaceRole) && { key: "rename", icon: Pencil, run: () => setRenaming(workspace._id) },
                       canCreateFolder(workspaceRole) && { key: "addFolder", icon: FolderPlus, run: () => props.onOpenFolderModal?.(workspace) },
                       canManageWorkspaceMembers(workspaceRole) && { key: "members", icon: Users, run: () => props.onOpenManageMembers?.(workspace) },
@@ -300,6 +325,11 @@ const WorkspaceTree = ({ mine, onShowMine, loading, error, plain, workspaceTree,
                         name={folder.name}
                         onClick={() => toggleFolder(folder._id)}
                         icon={<FolderIcon className="h-5 w-5 fill-amber-100 text-amber-500" />}
+                        stats={
+                          (isManager(workspaceRole) || isManager(folderRole)) && (
+                            <StatsButton active={activeStatsId === folder._id} onClick={() => onShowStats("folder", folder._id)} />
+                          )
+                        }
                         menu={
                           <RowMenu
                             actions={[

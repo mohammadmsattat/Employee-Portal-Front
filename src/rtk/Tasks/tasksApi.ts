@@ -36,6 +36,12 @@ export const taskApi = createApi({
       providesTags: ["Tasks"],
     }),
 
+    // Statistics of one workspace or folder (for its managers)
+    getOverview: builder.query<any, { scope: "workspace" | "folder"; id: string }>({
+      query: ({ scope, id }) => `${globalDashboardEndPoint}/overview?${scope}Id=${id}`,
+      providesTags: ["Tasks"],
+    }),
+
     // My tasks from every list, each with where it lives
     getMyBoard: builder.query<any, { archived?: "all" }>({
       query: ({ archived }) =>
@@ -291,6 +297,7 @@ export const {
   useGetAllTasksQuery,
   useGetAssignableQuery,
   useGetMyBoardQuery,
+  useGetOverviewQuery,
   useGetTaskByIdQuery,
   useCreateTaskMutation,
   useUpdateTaskMutation,

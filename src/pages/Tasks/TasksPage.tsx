@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   CalendarDays,
-  LayoutDashboard,
   List,
   ListTodo,
   Menu,
@@ -17,10 +16,12 @@ import WorkspaceTree from "@/components/Tasks/WorkspaceTree";
 import ListView from "@/components/Tasks/views/ListView";
 import BoardView from "@/components/Tasks/views/BoardView";
 import TimelineView from "@/components/Tasks/views/TimelineView";
+import Overview from "@/components/Tasks/views/Overview";
 
 import {
   useGetAllTasksQuery,
   useGetMyBoardQuery,
+  useGetOverviewQuery,
 } from "@/rtk/Tasks/tasksApi";
 import { useGetWorkspaceTreeQuery } from "@/rtk/Tasks/workspaceApi";
 
@@ -81,6 +82,9 @@ const TasksPage = () => {
   const subTaskId = searchParams.get("subTaskId");
   const type = searchParams.get("type");
   const mode = searchParams.get("mode");
+  // Statistics of a workspace or folder, kept in the address so Back works
+  const overview = searchParams.get("overview") as "workspace" | "folder" | null;
+  const overviewId = searchParams.get("overviewId");
 
   const [view, setView] = useState<View>(readView);
   const [search, setSearch] = useState("");
@@ -113,17 +117,18 @@ const TasksPage = () => {
   );
 
   // Nothing picked in the sidebar means "My tasks"
-  const mine = !selectedList;
+  const mine = !selectedList && !overview;
   const archived = showArchived ? ("all" as const) : undefined;
   const live = { refetchOnFocus: true, refetchOnReconnect: true, refetchOnMountOrArgChange: true };
 
   const listQuery = useGetAllTasksQuery(
     { listId: selectedList?._id || "", archived },
-    { ...live, skip: mine },
+    { ...live, skip: !selectedList || !!overview },
   );
   const mineQuery = useGetMyBoardQuery({ archived }, { ...live, skip: !mine });
-  const query = mine ? mineQuery : listQuery;
-  const tasks: any[] = query.currentData?.data || [];
+  const overviewQuery = useGetOverviewQuery({ scope: overview, id: overviewId }, { ...live, skip: !overview });
+  const query = overview ? overviewQuery : mine ? mineQuery : listQuery;
+  const tasks: any[] = (overview ? query.currentData?.data?.tasks : query.currentData?.data) || [];
 
   const allLists = useMemo(() => {
     const tree: any[] = Array.isArray(workspaceTree)
@@ -220,8 +225,13 @@ const TasksPage = () => {
 
   const handleSelectList = (list, workspace, folder) => {
     // Old link parameters would pull the page back to the linked list
-    if (listId) setSearchParams({}, { replace: true });
+    if (listId || overview) setSearchParams({}, { replace: true });
     selectList(list, workspace, folder);
+    setSidebarOpen(false);
+  };
+
+  const showOverview = (scope: "workspace" | "folder", id: string) => {
+    setSearchParams({ overview: scope, overviewId: id });
     setSidebarOpen(false);
   };
 
@@ -294,7 +304,9 @@ const TasksPage = () => {
       onShowMine={showMine}
       loading={wsLoading && !workspaceTree}
       error={wsError ? <ErrorState text={t("tasks.loadFailed")} onRetry={refetchTree} /> : null}
-      activeListId={selectedList?._id}
+      activeListId={overview ? null : selectedList?._id}
+      activeStatsId={overview ? overviewId : null}
+      onShowStats={showOverview}
       onSelectList={handleSelectList}
       workspaceTree={workspaceTree}
       refetchTree={refetchTree}
@@ -336,6 +348,28 @@ const TasksPage = () => {
         )}
 
         <section className="min-w-0 flex-1 space-y-3">
+          {overview ? (
+            query.isError ? (
+              <ErrorState text={t("tasks.loadFailed")} onRetry={query.refetch} />
+            ) : !query.currentData ? (
+              <TableSkeleton />
+            ) : (
+              <Overview
+                key={overviewId}
+                {...viewProps}
+                tasks={tasks}
+                name={query.currentData.data.name}
+                subtitle={
+                  overview === "folder"
+                    ? `${t("tasks.overview.title")} · ${query.currentData.data.workspaceName}`
+                    : t("tasks.overview.title")
+                }
+                time={query.currentData.data.time}
+                onBack={() => setSearchParams({})}
+              />
+            )
+          ) : (
+            <>
           <div className="flex flex-wrap items-center gap-2">
             {!isDesktop && (
               <button type="button" onClick={() => setSidebarOpen(true)} aria-label={t("tasks.lists")} className={control}>
@@ -350,13 +384,6 @@ const TasksPage = () => {
                 <p className="truncate text-xs text-slate-400">{selectedContext?.folder?.name}</p>
               )}
             </div>
-
-            {user?.isWorkspaceOwner && (
-              <Link to="/tasks/dashboard" className={cn(control, "inline-flex items-center gap-2")}>
-                <LayoutDashboard className="h-4 w-4" />
-                <span className="hidden sm:inline">{t("navigation.tasksDashboard")}</span>
-              </Link>
-            )}
 
             {canAdd && (
               <Popover open={pickingList} onOpenChange={(open) => !open && setPickingList(false)}>
@@ -461,6 +488,13 @@ const TasksPage = () => {
             <TimelineView {...viewProps} />
           ) : (
             <ListView {...viewProps} />
+          )}
+            </>
+          )}
+          {overview && !isDesktop && (
+            <button type="button" onClick={() => setSidebarOpen(true)} aria-label={t("tasks.lists")} className={control}>
+              <Menu className="h-5 w-5" />
+            </button>
           )}
         </section>
       </div>

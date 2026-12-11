@@ -323,7 +323,22 @@
     },
     "progress": "Progress",
     "details": "Details",
-    "files": "Files"
+    "files": "Files",
+    "overview": {
+      "title": "Statistics",
+      "back": "Back",
+      "person": "Person",
+      "open": "Open tasks",
+      "overdue": "Overdue",
+      "week": "Due in 7 days",
+      "done": "Done this month",
+      "short": {
+        "open": "Open",
+        "overdue": "Late",
+        "done": "Done",
+        "time": "Time"
+      }
+    }
   },
   "auth": {
     "help": "Trouble signing in? Contact your HR team.",

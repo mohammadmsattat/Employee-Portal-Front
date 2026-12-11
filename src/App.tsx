@@ -23,8 +23,6 @@ import { NewPassword } from "./pages/Auth/NewPassword";
 import PrivateRoute from "./providers/PrivateRoute";
 import TasksPage from "./pages/Tasks/TasksPage";
 import NotificationsPage from "./pages/Notifications/NotificationsPage";
-import WorkspaceDashboard from "./components/Tasks/WorkspaceDashboard";
-import GlobalDashboard from "./components/Tasks/GlobalDashboard";
 import { SessionExpiredModal } from "./components/SessionExpiredModal";
 import Projects from "./components/CRM/Projects";
 import ProjectDetails from "./components/CRM/ProjectDetails";
@@ -110,12 +108,12 @@ const AppRoutes = () => {
             <Route path="/attendance" element={<Attendance />} />
             <Route path="/profile" element={<Profile />} />
 
-            {/* Task management and its own dashboard */}
+            {/* Task management; statistics open inside it */}
             <Route path="/tasks" element={<TasksPage />} />
-            <Route path="/tasks/dashboard" element={<GlobalDashboard />} />
+            <Route path="/tasks/dashboard" element={<Navigate to="/tasks" replace />} />
             <Route
               path="/dashboard"
-              element={<Navigate to="/tasks/dashboard" replace />}
+              element={<Navigate to="/tasks" replace />}
             />
 
             <Route path="/projects" element={<Projects />} />
@@ -123,10 +121,7 @@ const AppRoutes = () => {
           </Route>
 
           {/* Full screen, without the portal layout */}
-          <Route
-            path="/workspace/:workspaceId/dashboard"
-            element={<WorkspaceDashboard />}
-          />
+            <Route path="/workspace/:workspaceId/dashboard" element={<Navigate to="/tasks" replace />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />
