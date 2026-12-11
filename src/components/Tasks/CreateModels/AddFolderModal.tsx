@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 // AddFolderModal.jsx - نسخة محسنة بتصميم متطابق مع المنصة
 
 import { useEffect } from "react";
@@ -19,6 +20,7 @@ export const AddFolderModal = ({
   workspaceId,
   refetchTree,
 }) => {
+  const { t } = useTranslation();
   const {
     name,
     setName,
@@ -52,7 +54,7 @@ export const AddFolderModal = ({
     <Modal
       open={isOpen}
       onClose={onClose}
-      title="New Folder"
+      title={t("taskForms.newFolder")}
       icon={<FolderOpen className="h-5 w-5" />}
       className="sm:max-w-xl"
       footer={
@@ -62,7 +64,7 @@ export const AddFolderModal = ({
             onClick={onClose}
             className="h-10 w-full rounded-2xl border-slate-200 font-medium text-slate-700 hover:bg-slate-50 sm:h-11 sm:w-auto sm:rounded-lg"
           >
-            Cancel
+            {t("taskForms.cancel")}
           </Button>
 
           <Button
@@ -73,10 +75,10 @@ export const AddFolderModal = ({
             {isLoading ? (
               <span className="flex items-center gap-2">
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                Creating...
+                {t("taskForms.creating")}
               </span>
             ) : (
-              "Create Folder"
+              t("taskForms.createFolder")
             )}
           </Button>
         </>
@@ -86,7 +88,7 @@ export const AddFolderModal = ({
         {/* Folder Name */}
         <div>
           <label className="mb-1 block text-xs font-medium text-slate-700 sm:mb-1.5 sm:text-sm">
-            Folder name <span className="text-red-500">*</span>
+            {t("taskForms.folderNameLabel")} <span className="text-red-500">*</span>
           </label>
 
           <input
@@ -101,7 +103,7 @@ export const AddFolderModal = ({
         <div>
           <label className="mb-1 block text-xs font-medium text-slate-700 sm:mb-1.5 sm:text-sm">
             <Users className="mr-1 inline h-3.5 w-3.5 text-blue-500 sm:h-4 sm:w-4" />
-            Members
+            {t("taskForms.members")}
           </label>
 
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -110,7 +112,7 @@ export const AddFolderModal = ({
                 options={staffData || []}
                 selectedValue={selectedUser}
                 onChange={setSelectedUser}
-                placeholder="Search employee..."
+                placeholder={t("taskForms.searchEmployee")}
               />
             </div>
 
@@ -120,9 +122,9 @@ export const AddFolderModal = ({
                 onChange={(e) => setRole(e.target.value as WorkspaceRole)}
                 className="h-10 flex-1 rounded-2xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-900 transition focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:h-11 sm:flex-none sm:rounded-lg sm:px-3 sm:text-sm"
               >
-                <option value="viewer">Viewer</option>
-                <option value="member">Member</option>
-                <option value="manager">Manager</option>
+                <option value="viewer">{t("taskForms.viewer")}</option>
+                <option value="member">{t("taskForms.member")}</option>
+                <option value="manager">{t("taskForms.manager")}</option>
               </select>
 
               <Button
@@ -138,7 +140,7 @@ export const AddFolderModal = ({
         {/* Members List */}
         <div>
           <label className="mb-1 block text-xs font-medium text-slate-700 sm:mb-1.5 sm:text-sm">
-            Added Members ({members?.length || 0})
+            {t("taskForms.addedMembers")} ({members?.length || 0})
           </label>
 
           <div className="max-h-[36vh] space-y-2 overflow-y-auto overscroll-contain sm:max-h-[38vh] md:max-h-[40vh]">
@@ -146,10 +148,10 @@ export const AddFolderModal = ({
               <div className="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 p-6 text-center sm:p-8 sm:rounded-lg">
                 <UserPlus className="mx-auto h-7 w-7 text-slate-300 sm:h-8 sm:w-8" />
                 <p className="mt-1.5 text-sm font-medium text-slate-500 sm:mt-2">
-                  No members added yet
+                  {t("taskForms.noMembersAdded")}
                 </p>
                 <p className="mt-0.5 text-xs text-slate-400 sm:mt-1">
-                  Search and add members above
+                  {t("taskForms.searchAbove")}
                 </p>
               </div>
             ) : (
@@ -158,7 +160,7 @@ export const AddFolderModal = ({
 
                 const id = m?.user;
                 const displayName =
-                  user?.fullName || user?.email || "Unknown User";
+                  user?.fullName || user?.email || t("taskForms.unknownUser");
                 const initial = displayName.charAt(0).toUpperCase();
                 const isNotif = m?.notificationEnabled ?? true;
 
@@ -178,7 +180,7 @@ export const AddFolderModal = ({
                           {displayName}
                         </div>
                         <div className="truncate text-[11px] text-slate-500 sm:text-xs">
-                          {user?.email || "No email"}
+                          {user?.email || t("taskForms.noEmail")}
                         </div>
                       </div>
                     </div>
@@ -209,9 +211,9 @@ export const AddFolderModal = ({
                         }
                         className="h-8 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-white focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:h-9 sm:rounded-lg sm:px-2.5 sm:text-xs"
                       >
-                        <option value="viewer">Viewer</option>
-                        <option value="member">Member</option>
-                        <option value="manager">Manager</option>
+                        <option value="viewer">{t("taskForms.viewer")}</option>
+                        <option value="member">{t("taskForms.member")}</option>
+                        <option value="manager">{t("taskForms.manager")}</option>
                       </select>
 
                       {/* Delete */}

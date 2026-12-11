@@ -178,7 +178,7 @@ const TaskForm = ({
                       <span>{list.name}</span>
                       {list._id === formData.list && (
                         <span className="ml-auto text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
-                          Selected
+                          {t("taskForms.selected")}
                         </span>
                       )}
                     </div>
@@ -366,7 +366,7 @@ const TaskForm = ({
                 {formData.startDate ? (
                   formatDate(formData.startDate)
                 ) : (
-                  <span className="text-slate-400">Select start date</span>
+                  <span className="text-slate-400">{t("taskForms.selectStart")}</span>
                 )}
               </Button>
             </PopoverTrigger>
@@ -409,7 +409,7 @@ const TaskForm = ({
                 {formData.dueDate ? (
                   formatDate(formData.dueDate)
                 ) : (
-                  <span className="text-slate-400">Select due date</span>
+                  <span className="text-slate-400">{t("taskForms.selectDue")}</span>
                 )}
               </Button>
             </PopoverTrigger>
@@ -501,7 +501,7 @@ const TaskForm = ({
               const staff = staffList.find((item) => item._id === userId);
 
               const displayName =
-                staff?.fullName || staff?.email || "Selected employee";
+                staff?.fullName || staff?.email || t("taskForms.selectedEmployee");
 
               return (
                 <div
@@ -519,7 +519,7 @@ const TaskForm = ({
                     type="button"
                     disabled={isLoading}
                     onClick={() => handleRemoveAssignee(userId)}
-                    aria-label={`Remove ${displayName}`}
+                    aria-label={`${t("taskForms.remove")} ${displayName}`}
                     className="
                 flex h-5 w-5 shrink-0
                 items-center justify-center
@@ -632,7 +632,7 @@ const TaskForm = ({
             disabled={isLoading}
             className="h-11 w-full rounded-2xl border border-slate-200 font-medium text-slate-700 hover:bg-slate-50 focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:rounded-lg"
           >
-            {t("buttons.cancel") || "Cancel"}
+            {t("buttons.cancel") || t("taskForms.cancel")}
           </Button>
         )}
 
@@ -644,7 +644,7 @@ const TaskForm = ({
           {isLoading ? (
             <span className="flex items-center gap-2">
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-              {t("buttons.creating") || "Creating..."}
+              {t("buttons.creating") || t("taskForms.creating")}
             </span>
           ) : mode === "task" ? (
             t("buttons.create") || "Create Task"

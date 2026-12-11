@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import {
   FileText,
   FileSpreadsheet,
@@ -84,11 +85,11 @@ export const validateFile = (
   file: File,
 ): { valid: boolean; error?: string } => {
   if (file.size > MAX_FILE_SIZE) {
-    return { valid: false, error: "File is too large (max 15MB)" };
+    return { valid: false, error: i18n.t("taskForms.fileTooLarge") };
   }
 
   if (!ALLOWED_MIME_TYPES.includes(file.mimetype || file.type)) {
-    return { valid: false, error: "File type is not allowed" };
+    return { valid: false, error: i18n.t("taskForms.fileType") };
   }
 
   return { valid: true };

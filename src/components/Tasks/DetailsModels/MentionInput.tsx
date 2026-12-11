@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import i18n from "i18next";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 // ======================================
@@ -10,7 +12,7 @@ const toMentionHandle = (fullName = "") => {
 
 const normalizeUser = (user) => {
   if (!user) return null;
-  if (typeof user === "string") return { _id: user, fullName: "User" };
+  if (typeof user === "string") return { _id: user, fullName: i18n.t("taskForms.user") };
   return user;
 };
 
@@ -24,9 +26,10 @@ const MentionInput = ({
   onSend,
   assignedTo = [],
   isMobile = false,
-  placeholder = "Write a comment...",
+  placeholder = undefined,
   disabled = false,
 }) => {
+  const { t } = useTranslation();
 
   const textareaRef = useRef(null);
   const dropdownRef = useRef(null);
@@ -217,7 +220,7 @@ const MentionInput = ({
         onChange={handleChange}
         onKeyDown={handleKeyDown}
         onInput={handleInput}
-        placeholder={placeholder}
+        placeholder={placeholder || t("taskForms.writeComment")}
         disabled={disabled}
         rows={1}
         className="w-full border border-slate-200/60 rounded-2xl px-4 py-2.5 text-sm outline-none bg-white focus:ring-2 focus:ring-blue-100 focus:border-blue-300 resize-none min-h-[44px] max-h-[120px] transition placeholder:text-slate-400 disabled:opacity-60"

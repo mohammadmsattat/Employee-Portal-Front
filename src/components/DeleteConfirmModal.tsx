@@ -1,20 +1,22 @@
+import { useTranslation } from "react-i18next";
 import { AlertTriangle, Loader2, Trash2 } from "@/components/icons";
 import { Modal } from "@/components/ui/modal";
 
 const DeleteConfirmModal = ({
   isOpen,
-  title = "Delete item",
-  description = "This action cannot be undone.",
+  title = undefined,
+  description = undefined,
   loading = false,
   onClose,
   onConfirm,
 }) => {
+  const { t } = useTranslation();
   return (
     <Modal
       open={isOpen}
       onClose={() => !loading && onClose()}
-      title={title}
-      eyebrow="Destructive action"
+      title={title || t("taskForms.deleteItem")}
+      eyebrow={t("taskForms.destructive")}
       icon={<AlertTriangle className="h-5 w-5" />}
       tone="danger"
       dismissible
@@ -27,7 +29,7 @@ const DeleteConfirmModal = ({
             type="button"
             className="h-11 rounded-xl border border-slate-200 px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
           >
-            Cancel
+            {t("taskForms.cancel")}
           </button>
 
           <button
@@ -42,12 +44,12 @@ const DeleteConfirmModal = ({
               <Trash2 className="h-4 w-4" />
             )}
 
-            {loading ? "Deleting..." : "Delete"}
+            {loading ? t("taskForms.deleting") : t("taskForms.delete")}
           </button>
         </>
       }
     >
-      <p className="mb-4 text-sm leading-relaxed text-slate-500">{description}</p>
+      <p className="mb-4 text-sm leading-relaxed text-slate-500">{description || t("taskForms.cannotUndo")}</p>
 
       <div className="rounded-2xl border border-red-100 bg-red-50 p-4">
         <div className="flex items-start gap-3">
@@ -55,12 +57,11 @@ const DeleteConfirmModal = ({
 
           <div>
             <p className="text-sm font-semibold text-red-700">
-              Are you sure you want to delete this item?
+              {t("taskForms.confirmItem")}
             </p>
 
             <p className="mt-1 text-xs leading-relaxed text-red-600/80">
-              This action cannot be undone. The selected item will be
-              permanently deleted.
+              {t("taskForms.permanent")}
             </p>
           </div>
         </div>

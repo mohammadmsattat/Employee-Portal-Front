@@ -1,3 +1,4 @@
+import i18n from "i18next";
 // Popups opened from the folder sidebar: create, members and delete.
 import { useState } from "react";
 import { AddWorkspaceModal } from "@/components/Tasks/CreateModels/AddWorkspaceModal";
@@ -190,8 +191,8 @@ export const TasksSidebarModals = ({
       <DeleteConfirmModal
         isOpen={deleteState.open}
         loading={deleteLoading}
-        title={`Delete ${deleteState.type}`}
-        description={`Are you sure you want to delete "${deleteState.name}"? All tasks inside it will be deleted too. This action cannot be undone.`}
+        title={deleteState.type ? i18n.t(`taskForms.deleteType.${deleteState.type}`) : ""}
+        description={i18n.t("taskForms.deleteTree", { name: deleteState.name })}
         stateName={deleteState.name}
         onClose={() => setDeleteState({ open: false })}
         onConfirm={() => {

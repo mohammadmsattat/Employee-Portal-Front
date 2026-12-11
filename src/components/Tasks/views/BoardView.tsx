@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type UIEvent } from "react";
 import { useTranslation } from "react-i18next";
 import StatusDropdown from "@/components/Tasks/StatusDropdown";
 import { PriorityBadge } from "@/components/Tasks/TaskBadges";
@@ -13,6 +13,25 @@ const BoardView = ({ showCancelled, ...props }: TaskViewProps & { showCancelled:
   const [over, setOver] = useState<string | null>(null);
   const columns = showCancelled ? [...BOARD_STATUSES, "cancelled"] : BOARD_STATUSES;
 
+  // The left/right scroll bar sits above the columns, so it is reachable without scrolling down
+  const bar = useRef<HTMLDivElement>(null);
+  const board = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState({ content: 0, visible: 0 });
+
+  useEffect(() => {
+    const element = board.current;
+    const measure = () => setWidth({ content: element.scrollWidth, visible: element.clientWidth });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [columns.length]);
+
+  const follow = (other: HTMLDivElement | null) => (event: UIEvent<HTMLDivElement>) => {
+    const left = event.currentTarget.scrollLeft;
+    if (other && Math.abs(other.scrollLeft - left) > 1) other.scrollLeft = left;
+  };
+
   const drop = (status: string) => {
     setOver(null);
     if (dragged && dragged.status !== status) props.onStatus(dragged, status);
@@ -20,7 +39,23 @@ const BoardView = ({ showCancelled, ...props }: TaskViewProps & { showCancelled:
   };
 
   return (
-    <div className="flex snap-x gap-3 overflow-x-auto pb-3">
+    <div>
+      <div
+        ref={bar}
+        onScroll={(event) => follow(board.current)(event)}
+        aria-hidden
+        className={cn(
+          "mb-2 overflow-x-auto overflow-y-hidden [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-100 [&::-webkit-scrollbar]:h-2.5",
+          width.content <= width.visible && "hidden",
+        )}
+      >
+        <div className="h-px" style={{ width: width.content }} />
+      </div>
+      <div
+        ref={board}
+        onScroll={(event) => follow(bar.current)(event)}
+        className="flex snap-x gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
       {columns.map((status) => {
         const tasks = props.tasks.filter((task) => task.status === status);
 
@@ -95,6 +130,7 @@ const BoardView = ({ showCancelled, ...props }: TaskViewProps & { showCancelled:
           </section>
         );
       })}
+      </div>
     </div>
   );
 };

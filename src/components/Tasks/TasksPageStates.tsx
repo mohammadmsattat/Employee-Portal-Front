@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 // Loading, empty and error states of the Tasks page.
 import { Inbox, WifiOff, RefreshCw } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -112,14 +113,16 @@ export const EmptyState = ({ text }) => (
   </div>
 );
 
-export const ErrorState = ({ text, onRetry }) => (
+export const ErrorState = ({ text, onRetry }) => {
+  const { t } = useTranslation();
+  return (
   <div className="flex min-h-[300px] sm:min-h-[420px] flex-col items-center justify-center rounded-3xl border border-red-100 bg-white px-4 sm:px-6 text-center">
     <div className="mb-4 flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-red-50">
       <WifiOff className="h-8 w-8 sm:h-10 sm:w-10 text-red-500" />
     </div>
 
     <h3 className="text-base font-semibold text-slate-800">
-      Connection Problem
+      {t("taskForms.connection")}
     </h3>
 
     <p className="mt-2 max-w-sm text-sm text-slate-500">{text}</p>
@@ -130,8 +133,9 @@ export const ErrorState = ({ text, onRetry }) => (
         className="mt-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-sm sm:text-base"
       >
         <RefreshCw className="mr-2 h-4 w-4" />
-        Retry
+        {t("taskForms.retry")}
       </Button>
     )}
   </div>
 );
+};

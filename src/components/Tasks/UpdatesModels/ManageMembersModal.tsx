@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 // ManageMembersModal.jsx - نسخة محسنة بتصميم متطابق مع المنصة
 
 import { useMemo, useState } from "react";
@@ -26,6 +27,7 @@ type Props = {
 };
 
 export const ManageMembersModal = ({ isOpen, onClose, workspace }: Props) => {
+  const { t } = useTranslation();
   const { toast } = useToast();
 
   const workspaceId = workspace?._id;
@@ -66,18 +68,18 @@ export const ManageMembersModal = ({ isOpen, onClose, workspace }: Props) => {
           notificationsEnabled: role === "manager",
         }).unwrap();
 
-        toast({ title: "Member added" });
+        toast({ title: t("taskForms.memberAdded") });
         refetch();
       } else {
         toast({
-          title: "Info",
-          description: "Member already exists in this workspace",
+          title: t("taskForms.info"),
+          description: t("taskForms.existsWorkspace"),
         });
       }
 
       setSelectedUser("");
     } catch (err) {
-      toast({ title: "Add failed", variant: "destructive" });
+      toast({ title: t("taskForms.addFailed"), variant: "destructive" });
     }
   };
 
@@ -88,10 +90,10 @@ export const ManageMembersModal = ({ isOpen, onClose, workspace }: Props) => {
         userId,
       }).unwrap();
 
-      toast({ title: "Member removed" });
+      toast({ title: t("taskForms.memberRemoved") });
       refetch();
     } catch (err) {
-      toast({ title: "Remove failed", variant: "destructive" });
+      toast({ title: t("taskForms.removeFailed"), variant: "destructive" });
     }
   };
 
@@ -99,8 +101,8 @@ export const ManageMembersModal = ({ isOpen, onClose, workspace }: Props) => {
     <Modal
       open={isOpen}
       onClose={onClose}
-      title={workspace?.name || "Workspace Members"}
-      eyebrow="Manage Members"
+      title={workspace?.name || t("taskForms.workspaceMembers")}
+      eyebrow={t("taskForms.manageMembers")}
       icon={<Briefcase className="h-5 w-5" />}
       footer={
         <Button
@@ -108,14 +110,14 @@ export const ManageMembersModal = ({ isOpen, onClose, workspace }: Props) => {
           variant="outline"
           className="h-10 w-full rounded-2xl border-slate-200 font-medium text-slate-700 hover:bg-slate-50 sm:h-11 sm:w-auto sm:rounded-lg"
         >
-          Close
+          {t("taskForms.close")}
         </Button>
       }
     >
       <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 ring-1 ring-blue-200/30 backdrop-blur-sm">
         <Users className="h-3.5 w-3.5" />
         <span>
-          {members.length} {members.length === 1 ? "member" : "members"}
+          {t("taskForms.membersCount", { number: members.length })}
         </span>
       </div>
 
@@ -124,7 +126,7 @@ export const ManageMembersModal = ({ isOpen, onClose, workspace }: Props) => {
         <div>
           <label className="mb-1.5 block text-sm font-medium text-slate-700">
             <UserPlus className="mr-1.5 inline h-4 w-4 text-blue-500" />
-            Add Member
+            {t("taskForms.addMember")}
           </label>
 
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -133,7 +135,7 @@ export const ManageMembersModal = ({ isOpen, onClose, workspace }: Props) => {
                 options={staffData?.data || []}
                 selectedValue={selectedUser}
                 onChange={setSelectedUser}
-                placeholder="Search employee..."
+                placeholder={t("taskForms.searchEmployee")}
               />
             </div>
 
@@ -143,9 +145,9 @@ export const ManageMembersModal = ({ isOpen, onClose, workspace }: Props) => {
                 onChange={(e) => setRole(e.target.value)}
                 className="h-10 flex-1 rounded-2xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-900 transition focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:h-11 sm:flex-none sm:rounded-lg sm:px-3 sm:text-sm"
               >
-                <option value="viewer">Viewer</option>
-                <option value="member">Member</option>
-                <option value="manager">Manager</option>
+                <option value="viewer">{t("taskForms.viewer")}</option>
+                <option value="member">{t("taskForms.member")}</option>
+                <option value="manager">{t("taskForms.manager")}</option>
               </select>
 
               <Button
@@ -166,7 +168,7 @@ export const ManageMembersModal = ({ isOpen, onClose, workspace }: Props) => {
         {/* Members List */}
         <div>
           <label className="mb-1.5 block text-sm font-medium text-slate-700">
-            Members ({members.length})
+            {t("taskForms.members")} ({members.length})
           </label>
 
           <div className="max-h-[42vh] space-y-2 overflow-y-auto overscroll-contain sm:max-h-[44vh] md:max-h-[46vh]">
@@ -174,10 +176,10 @@ export const ManageMembersModal = ({ isOpen, onClose, workspace }: Props) => {
               <div className="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 p-6 text-center sm:p-8 sm:rounded-lg">
                 <Users className="mx-auto h-7 w-7 text-slate-300 sm:h-8 sm:w-8" />
                 <p className="mt-1.5 text-sm font-medium text-slate-500 sm:mt-2">
-                  No members in this workspace
+                  {t("taskForms.emptyWorkspace")}
                 </p>
                 <p className="mt-0.5 text-xs text-slate-400 sm:mt-1">
-                  Add members to collaborate on this workspace
+                  {t("taskForms.collabWorkspace")}
                 </p>
               </div>
             ) : (
@@ -214,7 +216,7 @@ export const ManageMembersModal = ({ isOpen, onClose, workspace }: Props) => {
 
                       <div className="min-w-0">
                         <div className="truncate text-sm font-semibold text-slate-800">
-                          {memberUser?.fullName || "Unknown User"}
+                          {memberUser?.fullName || t("taskForms.unknownUser")}
                         </div>
                         <div className="truncate text-[11px] text-slate-500 sm:text-xs">
                           {memberUser?.email}
@@ -262,13 +264,13 @@ export const ManageMembersModal = ({ isOpen, onClose, workspace }: Props) => {
 
                               toast({
                                 title: checked
-                                  ? "Notifications enabled"
-                                  : "Notifications disabled",
+                                  ? t("taskForms.notifOn")
+                                  : t("taskForms.notifOff"),
                                 description: memberUser?.fullName,
                               });
                             } catch (err) {
                               toast({
-                                title: "Update failed",
+                                title: t("taskForms.updateFailed"),
                                 variant: "destructive",
                               });
                             } finally {
@@ -282,7 +284,7 @@ export const ManageMembersModal = ({ isOpen, onClose, workspace }: Props) => {
                       {/* Role */}
                       {isOwner ? (
                         <span className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 sm:px-3.5 sm:py-1.5">
-                          Owner
+                          {t("taskForms.owner")}
                         </span>
                       ) : (
                         <div className="relative flex items-center">
@@ -319,12 +321,12 @@ export const ManageMembersModal = ({ isOpen, onClose, workspace }: Props) => {
                                 );
 
                                 toast({
-                                  title: "Role updated",
+                                  title: t("taskForms.roleUpdated"),
                                   description: `${memberUser?.fullName} → ${newRole}`,
                                 });
                               } catch (err) {
                                 toast({
-                                  title: "Update failed",
+                                  title: t("taskForms.updateFailed"),
                                   variant: "destructive",
                                 });
                               } finally {
@@ -333,9 +335,9 @@ export const ManageMembersModal = ({ isOpen, onClose, workspace }: Props) => {
                             }}
                             className="h-8 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1 pr-7 text-[11px] font-medium text-slate-700 transition hover:bg-white focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 disabled:opacity-60 sm:h-9 sm:rounded-lg sm:px-2.5 sm:pr-8 sm:text-xs"
                           >
-                            <option value="viewer">Viewer</option>
-                            <option value="member">Member</option>
-                            <option value="manager">Manager</option>
+                            <option value="viewer">{t("taskForms.viewer")}</option>
+                            <option value="member">{t("taskForms.member")}</option>
+                            <option value="manager">{t("taskForms.manager")}</option>
                           </select>
 
                           {isSuccess && (
