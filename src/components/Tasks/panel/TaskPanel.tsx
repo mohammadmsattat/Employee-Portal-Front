@@ -148,7 +148,7 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
       <aside
         role="dialog"
         aria-label={entity?.title || t("tasks.title")}
-        className="absolute inset-y-0 end-0 flex w-full flex-col bg-white shadow-2xl sm:w-[560px] sm:rounded-s-3xl"
+        className="absolute inset-0 flex flex-col overflow-hidden bg-white shadow-2xl sm:inset-y-4 sm:end-4 sm:start-auto sm:w-1/2 sm:min-w-[560px] sm:max-w-[820px] sm:rounded-3xl"
       >
         <header className="flex items-center gap-2 px-4 py-3 sm:px-6">
           {subTaskId && (
@@ -196,7 +196,7 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
                 )}
               </div>
 
-              <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className="mt-3 grid grid-cols-2 gap-2 xl:grid-cols-4">
                 {fact(
                   t("tasks.assignTo"),
                   <Assignees listId={listId} people={entity.assignedTo || []} canEdit={canEdit} onChange={(assignedTo) => save({ assignedTo })} />,
@@ -232,6 +232,7 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
                   ) : (
                     <span className="text-sm text-slate-400">—</span>
                   ),
+                  "xl:col-span-2",
                 )}
                 {fact(
                   t("tasks.time"),
@@ -239,6 +240,7 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
                     <Clock3 className="h-4 w-4 text-primary" />
                     {formatSpent(time.data?.data?.totalSeconds, t)}
                   </button>,
+                  "xl:col-span-2",
                 )}
               </div>
 
