@@ -44,11 +44,8 @@ export type TaskViewProps = {
     canDeleteTask: boolean;
   };
   onOpen: (task: any) => void;
-  onEdit: (task: any) => void;
-  onChecklist: (task: any) => void;
   onAddSubTask: (task: any) => void;
   onOpenSubTask: (sub: any, task: any) => void;
-  onEditSubTask: (sub: any, task: any) => void;
   onDeleteSubTask: (sub: any, task: any) => void;
   onStatus: (task: any, status: string) => unknown;
   onPriority: (task: any, priority: string) => unknown;

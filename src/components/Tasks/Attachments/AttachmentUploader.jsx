@@ -1,8 +1,10 @@
+import { useTranslation } from "react-i18next";
 import { memo, useRef, useState } from "react";
 import { Loader2, Upload } from "lucide-react";
 import { validateFile } from "@/utils/attachment.helper";
 
 const AttachmentUploader = ({ onUpload, canUpload = false }) => {
+  const { t } = useTranslation();
   const inputRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -26,7 +28,7 @@ const AttachmentUploader = ({ onUpload, canUpload = false }) => {
       setIsUploading(true);
       await onUpload(file);
     } catch (err) {
-      setError(err?.data?.message || err?.message || "Upload failed");
+      setError(err?.data?.message || err?.message || t("tasks.uploadFailed"));
     } finally {
       setIsUploading(false);
     }
@@ -77,12 +79,12 @@ const AttachmentUploader = ({ onUpload, canUpload = false }) => {
         {isUploading ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            <span>Uploading...</span>
+            <span>{t("tasks.uploading")}</span>
           </>
         ) : (
           <>
             <Upload className="h-4 w-4" />
-            <span>Click or drag file here</span>
+            <span>{t("tasks.dropFile")}</span>
           </>
         )}
 

@@ -1,0 +1,283 @@
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { AlignLeft, ArrowLeft, Check, ListTodo, Plus, Trash2, X } from "@/components/icons";
+import StatusDropdown from "@/components/Tasks/StatusDropdown";
+import PriorityDropdown from "@/components/Tasks/PriorityDropdown";
+import AttachmentSection from "@/components/Tasks/Attachments/AttachmentSection";
+import { useGetTaskByIdQuery, useUpdateTaskMutation } from "@/rtk/Tasks/tasksApi";
+import { useGetSubTaskByIdQuery, useUpdateSubTaskMutation } from "@/rtk/Tasks/subTasksApi";
+import { useToast } from "@/hooks/use-toast";
+import { formatDate } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { People } from "@/components/Tasks/views/parts";
+import Assignees from "./Assignees";
+import ChecklistSection from "./ChecklistSection";
+import TimeSection from "./TimeSection";
+import ActivitySection from "./ActivitySection";
+import { Section, inputClass } from "./Section";
+
+const toDay = (value?: string) => (value ? String(value).slice(0, 10) : "");
+
+type Props = {
+  taskId: string;
+  subTaskId?: string | null;
+  listId: string;
+  place?: string;
+  permissions: { canCreateTask: boolean; canUpdateTask: boolean; canDeleteTask: boolean; canUpdateDates: boolean };
+  onClose: () => void;
+  onOpenSubTask: (subTaskId: string) => void;
+  onBackToTask: () => void;
+  onAddSubTask: (task: any) => void;
+  onDelete: (entity: any) => void;
+  onChanged: () => unknown;
+};
+
+/** The one place to read and change a task or subtask. Every change saves at once. */
+const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: Props) => {
+  const { t } = useTranslation();
+  const { toast } = useToast();
+
+  const taskQuery = useGetTaskByIdQuery({ listId, id: taskId }, { skip: !listId, refetchOnMountOrArgChange: true });
+  const subQuery = useGetSubTaskByIdQuery(
+    { taskId, subTaskId: subTaskId || "" },
+    { skip: !subTaskId, refetchOnMountOrArgChange: true },
+  );
+  const [updateTask] = useUpdateTaskMutation();
+  const [updateSubTask] = useUpdateSubTaskMutation();
+
+  const query = subTaskId ? subQuery : taskQuery;
+  const entity = query.currentData?.data;
+
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+
+  useEffect(() => {
+    setTitle(entity?.title || "");
+    setDescription(entity?.description || "");
+  }, [entity?._id, entity?.title, entity?.description]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      // A window or menu opened on top of the panel handles Escape itself
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (document.querySelectorAll('[role="dialog"]').length > 1) return;
+      props.onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [props.onClose]);
+
+  const run = async (request: () => Promise<unknown>) => {
+    try {
+      await request();
+      query.refetch();
+      if (subTaskId) taskQuery.refetch();
+      await props.onChanged();
+      return true;
+    } catch (error: any) {
+      toast({ title: t("tasks.actionFailed"), description: error?.data?.message, variant: "destructive" });
+      return false;
+    }
+  };
+
+  const save = (data: Record<string, unknown>) =>
+    run(() =>
+      subTaskId
+        ? updateSubTask({ taskId, subTaskId, data }).unwrap()
+        : updateTask({ listId, id: taskId, data }).unwrap(),
+    );
+
+  const canEdit = permissions.canUpdateTask && !taskQuery.currentData?.data?.isArchived;
+  const canDates = canEdit && permissions.canUpdateDates;
+
+  const saveTitle = () => {
+    const value = title.trim();
+    if (!value) return setTitle(entity.title);
+    if (value !== entity.title) save({ title: value });
+  };
+
+  const saveDate = (key: "startDate" | "dueDate", value: string) => {
+    const start = key === "startDate" ? value : toDay(entity.startDate);
+    const due = key === "dueDate" ? value : toDay(entity.dueDate);
+    if (start && due && due < start) {
+      toast({ title: t("tasks.dueBeforeStart"), variant: "destructive" });
+      return;
+    }
+    save({ [key]: value || null });
+  };
+
+  const row = (label: string, value: React.ReactNode) => (
+    <div className="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-2 py-1.5">
+      <span className="text-xs font-semibold text-slate-400">{label}</span>
+      <div className="min-w-0">{value}</div>
+    </div>
+  );
+
+  const subTasks: any[] = taskQuery.currentData?.data?.subTasks || [];
+
+  return (
+    <div className="fixed inset-0 z-[60]">
+      <div className="absolute inset-0 bg-slate-950/40" onClick={props.onClose} />
+      <aside
+        role="dialog"
+        aria-label={entity?.title || t("tasks.title")}
+        className="absolute inset-y-0 end-0 flex w-full flex-col bg-white shadow-2xl sm:w-[560px] sm:rounded-s-3xl"
+      >
+        <header className="flex items-center gap-2 px-4 py-3 sm:px-6">
+          {subTaskId && (
+            <button type="button" onClick={props.onBackToTask} className="rounded-full p-2 text-slate-500 hover:bg-slate-100" aria-label={t("tasks.backToTask")}>
+              <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+            </button>
+          )}
+          <p className="min-w-0 flex-1 truncate text-xs text-slate-400">
+            {place}
+            {subTaskId && taskQuery.currentData?.data?.title ? ` · ${taskQuery.currentData.data.title}` : ""}
+          </p>
+          {entity && permissions.canDeleteTask && (
+            <button type="button" onClick={() => props.onDelete(entity)} className="rounded-full p-2 text-red-500 hover:bg-red-50" aria-label={t("tasks.delete")}>
+              <Trash2 className="h-4 w-4" />
+            </button>
+          )}
+          <button type="button" onClick={props.onClose} className="rounded-full bg-slate-100 p-2 text-slate-600 hover:bg-slate-200" aria-label={t("tasks.close")}>
+            <X className="h-4 w-4" />
+          </button>
+        </header>
+
+        {!entity ? (
+          <p className="p-6 text-sm text-slate-400">{query.isError ? t("tasks.loadFailed") : t("tasks.loading")}</p>
+        ) : (
+          <div key={entity._id} className="flex-1 overflow-y-auto">
+            <div className="px-4 pb-4 sm:px-6">
+              <input
+                value={title}
+                readOnly={!canEdit}
+                onChange={(event) => setTitle(event.target.value)}
+                onBlur={() => canEdit && saveTitle()}
+                onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
+                aria-label={t("tasks.title")}
+                className={cn(
+                  "mb-3 w-full rounded-xl border border-transparent bg-transparent px-2 py-1 text-xl font-bold text-slate-900 outline-none -mx-2",
+                  canEdit && "hover:border-slate-200 focus:border-primary",
+                )}
+              />
+
+              {row(
+                t("tasks.status"),
+                <StatusDropdown status={entity.status} disabled={!canEdit} onChange={(status) => save({ status })} />,
+              )}
+              {row(
+                t("tasks.priority"),
+                <PriorityDropdown priority={entity.priority} disabled={!canEdit} onChange={(priority) => save({ priority })} />,
+              )}
+              {row(
+                t("tasks.assignTo"),
+                <Assignees listId={listId} people={entity.assignedTo || []} canEdit={canEdit} onChange={(assignedTo) => save({ assignedTo })} />,
+              )}
+              {(["startDate", "dueDate"] as const).map((key) => (
+                <div key={key}>
+                  {row(
+                    t(`tasks.${key}`),
+                    <input
+                      type="date"
+                      value={toDay(entity[key])}
+                      disabled={!canDates}
+                      onChange={(event) => saveDate(key, event.target.value)}
+                      className={cn(inputClass, "max-w-[180px] py-1.5")}
+                    />,
+                  )}
+                </div>
+              ))}
+              {row(
+                t("tasks.createdBy"),
+                <span className="text-sm text-slate-600">
+                  {entity.createdBy?.fullName || "—"} · {formatDate(entity.createdAt, "—")}
+                </span>,
+              )}
+            </div>
+
+            <Section icon={AlignLeft} title={t("tasks.description")}>
+              <textarea
+                value={description}
+                readOnly={!canEdit}
+                onChange={(event) => setDescription(event.target.value)}
+                onBlur={() => canEdit && description !== (entity.description || "") && save({ description })}
+                placeholder={canEdit ? t("tasks.descriptionPlaceholder") : "—"}
+                rows={3}
+                className={cn(inputClass, "resize-y")}
+              />
+            </Section>
+
+            {!subTaskId && (
+              <Section
+                icon={ListTodo}
+                title={t("tasks.subtasks")}
+                aside={subTasks.length ? `${subTasks.filter((s) => s.status === "done").length}/${subTasks.length}` : null}
+              >
+                {subTasks.map((sub) => (
+                  <button
+                    key={sub._id}
+                    type="button"
+                    onClick={() => props.onOpenSubTask(sub._id)}
+                    className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-start hover:bg-slate-50"
+                  >
+                    <span
+                      className={cn(
+                        "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border",
+                        sub.status === "done" ? "border-emerald-500 bg-emerald-500 text-white" : "border-slate-300",
+                      )}
+                    >
+                      {sub.status === "done" && <Check className="h-3 w-3" />}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-sm text-slate-700">{sub.title}</span>
+                    <People people={sub.assignedTo} />
+                  </button>
+                ))}
+                {permissions.canCreateTask && (
+                  <button
+                    type="button"
+                    onClick={() => props.onAddSubTask(taskQuery.currentData.data)}
+                    className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-primary"
+                  >
+                    <Plus className="h-4 w-4" />
+                    {t("tasks.addSubtask")}
+                  </button>
+                )}
+              </Section>
+            )}
+
+            <ChecklistSection items={entity.checklist} listId={listId} taskId={taskId} subTaskId={subTaskId || undefined} canEdit={canEdit} run={run} />
+
+            {!subTaskId && (
+              <div className="border-t border-slate-100 px-4 py-4 sm:px-6">
+                <AttachmentSection
+                  listId={listId}
+                  taskId={taskId}
+                  attachments={entity.attachments || []}
+                  canUpload={canEdit}
+                  canDelete={permissions.canDeleteTask}
+                  refetch={() => {
+                    query.refetch();
+                    props.onChanged();
+                  }}
+                />
+              </div>
+            )}
+
+            <TimeSection taskId={taskId} subTaskId={subTaskId || undefined} canEdit={canEdit} run={run} />
+
+            <ActivitySection
+              listId={listId}
+              taskId={taskId}
+              subTaskId={subTaskId || undefined}
+              people={entity.assignedTo || []}
+              version={entity.updatedAt}
+              run={run}
+            />
+          </div>
+        )}
+      </aside>
+    </div>
+  );
+};
+
+export default TaskPanel;

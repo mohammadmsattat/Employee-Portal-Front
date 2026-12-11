@@ -9,7 +9,6 @@ import {
   ListTodo,
   MoreHorizontal,
   Paperclip,
-  Pencil,
   Plus,
   Trash2,
 } from "@/components/icons";
@@ -98,8 +97,6 @@ export const TaskMenu = ({ task, ...props }: { task: any } & TaskViewProps) => {
 
   const items = [
     { key: "open", icon: Eye, show: true, run: () => props.onOpen(task) },
-    { key: "edit", icon: Pencil, show: perms.canUpdateTask, run: () => props.onEdit(task) },
-    { key: "checklist", icon: CheckSquare, show: true, run: () => props.onChecklist(task) },
     { key: "addSubtask", icon: Plus, show: perms.canCreateTask, run: () => props.onAddSubTask(task) },
     {
       key: task.isArchived ? "unarchive" : "archive",

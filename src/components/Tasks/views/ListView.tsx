@@ -1,6 +1,6 @@
 import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, ChevronRight, Pencil, Trash2 } from "@/components/icons";
+import { ChevronDown, ChevronRight, Trash2 } from "@/components/icons";
 import StatusDropdown from "@/components/Tasks/StatusDropdown";
 import PriorityDropdown from "@/components/Tasks/PriorityDropdown";
 import { StatusBadge, PriorityBadge } from "@/components/Tasks/TaskBadges";
@@ -108,19 +108,6 @@ const ListView = (props: TaskViewProps) => {
                   <PriorityBadge priority={sub.priority} />
                   <StatusBadge status={sub.status} />
                   <DueDate task={sub} />
-                  {perms.canUpdateTask && (
-                    <button
-                      type="button"
-                      aria-label={t("tasks.edit")}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        props.onEditSubTask(sub, task);
-                      }}
-                      className="rounded-lg p-1.5 text-slate-500 hover:bg-white"
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </button>
-                  )}
                   {perms.canDeleteTask && (
                     <button
                       type="button"

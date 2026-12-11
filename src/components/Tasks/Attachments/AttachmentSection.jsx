@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { memo, useState } from "react";
 import { Paperclip } from "lucide-react";
 import baseURL from "@/Api/GlobalData";
@@ -18,6 +19,7 @@ const AttachmentSection = ({
   canDelete = false,
   refetch,
 }) => {
+  const { t } = useTranslation();
   const [uploadAttachment] = useUploadAttachmentMutation();
   const [deleteAttachment, { isLoading: isDeleting }] =
     useDeleteAttachmentMutation();
@@ -134,8 +136,8 @@ const AttachmentSection = ({
         <div className="mb-3 flex items-center gap-2">
           <Paperclip className="h-4 w-4 text-slate-400" />
 
-          <span className="text-sm font-medium text-slate-700">
-            Attachments
+          <span className="text-sm font-semibold text-slate-800">
+            {t("tasks.attachments")}
           </span>
 
           {count > 0 && (
@@ -165,11 +167,9 @@ const AttachmentSection = ({
       {/* DELETE CONFIRMATION */}
       <DeleteConfirmModal
         isOpen={isDeleteModalOpen}
-        title="Delete Attachment"
+        title={t("tasks.deleteAttachment")}
         description={
-          selectedAttachment
-            ? `Are you sure you want to delete "${selectedAttachment.originalName}"?`
-            : "Are you sure you want to delete this attachment?"
+          t("tasks.deleteConfirm", { name: selectedAttachment?.originalName || "" })
         }
         loading={isDeleting}
         onClose={handleCloseDeleteModal}

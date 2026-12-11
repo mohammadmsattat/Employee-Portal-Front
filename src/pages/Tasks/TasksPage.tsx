@@ -22,15 +22,12 @@ import TimelineView from "@/components/Tasks/views/TimelineView";
 import {
   useGetAllTasksQuery,
   useGetMyBoardQuery,
-  useGetTaskByIdQuery,
 } from "@/rtk/Tasks/tasksApi";
-import { useGetSubTaskByIdQuery } from "@/rtk/Tasks/subTasksApi";
 import { useGetWorkspaceTreeQuery } from "@/rtk/Tasks/workspaceApi";
 
 import AddTaskModal from "@/components/Tasks/CreateModels/AddTaskModal";
 import AddSubTaskModal from "@/components/Tasks/CreateModels/AddSubTaskModal";
-import TaskDetailsModal from "@/components/Tasks/DetailsModels/TaskDetailsModal";
-import TaskChecklistModal from "@/components/Tasks/DetailsModels/TaskChecklistModal";
+import TaskPanel from "@/components/Tasks/panel/TaskPanel";
 import GlobalTaskTimer from "@/components/Tasks/GlobalTaskTimer";
 import DeleteConfirmModal from "@/components/DeleteConfirmModal";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -98,9 +95,7 @@ const TasksPage = () => {
 
   const [addTo, setAddTo] = useState<any>(null);
   const [subTaskParent, setSubTaskParent] = useState<any>(null);
-  const [editTask, setEditTask] = useState<any>(null);
-  const [detailsTask, setDetailsTask] = useState<any>(null);
-  const [checklistTask, setChecklistTask] = useState<any>(null);
+  const [panel, setPanel] = useState<{ taskId: string; subTaskId?: string; listId: string } | null>(null);
   const [deleting, setDeleting] = useState<any>(null);
   const [pickingList, setPickingList] = useState(false);
 
@@ -182,20 +177,6 @@ const TasksPage = () => {
 
   const actions = useTaskActions((task) => contextOf(task).listId, query.refetch);
 
-  /* The task, or the task that owns the subtask, behind an open window. */
-  const parentOf = (entity: any) => {
-    const target = entity?.data || entity;
-    if (!target?._id) return null;
-    const parentId = typeof target.task === "object" ? target.task?._id : target.task;
-    return (
-      tasks.find(
-        (task) =>
-          task._id === (parentId || target._id) ||
-          task.subTasks?.some((sub) => sub._id === target._id),
-      ) || null
-    );
-  };
-
   const visible = tasks.filter(
     (task) =>
       (showCancelled || task.status !== "cancelled") &&
@@ -210,41 +191,10 @@ const TasksPage = () => {
     return [...byId.values()];
   }, [tasks]);
 
-  // Open windows must show the latest copy after a change
-  useEffect(() => {
-    const refresh = (current: any) => {
-      const target = current?.data || current;
-      if (!target?._id) return current;
-      const all = tasks.flatMap((task) => [task, ...(task.subTasks || [])]);
-      const fresh = all.find((item) => item._id === target._id);
-      if (!fresh || fresh.updatedAt === target.updatedAt) return current;
-      return current.data ? { ...current, data: fresh } : fresh;
-    };
-
-    setEditTask((current) => (current ? refresh(current) : current));
-    setDetailsTask((current) => (current ? refresh(current) : current));
-  }, [query.currentData]);
-
   // Links (for example from a notification) open the task
-  const { data: linkedTask } = useGetTaskByIdQuery(
-    { listId: listId || "", id: taskId || "" },
-    { skip: !taskId || !listId },
-  );
-  const { data: linkedSubTask } = useGetSubTaskByIdQuery(
-    { taskId: taskId || "", subTaskId: subTaskId || "" },
-    { skip: !subTaskId || !taskId },
-  );
-
   useEffect(() => {
-    const entity = subTaskId
-      ? linkedSubTask?.data && { type: "subtask", data: linkedSubTask.data }
-      : linkedTask?.data;
-    if (!entity) return;
-
-    if (mode === "edit") setEditTask(entity);
-    else if (mode === "checklist") setChecklistTask(entity);
-    else setDetailsTask(entity);
-  }, [linkedTask, linkedSubTask, subTaskId, mode]);
+    if (taskId && listId) setPanel({ taskId, subTaskId: subTaskId || undefined, listId });
+  }, [taskId, subTaskId, listId]);
 
   const changeView = (next: View) => {
     setView(next);
@@ -285,22 +235,22 @@ const TasksPage = () => {
     setAddTo({ listId: selectedList._id, workspaceId: selectedContext?.workspace?._id });
   };
 
+  const openTask = (task: any) => setPanel({ taskId: task._id, listId: contextOf(task).listId });
+
+  const addSubTask = (task: any, context = contextOf(task)) => {
+    setSubTaskParent(task);
+    setAddTo({ listId: context.listId, workspaceId: context.workspace?._id });
+  };
+
   const viewProps = {
     tasks: visible,
-    highlightedTaskId: taskId,
+    highlightedTaskId: panel?.taskId || taskId,
     showPlace: mine,
     permsFor: (task) => permsForRole(contextOf(task).role),
-    onOpen: setDetailsTask,
-    onEdit: setEditTask,
-    onChecklist: setChecklistTask,
-    onAddSubTask: (task) => {
-      const context = contextOf(task);
-      setSubTaskParent(task);
-      setAddTo({ listId: context.listId, workspaceId: context.workspace?._id });
-    },
-    onOpenSubTask: (sub) => setDetailsTask({ type: "subtask", data: sub }),
-    onEditSubTask: (sub, task) => setEditTask({ type: "subtask", data: sub, parentTaskId: task._id }),
-    onDeleteSubTask: (sub, task) => setDeleting({ title: sub.title, taskId: task._id, subTaskId: sub._id }),
+    onOpen: openTask,
+    onAddSubTask: (task) => addSubTask(task),
+    onOpenSubTask: (sub, task) => setPanel({ taskId: task._id, subTaskId: sub._id, listId: contextOf(task).listId }),
+    onDeleteSubTask: (sub, task) => setDeleting({ title: sub.title, task, subTaskId: sub._id }),
     onStatus: actions.changeStatus,
     onPriority: actions.changePriority,
     onArchive: actions.archive,
@@ -311,15 +261,32 @@ const TasksPage = () => {
   const confirmDelete = async () => {
     const target = deleting;
     setDeleting(null);
-    if (target.subTaskId) await actions.removeSubTask(target.taskId, target.subTaskId);
+    if (target.subTaskId) await actions.removeSubTask(target.task._id, target.subTaskId);
     else await actions.remove(target.task);
+    // Do not leave a panel open on something that is gone
+    if (panel?.taskId === target.task._id) {
+      if (target.subTaskId) setPanel({ ...panel, subTaskId: undefined });
+      else closePanel();
+    }
   };
 
-  const detailsContext = contextOf(parentOf(detailsTask));
-  const editContext = contextOf(parentOf(editTask));
-  const checklistContext = contextOf(parentOf(checklistTask));
-  const checklistEntity = checklistTask?.data || checklistTask;
-  const checklistIsSub = checklistTask?.type === "subtask" || Boolean(checklistEntity?.task);
+  /* The open task may not be in the visible set (a link, or another filter). */
+  const panelTask = panel && tasks.find((task) => task._id === panel.taskId);
+  const panelList = panel && allLists.find((list) => list._id === panel.listId);
+  const panelContext = panelTask
+    ? contextOf(panelTask)
+    : {
+        listId: panel?.listId,
+        list: panelList,
+        workspace: panelList?.workspace,
+        folderName: panelList?.folderName,
+        role: panelList?.role,
+      };
+
+  const closePanel = () => {
+    setPanel(null);
+    dropLink();
+  };
 
   const sidebarContent = (Sidebar: any, extra = {}) => (
     <div className="space-y-3">
@@ -524,49 +491,27 @@ const TasksPage = () => {
           />
         ))}
 
-      <TaskDetailsModal
-        entity={detailsTask?.data || detailsTask}
-        entityType={detailsTask?.type === "subtask" || Boolean((detailsTask?.data || detailsTask)?.task) ? "subtask" : "task"}
-        mode="view"
-        isOpen={Boolean(detailsTask)}
-        onClose={() => {
-          setDetailsTask(null);
-          dropLink();
-        }}
-        workspace={detailsContext.workspace}
-        folderName={detailsContext.folderName}
-        listName={detailsContext.list}
-        permissions={permsForRole(detailsContext.role)}
-        refetchTasks={query.refetch}
-      />
-      <TaskDetailsModal
-        entity={editTask?.data || editTask}
-        entityType={editTask?.type === "subtask" ? "subtask" : "task"}
-        mode="edit"
-        isOpen={Boolean(editTask)}
-        onClose={() => {
-          setEditTask(null);
-          dropLink();
-        }}
-        workspace={editContext.workspace}
-        folderName={editContext.folderName}
-        listName={editContext.list}
-        permissions={permsForRole(editContext.role)}
-        refetchTasks={query.refetch}
-      />
-
-      <TaskChecklistModal
-        isOpen={Boolean(checklistEntity?._id)}
-        onClose={() => {
-          setChecklistTask(null);
-          dropLink();
-        }}
-        entityType={checklistIsSub ? "subtask" : "task"}
-        entityId={checklistEntity?._id ?? null}
-        parentTaskId={checklistIsSub ? parentOf(checklistTask)?._id || taskId || null : null}
-        listId={checklistContext.listId ?? listId ?? null}
-        canEdit={permsForRole(checklistContext.role).canUpdateTask}
-      />
+      {panel && (
+        <TaskPanel
+          taskId={panel.taskId}
+          subTaskId={panel.subTaskId}
+          listId={panel.listId}
+          place={[panelContext.folderName, panelContext.list?.name].filter(Boolean).join(" · ")}
+          permissions={permsForRole(panelContext.role)}
+          onClose={closePanel}
+          onOpenSubTask={(id) => setPanel({ ...panel, subTaskId: id })}
+          onBackToTask={() => setPanel({ ...panel, subTaskId: undefined })}
+          onAddSubTask={(task) => addSubTask(task, panelContext as any)}
+          onDelete={(entity) =>
+            setDeleting(
+              panel.subTaskId
+                ? { title: entity.title, task: { _id: panel.taskId, context: panelTask?.context }, subTaskId: panel.subTaskId }
+                : { title: entity.title, task: panelTask || entity },
+            )
+          }
+          onChanged={query.refetch}
+        />
+      )}
 
       <DeleteConfirmModal
         isOpen={Boolean(deleting)}
@@ -582,7 +527,8 @@ const TasksPage = () => {
         refetchTree={refetchTree}
       />
 
-      <GlobalTaskTimer tasksMap={Object.fromEntries(tasks.map((task) => [task._id, task.title]))} />
+      {/* The panel has its own timer, and the floating one would cover its buttons */}
+      {!panel && <GlobalTaskTimer tasksMap={Object.fromEntries(tasks.map((task) => [task._id, task.title]))} />}
     </>
   );
 };

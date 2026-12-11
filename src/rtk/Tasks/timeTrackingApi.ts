@@ -47,6 +47,15 @@ export const timeTrackingApi = createApi({
       providesTags: ["TimeLogs"],
     }),
 
+    // Time everyone saved on one task (with its subtasks) or one subtask
+    getEntityTime: builder.query<any, { taskId?: string; subTaskId?: string }>({
+      query: ({ taskId, subTaskId }) =>
+        `${timeTrackingEndPoint}/summary?companyId=${getCompanyId()}&${
+          subTaskId ? `subTaskId=${subTaskId}` : `taskId=${taskId}`
+        }`,
+      providesTags: ["TimeLogs"],
+    }),
+
     /* =========================
        GET SINGLE TIME LOG
     ========================= */
@@ -118,6 +127,7 @@ export const timeTrackingApi = createApi({
 
 export const {
   useGetAllTimeLogsQuery,
+  useGetEntityTimeQuery,
   useGetTimeLogByIdQuery,
   useCreateTimeLogMutation,
   useUpdateTimeLogMutation,

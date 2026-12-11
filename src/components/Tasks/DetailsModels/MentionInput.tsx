@@ -27,9 +27,6 @@ const MentionInput = ({
   placeholder = "Write a comment...",
   disabled = false,
 }) => {
-  console.log("🟢 [MentionInput] rendered");
-  console.log("🟢 [MentionInput] value:", value);
-  console.log("🟢 [MentionInput] assignedTo length:", assignedTo?.length);
 
   const textareaRef = useRef(null);
   const dropdownRef = useRef(null);
@@ -45,7 +42,6 @@ const MentionInput = ({
       .map(normalizeUser)
       .filter((u) => u && u._id && u.fullName);
 
-    console.log("🟢 [MentionInput] users normalized:", result);
 
     return result;
   }, [assignedTo]);
@@ -58,14 +54,9 @@ const MentionInput = ({
       return name.includes(lower);
     });
 
-    console.log("🟢 [MentionInput] filteredUsers:", result);
 
     return result;
   }, [users, searchText]);
-
-  useEffect(() => {
-    console.log("🟢 [MentionInput] showDropdown changed:", showDropdown);
-  }, [showDropdown]);
 
   useEffect(() => {
     setSelectedIndex(0);
@@ -90,18 +81,14 @@ const MentionInput = ({
     (e) => {
       const newValue = e.target.value;
 
-      console.log("🔴 [MentionInput] handleChange called");
-      console.log("🔴 [MentionInput] newValue:", newValue);
 
       onChange(newValue);
 
       const cursor = e.target.selectionStart ?? newValue.length;
-      console.log("🔴 [MentionInput] cursor:", cursor);
 
       const textBeforeCursor = newValue.slice(0, cursor);
       const lastAtIndex = textBeforeCursor.lastIndexOf("@");
 
-      console.log("🔴 [MentionInput] lastAtIndex:", lastAtIndex);
 
       if (lastAtIndex === -1) {
         setShowDropdown(false);
@@ -111,10 +98,8 @@ const MentionInput = ({
       }
 
       const textAfterAt = textBeforeCursor.slice(lastAtIndex + 1);
-      console.log("🔴 [MentionInput] textAfterAt:", textAfterAt);
 
       if (/\s/.test(textAfterAt)) {
-        console.log("🔴 [MentionInput] space found after @, closing");
         setShowDropdown(false);
         setSearchText("");
         setMentionStartIndex(-1);
@@ -125,12 +110,10 @@ const MentionInput = ({
         lastAtIndex > 0 ? textBeforeCursor[lastAtIndex - 1] : " ";
 
       if (charBeforeAt && !/\s/.test(charBeforeAt)) {
-        console.log("🔴 [MentionInput] char before @ is not space, closing");
         setShowDropdown(false);
         return;
       }
 
-      console.log("🔴 [MentionInput] OPENING DROPDOWN");
       setMentionStartIndex(lastAtIndex);
       setSearchText(textAfterAt);
       setShowDropdown(true);
@@ -140,7 +123,6 @@ const MentionInput = ({
 
   const selectUser = useCallback(
     (user) => {
-      console.log("🔵 [MentionInput] selectUser called:", user);
 
       if (!user || mentionStartIndex === -1) return;
 
@@ -149,7 +131,6 @@ const MentionInput = ({
       const after = value.slice(mentionStartIndex + searchText.length + 1);
 
       const newValue = `${before}@${handle} ${after}`;
-      console.log("🔵 [MentionInput] newValue:", newValue);
 
       onChange(newValue);
 
@@ -170,8 +151,6 @@ const MentionInput = ({
   );
 
   const handleSend = useCallback(() => {
-    console.log("📤 [MentionInput] handleSend called");
-    console.log("📤 [MentionInput] mentions:", mentions);
 
     if (!value.trim() || disabled) return;
     onSend?.(value, mentions);
@@ -186,12 +165,6 @@ const MentionInput = ({
 
   const handleKeyDown = useCallback(
     (e) => {
-      console.log(
-        "⌨️ [MentionInput] key:",
-        e.key,
-        "showDropdown:",
-        showDropdown,
-      );
 
       if (showDropdown && filteredUsers.length > 0) {
         if (e.key === "ArrowDown") {
