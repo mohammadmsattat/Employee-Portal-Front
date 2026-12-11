@@ -1,5 +1,5 @@
 // The check-in / check-out window.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Fingerprint, MapPin } from "@/components/icons";
 import { Modal } from "@/components/ui/modal";
@@ -27,6 +27,10 @@ type Props = {
 // GeolocationPositionError codes
 const LOCATION_ERRORS: Record<number, string> = { 1: "blocked", 2: "unavailable", 3: "timeout" };
 
+// Where the "allow location" switch is on this device
+const device = () =>
+  /iPhone|iPad|iPod/.test(navigator.userAgent) ? "ios" : /Android/.test(navigator.userAgent) ? "android" : "computer";
+
 const AttendanceActionModal = (props: Props) => {
   const { isOpen, onClose, workedTimeText, locationLoading, currentLocation, isWithinDistance, canAction, isRemoteAttendance, handleFingerprint, mode, todayRecords = [], status } = props;
   const { t, i18n } = useTranslation();
@@ -36,6 +40,27 @@ const AttendanceActionModal = (props: Props) => {
   const disabled = isRemoteAttendance ? !canAction : !canAction || locationLoading || !isWithinDistance;
   const locationMissing = !isRemoteAttendance && !locationLoading && !currentLocation;
   const action = t(mode === "Check-in" ? "attendance.actions.checkIn" : "attendance.actions.checkOut");
+
+  // A blocked browser never asks again, so say what to do as soon as the window opens.
+  useEffect(() => {
+    if (!isOpen || isRemoteAttendance) return;
+    if (!window.isSecureContext) return setPermissionError("insecure");
+
+    let permission: PermissionStatus | undefined;
+    navigator.permissions
+      ?.query({ name: "geolocation" })
+      .then((result) => {
+        permission = result;
+        if (result.state === "denied") setPermissionError("blocked");
+        // allowed in the settings: load again to read the position
+        result.onchange = () => result.state === "granted" && window.location.reload();
+      })
+      .catch(() => {});
+
+    return () => {
+      if (permission) permission.onchange = null;
+    };
+  }, [isOpen, isRemoteAttendance]);
 
   // Request browser location permission.
   const enableLocation = () => {
@@ -66,7 +91,7 @@ const AttendanceActionModal = (props: Props) => {
           {t(location.key)}
         </p>
 
-        {locationMissing && (
+        {locationMissing && permissionError !== "blocked" && (
           <button type="button" onClick={enableLocation} className="h-11 rounded-full border border-primary/30 px-5 text-label font-semibold text-primary transition hover:bg-primary/5">
             {t("attendance.actions.enableLocation")}
           </button>
@@ -76,6 +101,19 @@ const AttendanceActionModal = (props: Props) => {
           <p role="alert" className="max-w-xs text-label text-destructive">
             {t(`attendance.locationError.${permissionError}`)}
           </p>
+        )}
+
+        {permissionError === "blocked" && !isRemoteAttendance && (
+          <div className="w-full rounded-3xl bg-slate-100 p-4 text-start">
+            <ol className="list-decimal space-y-1.5 ps-4 text-label text-foreground">
+              {["one", "two"].map((step) => (
+                <li key={step}>{t(`attendance.locationSteps.${device()}.${step}`)}</li>
+              ))}
+            </ol>
+            <button type="button" onClick={() => window.location.reload()} className="mt-3 h-10 w-full rounded-full bg-primary text-label font-semibold text-white hover:bg-portal-hover">
+              {t("attendance.actions.tryAgain")}
+            </button>
+          </div>
         )}
 
         <button

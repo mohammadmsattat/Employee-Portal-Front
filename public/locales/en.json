@@ -184,7 +184,8 @@
       "checkOut": "Check Out",
       "checkInShort": "Check In",
       "checkOutShort": "Check Out",
-      "enableLocation": "Enable location"
+      "enableLocation": "Enable location",
+      "tryAgain": "Try again"
     },
     "location": {
       "remote": "Remote attendance",
@@ -197,7 +198,7 @@
     "locationError": {
       "unsupported": "This browser does not support location.",
       "insecure": "Location needs a secure (HTTPS) connection.",
-      "blocked": "Location is blocked. Allow it in the browser's site settings, then refresh.",
+      "blocked": "Location is blocked for this site. To allow it:",
       "unavailable": "Your location is unavailable. Check your device settings.",
       "timeout": "Finding your location took too long. Try again."
     },
@@ -223,6 +224,20 @@
         "leave": "Days you asked for and were approved, like annual or sick leave.",
         "holiday": "A special date HR adds to the company calendar, like Eid or New Year.",
         "dayOff": "Your normal rest day, every week."
+      }
+    },
+    "locationSteps": {
+      "ios": {
+        "one": "Tap the icon next to the web address, then Website Settings, and set Location to Allow.",
+        "two": "If it is still blocked: iPhone Settings → Privacy & Security → Location Services, turn it on for your browser."
+      },
+      "android": {
+        "one": "Tap the icon next to the web address, then Permissions, and set Location to Allow.",
+        "two": "Make sure Location is turned on in your phone."
+      },
+      "computer": {
+        "one": "Click the icon next to the web address and set Location to Allow.",
+        "two": "On a Mac: System Settings → Privacy & Security → Location Services, turn it on for your browser."
       }
     }
   },
