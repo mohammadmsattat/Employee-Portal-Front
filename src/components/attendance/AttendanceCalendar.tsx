@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { dayKey, hoursText, shortTime } from "@/components/home/dates";
 import { Info } from "@/components/icons";
+import { Modal } from "@/components/ui/modal";
 import { cn } from "@/lib/utils";
 import { isMissingCheckOut } from "@/lib/attendanceHelpers";
 import { getDayOffCalendarRule, type DailyAttendance, type GroupSettings } from "@/lib/attendanceCalculator";
@@ -81,16 +82,16 @@ export const AttendanceCalendar = ({ month, details, logs, leaves, currentDate, 
     ].filter(Boolean) as { text: string; color: string }[];
 
   const legend = [
-    { text: t("attendance.calendar.late"), color: colors.late },
-    { text: t("attendance.status.absent"), color: colors.absent },
-    { text: t("attendance.status.missingCheckOut"), color: colors.missing },
-    { text: t("attendance.calendar.leave"), color: colors.leave },
-    { text: t("attendance.calendar.holiday"), color: colors.holiday },
-    { text: t("attendance.calendar.dayOff"), color: "bg-slate-200" },
+    { type: "late", text: t("attendance.calendar.late"), color: colors.late },
+    { type: "absent", text: t("attendance.status.absent"), color: colors.absent },
+    { type: "missing", text: t("attendance.status.missingCheckOut"), color: colors.missing },
+    { type: "leave", text: t("attendance.calendar.leave"), color: colors.leave },
+    { type: "holiday", text: t("attendance.calendar.holiday"), color: colors.holiday },
+    { type: "dayOff", text: t("attendance.calendar.dayOff"), color: "bg-slate-200" },
   ];
 
   return (
-    <section className="rounded-[28px] bg-white/75 p-4 sm:p-6">
+    <section className="rounded-[28px] bg-white/75 p-3 sm:p-6">
       <div className="grid grid-cols-7 gap-1 sm:gap-2">
         {Array.from({ length: 7 }, (_, index) => {
           const weekday = new Date(2023, 0, 1 + index); // a Sunday week
@@ -133,51 +134,47 @@ export const AttendanceCalendar = ({ month, details, logs, leaves, currentDate, 
         ))}
       </div>
 
-      <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-        {legend.map(({ text, color }) => (
-          <li key={text} className="flex items-center gap-1.5 text-caption text-muted-foreground">
-            <span className={cn("h-3 w-3 rounded-full", color)} />
-            {text}
-          </li>
-        ))}
-        <li>
-          <button
-            type="button"
-            aria-expanded={showHelp}
-            aria-label={t("attendance.calendar.help")}
-            onClick={() => setShowHelp(!showHelp)}
-            className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-full transition",
-              showHelp ? "bg-primary text-white" : "bg-white text-primary hover:bg-primary hover:text-white",
-            )}
-          >
-            <Info className="h-5 w-5" />
-          </button>
-        </li>
-      </ul>
+      <div className="mt-4 flex items-center gap-2">
+        <ul className="flex flex-1 flex-wrap justify-center gap-x-3 gap-y-1.5 sm:gap-x-4">
+          {legend.map(({ text, color }) => (
+            <li key={text} className="flex items-center gap-1.5 whitespace-nowrap text-caption text-muted-foreground">
+              <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", color)} />
+              {text}
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          aria-label={t("attendance.calendar.help")}
+          onClick={() => setShowHelp(true)}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-primary transition hover:bg-primary hover:text-white"
+        >
+          <Info className="h-4 w-4" />
+        </button>
+      </div>
 
-      {showHelp && (
-        <dl className="mt-3 space-y-2 rounded-3xl bg-white p-4">
-          {(["leave", "holiday", "dayOff"] as const).map((type) => (
-            <div key={type} className="flex items-start gap-2">
-              <span className={cn("mt-1 h-3 w-3 shrink-0 rounded-full", type === "dayOff" ? "bg-slate-200" : colors[type])} />
+      <Modal open={showHelp} onClose={() => setShowHelp(false)} title={t("attendance.calendar.help")} dismissible className="sm:max-w-sm" bodyClassName="py-4">
+        <dl className="space-y-3">
+          {legend.map(({ type, text, color }) => (
+            <div key={type} className="flex items-start gap-3">
+              <span className={cn("mt-1 h-3 w-3 shrink-0 rounded-full", color)} />
               <div>
-                <dt className="text-label font-semibold text-foreground">{t(`attendance.calendar.${type}`)}</dt>
-                <dd className="text-label text-muted-foreground">{t(`attendance.calendar.about.${type}`)}</dd>
+                <dt className="text-label font-semibold text-foreground">{text}</dt>
+                <dd className="text-caption text-muted-foreground">{t(`attendance.calendar.about.${type}`)}</dd>
               </div>
             </div>
           ))}
         </dl>
-      )}
+      </Modal>
 
       {selected && (
-        <div className="mt-4 space-y-3 rounded-3xl bg-white p-4" aria-live="polite">
+        <div className="mt-3 space-y-2.5 rounded-3xl bg-white p-4 sm:mt-4" aria-live="polite">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="text-section font-semibold text-foreground">
+            <h3 className="text-body font-semibold text-foreground">
               {selected.when.toLocaleDateString(i18n.language, { weekday: "long", day: "numeric", month: "long" })}
             </h3>
             {!!selected.day?.workedHours && !selected.missing && (
-              <bdi className="shrink-0 text-section font-light text-foreground">{hoursText(selected.day.workedHours)}</bdi>
+              <bdi className="shrink-0 text-body text-foreground">{hoursText(selected.day.workedHours)}</bdi>
             )}
           </div>
 
@@ -191,7 +188,7 @@ export const AttendanceCalendar = ({ month, details, logs, leaves, currentDate, 
 
           {selected.leave?.reason && <p className="text-label text-muted-foreground">{selected.leave.reason}</p>}
 
-          <div className="empty:hidden [&>*]:justify-start">
+          <div className="empty:hidden [&>ul]:justify-start [&>ul]:gap-1.5 [&_li]:gap-1.5 [&_li]:bg-slate-100 [&_li]:px-2.5">
             <AttendanceTimes logs={selected.records} />
           </div>
         </div>

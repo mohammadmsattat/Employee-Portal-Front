@@ -37,14 +37,14 @@ const Attendance = () => {
   const logs = new Map(normalizeDailyFingerprints(attendance.dailyRecords).map((day) => [day.date, day.logs]));
 
   return (
-    <div className="space-y-5 py-1">
+    <div className="space-y-4 py-1">
       <AttendanceHeader month={month} onChange={setMonth} />
 
-      <div className="grid items-start gap-4 lg:grid-cols-3">
+      <div className="grid items-start gap-3 sm:gap-4 lg:grid-cols-3">
         <AttendanceCard attendance={current} openAttendanceModal={openAttendanceModal} detailed />
 
         {/* faded while another month is loading, the old numbers are not for it */}
-        <div className={`min-w-0 space-y-4 transition-opacity lg:col-span-2 ${attendance.isFetching ? "pointer-events-none opacity-40" : ""}`}>
+        <div className={`min-w-0 space-y-3 transition-opacity sm:space-y-4 lg:col-span-2 ${attendance.isFetching ? "pointer-events-none opacity-40" : ""}`}>
           <AttendanceNumbers summary={attendance.summary} today={today} />
           <AttendanceCalendar
             month={month}

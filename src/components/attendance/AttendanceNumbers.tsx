@@ -23,18 +23,16 @@ export const AttendanceNumbers = ({ summary, today }: { summary: AttendanceSumma
     {
       label: t("attendance.summary.hoursWorked"),
       value: summary && hoursText(hours),
-      // a duration is longer than a count: smaller on phones
-      size: "text-[30px] sm:text-display",
       note: worked > 0 && t("attendance.summary.perDay", { time: hoursText(hours / worked) }),
     },
   ];
 
   return (
     <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-      {numbers.map(({ label, value, note, color, size = "text-display" }) => (
-        <div key={label} className="flex flex-col items-center rounded-3xl bg-white/75 px-2 py-4 text-center">
+      {numbers.map(({ label, value, note, color }) => (
+        <div key={label} className="flex flex-col items-center rounded-3xl bg-white/75 px-2 py-3 text-center sm:py-4">
           <dt className="text-caption text-muted-foreground">{label}</dt>
-          <dd className={cn("flex min-h-[2.75rem] items-center whitespace-nowrap font-light leading-tight text-foreground", size, color)}>
+          <dd className={cn("flex min-h-[2.5rem] items-center whitespace-nowrap text-[30px] font-light leading-tight text-foreground sm:text-display", color)}>
             <bdi>{value ?? "–"}</bdi>
           </dd>
           {note && <dd className="text-caption text-muted-foreground">{note}</dd>}
