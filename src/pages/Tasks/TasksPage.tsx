@@ -3,7 +3,6 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   CalendarDays,
-  Inbox,
   LayoutDashboard,
   List,
   ListTodo,
@@ -36,8 +35,6 @@ import { useTaskActions } from "@/hooks/Tasks/useTaskActions";
 import { useTaskListSelection } from "@/hooks/Tasks/useTaskListSelection";
 import { TasksSidebarModals, useTasksSidebarModals } from "@/components/Tasks/TasksSidebarModals";
 import {
-  SidebarSkeleton,
-  SidebarSkeletonMobile,
   TableSkeleton,
   EmptyState,
   ErrorState,
@@ -291,33 +288,18 @@ const TasksPage = () => {
   };
 
   const sidebarContent = (
-    <div className="space-y-3">
-      <button
-        type="button"
-        onClick={showMine}
-        className={cn(
-          "flex w-full items-center gap-2 rounded-2xl border px-4 py-3 text-sm font-semibold",
-          mine ? "border-primary bg-primary text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
-        )}
-      >
-        <Inbox className="h-4 w-4" />
-        {t("tasks.myTasks")}
-      </button>
-
-      {wsLoading && !workspaceTree ? (
-        isDesktop ? <SidebarSkeleton /> : <SidebarSkeletonMobile />
-      ) : wsError ? (
-        <ErrorState text={t("tasks.loadFailed")} onRetry={refetchTree} />
-      ) : workspaceTree ? (
-        <WorkspaceTree
-          activeListId={selectedList?._id}
-          onSelectList={handleSelectList}
-          workspaceTree={workspaceTree}
-          refetchTree={refetchTree}
-          {...sidebar.openers}
-        />
-      ) : null}
-    </div>
+    <WorkspaceTree
+      plain={!isDesktop}
+      mine={mine}
+      onShowMine={showMine}
+      loading={wsLoading && !workspaceTree}
+      error={wsError ? <ErrorState text={t("tasks.loadFailed")} onRetry={refetchTree} /> : null}
+      activeListId={selectedList?._id}
+      onSelectList={handleSelectList}
+      workspaceTree={workspaceTree}
+      refetchTree={refetchTree}
+      {...sidebar.openers}
+    />
   );
 
   const control = "h-10 rounded-full border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-primary focus:outline-none";
@@ -327,7 +309,7 @@ const TasksPage = () => {
   return (
     <>
       <div className="flex w-full min-w-0 gap-4 py-3 sm:py-6">
-        {isDesktop && <aside className="w-[260px] min-w-0 shrink-0">{sidebarContent}</aside>}
+        {isDesktop && <aside className="w-[300px] min-w-0 shrink-0">{sidebarContent}</aside>}
 
         {!isDesktop && (
           <>

@@ -3,12 +3,14 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   BarChart3,
+  Building2,
   Check,
   ChevronRight,
   Folder,
   FolderOpen,
   FolderPlus,
-  List,
+  Inbox,
+  ListChecks,
   ListTodo,
   MoreHorizontal,
   Pencil,
@@ -43,11 +45,12 @@ const colorOf = (id = "") =>
 type Action = { key: string; icon: any; run: () => void; danger?: boolean } | false;
 
 /** The "…" menu of a workspace, folder or list. Hidden when there is nothing to do. */
-const RowMenu = ({ actions }: { actions: Action[] }) => {
+const RowMenu = ({ actions, light }: { actions: Action[]; light?: boolean }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const items = actions.filter(Boolean) as Exclude<Action, false>[];
-  if (!items.length) return null;
+  // Keep the empty slot so names and arrows stay in one line down the menu
+  if (!items.length) return <span className="w-7 shrink-0" />;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -55,7 +58,10 @@ const RowMenu = ({ actions }: { actions: Action[] }) => {
         <button
           type="button"
           aria-label={t("tasks.actions")}
-          className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700 lg:opacity-0 lg:focus-visible:opacity-100 lg:group-hover:opacity-100 lg:data-[state=open]:opacity-100"
+          className={cn(
+            "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg lg:opacity-0 lg:focus-visible:opacity-100 lg:group-hover:opacity-100 lg:data-[state=open]:opacity-100",
+            light ? "text-white hover:bg-white/20" : "text-slate-400 hover:bg-slate-200 hover:text-slate-700",
+          )}
         >
           <MoreHorizontal className="h-4 w-4" />
         </button>
@@ -114,7 +120,42 @@ const RenameRow = ({ initial, onSave, onCancel }: { initial: string; onSave: (na
   );
 };
 
+/** One line of the menu: icon, name, open/close arrow, actions. Every line uses the same columns. */
+const Row = ({ icon, name, indent, open, active, strong, onClick, menu }: {
+  icon: ReactNode;
+  name: string;
+  indent?: string;
+  open?: boolean;
+  active?: boolean;
+  strong?: boolean;
+  onClick: () => void;
+  menu?: ReactNode;
+}) => (
+  <div className={cn("group flex h-11 items-center gap-1 rounded-2xl pe-1.5", indent, active ? "bg-primary text-white shadow-sm" : "hover:bg-slate-100")}>
+    <button type="button" onClick={onClick} aria-expanded={open} aria-current={active} className="flex h-full min-w-0 flex-1 items-center gap-2.5 ps-1.5 text-start">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center">{icon}</span>
+      <span
+        dir="auto"
+        title={name}
+        className={cn("min-w-0 flex-1 truncate text-start text-sm", strong ? "font-bold" : "font-medium", !active && (strong ? "text-slate-900" : "text-slate-600"))}
+      >
+        {name}
+      </span>
+      <span className="flex w-4 shrink-0 justify-center">
+        {open !== undefined && <ChevronRight className={cn("h-4 w-4 text-slate-400 transition-transform", open ? "rotate-90" : "rtl:rotate-180")} />}
+      </span>
+    </button>
+    {menu || <span className="w-7 shrink-0" />}
+  </div>
+);
+
 type Props = {
+  mine: boolean;
+  onShowMine: () => void;
+  loading?: boolean;
+  error?: ReactNode;
+  /** No card around the menu (inside the mobile drawer). */
+  plain?: boolean;
   workspaceTree: any;
   activeListId?: string | null;
   onSelectList: (list: any, workspace: any, folder: any) => void;
@@ -129,7 +170,7 @@ type Props = {
 };
 
 /** Workspaces, their folders and lists. Used by the desktop sidebar and the mobile drawer. */
-const WorkspaceTree = ({ workspaceTree, activeListId, refetchTree, ...props }: Props) => {
+const WorkspaceTree = ({ mine, onShowMine, loading, error, plain, workspaceTree, activeListId, refetchTree, ...props }: Props) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useTopbar();
@@ -153,8 +194,20 @@ const WorkspaceTree = ({ workspaceTree, activeListId, refetchTree, ...props }: P
     );
 
   return (
-    <nav className="rounded-3xl border border-slate-200 bg-white p-3">
-      <div className="mb-2 flex items-center justify-between px-1">
+    <nav className={cn(!plain && "rounded-3xl border border-slate-200 bg-white p-3 shadow-sm")}>
+      <Row
+        active={mine}
+        strong
+        onClick={onShowMine}
+        name={t("tasks.myTasks")}
+        icon={
+          <span className={cn("flex h-8 w-8 items-center justify-center rounded-xl", mine ? "bg-white/20" : "bg-blue-50 text-primary")}>
+            <Inbox className="h-4 w-4" />
+          </span>
+        }
+      />
+
+      <div className="mb-1 mt-3 flex h-9 items-center justify-between border-t border-slate-100 pe-1.5 ps-1.5 pt-3">
         <h2 className="text-xs font-bold uppercase tracking-wide text-slate-400">{t("tasks.workspaces")}</h2>
         {user?.canCreateWorkspace && (
           <button
@@ -162,103 +215,105 @@ const WorkspaceTree = ({ workspaceTree, activeListId, refetchTree, ...props }: P
             onClick={props.onOpenWorkspaceModal}
             aria-label={t("tasks.menu.newWorkspace")}
             title={t("tasks.menu.newWorkspace")}
-            className="rounded-full bg-blue-50 p-1.5 text-primary hover:bg-blue-100"
+            className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-primary hover:bg-blue-100"
           >
             <Plus className="h-4 w-4" />
           </button>
         )}
       </div>
 
-      {!workspaces.length && <p className="px-1 py-3 text-sm text-slate-400">{t("tasks.noWorkspaces")}</p>}
+      {error}
+      {loading && [1, 2, 3, 4].map((n) => <div key={n} className="my-1 h-9 animate-pulse rounded-2xl bg-slate-100" />)}
+      {!loading && !error && !workspaces.length && <p className="px-1.5 py-3 text-sm text-slate-400">{t("tasks.noWorkspaces")}</p>}
 
       {workspaces.map((workspace) => {
         const workspaceRole = workspace.role || workspace.workspaceRole || null;
+        const workspaceOpen = !closed[workspace._id];
 
         return (
-          <div key={workspace._id} className="border-t border-slate-100 py-1 first:border-t-0">
+          <div key={workspace._id} className="py-0.5">
             {row(
               workspace._id,
               "workspace",
               workspace.name,
-              <div className="group flex items-center gap-1 rounded-2xl pe-1 hover:bg-slate-50">
-                <button type="button" onClick={() => toggle(workspace._id)} aria-expanded={!closed[workspace._id]} className="flex min-w-0 flex-1 items-center gap-2 p-1.5 text-start">
-                  <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white", colorOf(workspace._id))}>
-                    {workspace.name?.charAt(0).toUpperCase()}
+              <Row
+                strong
+                open={workspaceOpen}
+                name={workspace.name}
+                onClick={() => toggle(workspace._id)}
+                icon={
+                  <span className={cn("flex h-8 w-8 items-center justify-center rounded-xl text-white", colorOf(workspace._id))}>
+                    <Building2 className="h-4 w-4" />
                   </span>
-                  <span dir="auto" className="min-w-0 flex-1 truncate text-start text-sm font-bold text-slate-800">
-                    {workspace.name}
-                  </span>
-                  <ChevronRight className={cn("h-4 w-4 shrink-0 text-slate-400 transition-transform", closed[workspace._id] ? "rtl:rotate-180" : "rotate-90")} />
-                </button>
-                <RowMenu
-                  actions={[
-                    workspaceRole === "owner" && { key: "dashboard", icon: BarChart3, run: () => navigate(`/workspace/${workspace._id}/dashboard`) },
-                    canUpdateWorkspace(workspaceRole) && { key: "rename", icon: Pencil, run: () => setRenaming(workspace._id) },
-                    canCreateFolder(workspaceRole) && { key: "addFolder", icon: FolderPlus, run: () => props.onOpenFolderModal?.(workspace) },
-                    canManageWorkspaceMembers(workspaceRole) && { key: "members", icon: Users, run: () => props.onOpenManageMembers?.(workspace) },
-                    canDeleteWorkspace(workspaceRole) && { key: "delete", icon: Trash2, danger: true, run: () => props.onOpenDeleteConfirm?.("workspace", workspace, workspace._id) },
-                  ]}
-                />
-              </div>,
+                }
+                menu={
+                  <RowMenu
+                    actions={[
+                      workspaceRole === "owner" && { key: "dashboard", icon: BarChart3, run: () => navigate(`/workspace/${workspace._id}/dashboard`) },
+                      canUpdateWorkspace(workspaceRole) && { key: "rename", icon: Pencil, run: () => setRenaming(workspace._id) },
+                      canCreateFolder(workspaceRole) && { key: "addFolder", icon: FolderPlus, run: () => props.onOpenFolderModal?.(workspace) },
+                      canManageWorkspaceMembers(workspaceRole) && { key: "members", icon: Users, run: () => props.onOpenManageMembers?.(workspace) },
+                      canDeleteWorkspace(workspaceRole) && { key: "delete", icon: Trash2, danger: true, run: () => props.onOpenDeleteConfirm?.("workspace", workspace, workspace._id) },
+                    ]}
+                  />
+                }
+              />,
             )}
 
-            {!closed[workspace._id] &&
+            {workspaceOpen &&
               workspace.folders?.map((folder) => {
                 const folderRole = folder.role || folder.folderRole || null;
                 const roles = { workspaceRole, folderRole };
-                const FolderIcon = closed[folder._id] ? Folder : FolderOpen;
+                const folderOpen = !closed[folder._id];
+                const FolderIcon = folderOpen ? FolderOpen : Folder;
 
                 return (
-                  <div key={folder._id} className="ms-4">
+                  <div key={folder._id}>
                     {row(
                       folder._id,
                       "folder",
                       folder.name,
-                      <div className="group flex items-center gap-1 rounded-xl pe-1 hover:bg-slate-50">
-                        <button type="button" onClick={() => toggle(folder._id)} aria-expanded={!closed[folder._id]} className="flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 text-start">
-                          <FolderIcon className="h-4 w-4 shrink-0 text-slate-400" />
-                          <span dir="auto" className="min-w-0 flex-1 truncate text-start text-sm font-medium text-slate-600">
-                            {folder.name}
-                          </span>
-                        </button>
-                        <RowMenu
-                          actions={[
-                            canUpdateFolder(roles) && { key: "rename", icon: Pencil, run: () => setRenaming(folder._id) },
-                            canCreateList(roles) && { key: "addList", icon: ListTodo, run: () => props.onOpenListModal?.(workspace, folder) },
-                            canManageFolderMembers(roles) && { key: "members", icon: Users, run: () => props.onOpenFolderMembers?.(workspace, folder) },
-                            canDeleteFolder(roles) && { key: "delete", icon: Trash2, danger: true, run: () => props.onOpenDeleteConfirm?.("folder", folder, workspace._id) },
-                          ]}
-                        />
-                      </div>,
+                      <Row
+                        indent="ps-3"
+                        open={folderOpen}
+                        name={folder.name}
+                        onClick={() => toggle(folder._id)}
+                        icon={<FolderIcon className="h-5 w-5 fill-amber-100 text-amber-500" />}
+                        menu={
+                          <RowMenu
+                            actions={[
+                              canUpdateFolder(roles) && { key: "rename", icon: Pencil, run: () => setRenaming(folder._id) },
+                              canCreateList(roles) && { key: "addList", icon: ListTodo, run: () => props.onOpenListModal?.(workspace, folder) },
+                              canManageFolderMembers(roles) && { key: "members", icon: Users, run: () => props.onOpenFolderMembers?.(workspace, folder) },
+                              canDeleteFolder(roles) && { key: "delete", icon: Trash2, danger: true, run: () => props.onOpenDeleteConfirm?.("folder", folder, workspace._id) },
+                            ]}
+                          />
+                        }
+                      />,
                       workspace._id,
                       folder._id,
                     )}
 
-                    {!closed[folder._id] && (
-                      <div className="ms-4 border-s border-slate-200 ps-2">
-                        {folder.lists?.map((list) => {
-                          const listRoles = { ...roles, listRole: list.role || list.listRole || null };
-                          const active = activeListId === list._id;
+                    {folderOpen &&
+                      folder.lists?.map((list) => {
+                        const listRoles = { ...roles, listRole: list.role || list.listRole || null };
+                        const active = !mine && activeListId === list._id;
 
-                          return (
-                            <div key={list._id}>
-                              {row(
-                                list._id,
-                                "list",
-                                list.name,
-                                <div className={cn("group flex items-center gap-1 rounded-xl pe-1", active ? "bg-blue-50" : "hover:bg-slate-50")}>
-                                  <button
-                                    type="button"
-                                    onClick={() => props.onSelectList(list, workspace, folder)}
-                                    aria-current={active}
-                                    className={cn("flex min-w-0 flex-1 items-center gap-2 px-2 py-2 text-start", active ? "font-semibold text-primary" : "text-slate-600")}
-                                  >
-                                    <List className="h-3.5 w-3.5 shrink-0" />
-                                    <span dir="auto" className="min-w-0 flex-1 truncate text-start text-sm">
-                                      {list.name}
-                                    </span>
-                                  </button>
+                        return (
+                          <div key={list._id}>
+                            {row(
+                              list._id,
+                              "list",
+                              list.name,
+                              <Row
+                                indent="ps-6"
+                                active={active}
+                                name={list.name}
+                                onClick={() => props.onSelectList(list, workspace, folder)}
+                                icon={<ListChecks className={cn("h-4 w-4", active ? "text-white" : "text-slate-400")} />}
+                                menu={
                                   <RowMenu
+                                    light={active}
                                     actions={[
                                       canUpdateList(listRoles) && { key: "rename", icon: Pencil, run: () => setRenaming(list._id) },
                                       canManageListMembers(listRoles) && { key: "members", icon: Users, run: () => props.onOpenListMembers?.(workspace, folder, list) },
@@ -270,15 +325,14 @@ const WorkspaceTree = ({ workspaceTree, activeListId, refetchTree, ...props }: P
                                       },
                                     ]}
                                   />
-                                </div>,
-                                workspace._id,
-                                folder._id,
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
+                                }
+                              />,
+                              workspace._id,
+                              folder._id,
+                            )}
+                          </div>
+                        );
+                      })}
                   </div>
                 );
               })}

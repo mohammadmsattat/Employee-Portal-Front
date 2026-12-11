@@ -6,25 +6,6 @@ import { Button } from "@/components/ui/button";
    SKELETONS
 ========================= */
 
-export const SidebarSkeleton = () => (
-  <div className="w-full min-w-0 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
-    <div className="mb-4 h-8 w-32 animate-pulse rounded-xl bg-slate-200" />
-    <div className="space-y-3">
-      {[...Array(8)].map((_, i) => (
-        <div key={i} className="h-10 animate-pulse rounded-2xl bg-slate-100" />
-      ))}
-    </div>
-  </div>
-);
-
-export const SidebarSkeletonMobile = () => (
-  <div className="space-y-3 p-2">
-    {[...Array(5)].map((_, i) => (
-      <div key={i} className="h-12 animate-pulse rounded-xl bg-slate-100" />
-    ))}
-  </div>
-);
-
 export const FiltersSkeleton = () => (
   <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
     <div className="flex flex-wrap gap-3">
