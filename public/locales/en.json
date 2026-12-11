@@ -216,7 +216,8 @@
     "calendar": {
       "late": "Late",
       "leave": "Leave",
-      "dayOff": "Day off"
+      "dayOff": "Day off",
+      "holiday": "Official holiday"
     }
   },
   "myLeavesPage": {

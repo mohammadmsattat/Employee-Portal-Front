@@ -25,7 +25,8 @@ const colors = {
   late: "bg-amber-200 text-amber-900",
   absent: "bg-destructive/15 text-destructive",
   missing: "border-2 border-destructive",
-  leave: "bg-primary/15 text-primary",
+  leave: "bg-violet-200 text-violet-900",
+  holiday: "bg-teal-200 text-teal-900",
   off: "bg-slate-100 text-muted-foreground",
 };
 
@@ -72,7 +73,9 @@ export const AttendanceCalendar = ({ month, details, logs, leaves, currentDate, 
       item.missing && { text: t("attendance.status.missingCheckOut"), color: "bg-destructive/10 text-destructive" },
       !item.missing && item.records.at(-1)?.type === "Check-in" && { text: t("attendance.status.working"), color: "bg-primary/10 text-primary" },
       item.leave && { text: leaveName(item.leave), color: colors.leave },
-      item.off && { text: item.holiday || t("attendance.calendar.dayOff"), color: colors.off },
+      item.off && (item.day?.isHoliday
+        ? { text: item.holiday || t("attendance.calendar.holiday"), color: colors.holiday }
+        : { text: t("attendance.calendar.dayOff"), color: colors.off }),
     ].filter(Boolean) as { text: string; color: string }[];
 
   const legend = [
@@ -80,6 +83,7 @@ export const AttendanceCalendar = ({ month, details, logs, leaves, currentDate, 
     { text: t("attendance.status.absent"), color: colors.absent },
     { text: t("attendance.status.missingCheckOut"), color: colors.missing },
     { text: t("attendance.calendar.leave"), color: colors.leave },
+    { text: t("attendance.calendar.holiday"), color: colors.holiday },
     { text: t("attendance.calendar.dayOff"), color: "bg-slate-200" },
   ];
 
@@ -112,7 +116,7 @@ export const AttendanceCalendar = ({ month, details, logs, leaves, currentDate, 
             className={cn(
               "flex h-11 items-center justify-center rounded-2xl text-label font-semibold transition sm:h-14",
               item.records.length ? "bg-white text-foreground" : "text-muted-foreground",
-              item.off && colors.off,
+              item.off && (item.day?.isHoliday ? colors.holiday : colors.off),
               item.leave && colors.leave,
               item.absent && colors.absent,
               item.late && colors.late,

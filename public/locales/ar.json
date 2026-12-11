@@ -216,7 +216,8 @@
     "calendar": {
       "late": "تأخر",
       "leave": "إجازة",
-      "dayOff": "يوم عطلة"
+      "dayOff": "يوم راحة",
+      "holiday": "عطلة رسمية"
     }
   },
   "myLeavesPage": {
