@@ -340,6 +340,18 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
     status: "approved",
   });
 
+  const leaves = useMemo(
+    () =>
+      (approvedLeaves?.data || []).map((leave: any) => ({
+        // saved as local midnight, so read it back in local time
+        from: format(new Date(leave.startDate), "yyyy-MM-dd"),
+        to: format(new Date(leave.endDate), "yyyy-MM-dd"),
+        typeKey: leave.leaveType?.typeKey as string | undefined,
+        reason: leave.reason as string | undefined,
+      })),
+    [approvedLeaves],
+  );
+
   const summary: AttendanceSummary | null = useMemo(() => {
     if (!groupSettings) {
       return null;
@@ -358,13 +370,9 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
       { startDate: period.startDate ?? firstRecord, endDate: period.endDate ?? today },
       groupSettings,
       fingerprintRecords,
-      (approvedLeaves?.data || []).map((leave) => ({
-        // saved as local midnight, so read it back in local time
-        from: format(new Date(leave.startDate), "yyyy-MM-dd"),
-        to: format(new Date(leave.endDate), "yyyy-MM-dd"),
-      })),
+      leaves,
     );
-  }, [period, groupSettings, fingerprintRecords, approvedLeaves]);
+  }, [period, groupSettings, fingerprintRecords, leaves]);
 
   /* =======================================================
      TODAY
@@ -748,6 +756,7 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
     t,
     i18n,
     summary,
+    leaves,
     period,
     groupSettings,
     isRemoteAttendance,

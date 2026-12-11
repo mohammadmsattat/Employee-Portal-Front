@@ -162,13 +162,8 @@
     "timeTracker": "متتبع الوقت",
     "workTime": "وقت العمل",
     "period": {
-      "month": "شهر",
-      "all": "الكل",
-      "custom": "تاريخ",
       "previousMonth": "الشهر السابق",
-      "nextMonth": "الشهر التالي",
-      "from": "من",
-      "to": "إلى"
+      "nextMonth": "الشهر التالي"
     },
     "summary": {
       "daysWorked": "أيام العمل",
@@ -177,10 +172,6 @@
       "daysLate": "أيام التأخر",
       "hoursWorked": "ساعات العمل",
       "perDay": "{{time}} في اليوم"
-    },
-    "history": {
-      "title": "الأيام السابقة",
-      "empty": "لا توجد سجلات في هذه الفترة"
     },
     "status": {
       "absent": "غائب",
@@ -221,6 +212,11 @@
       "duration": "{{h}} س {{m}} د",
       "minutes": "{{m}} د",
       "hoursShort": "{{n}} س"
+    },
+    "calendar": {
+      "late": "تأخر",
+      "leave": "إجازة",
+      "dayOff": "يوم عطلة"
     }
   },
   "myLeavesPage": {

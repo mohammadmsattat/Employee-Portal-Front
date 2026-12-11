@@ -162,13 +162,8 @@
     "timeTracker": "Time tracker",
     "workTime": "Work time",
     "period": {
-      "month": "Month",
-      "all": "All",
-      "custom": "Dates",
       "previousMonth": "Previous month",
-      "nextMonth": "Next month",
-      "from": "From",
-      "to": "To"
+      "nextMonth": "Next month"
     },
     "summary": {
       "daysWorked": "Days worked",
@@ -177,10 +172,6 @@
       "daysLate": "Days late",
       "hoursWorked": "Hours worked",
       "perDay": "{{time}} per day"
-    },
-    "history": {
-      "title": "Previous days",
-      "empty": "No records in this period"
     },
     "status": {
       "absent": "Absent",
@@ -221,6 +212,11 @@
       "duration": "{{h}}h {{m}}m",
       "minutes": "{{m}}m",
       "hoursShort": "{{n}} h"
+    },
+    "calendar": {
+      "late": "Late",
+      "leave": "Leave",
+      "dayOff": "Day off"
     }
   },
   "myLeavesPage": {

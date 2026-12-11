@@ -426,7 +426,7 @@ const calendarRuleMatchesDate = (date: string, rule: CalendarRule): boolean => {
   }
 };
 
-const getDayOffCalendarRule = (
+export const getDayOffCalendarRule = (
   date: string,
   group: GroupSettings,
 ): CalendarRule | undefined => {
