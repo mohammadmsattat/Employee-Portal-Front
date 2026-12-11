@@ -4,19 +4,7 @@ import { useTranslation } from "react-i18next";
 import { AdvanceIcon, LeaveIcon, OvertimeIcon } from "@/components/icons";
 import type { HomeRequest, RequestKind } from "@/hooks/home/useHome";
 
-const KINDS: Record<RequestKind, { icon: typeof LeaveIcon; mine: string; approvals: string }> = {
-  leave: { icon: LeaveIcon, mine: "/leaves/Leaves", approvals: "/leaves/manager-leave-requests" },
-  overtime: {
-    icon: OvertimeIcon,
-    mine: "/overtime/my-overtime-requests",
-    approvals: "/overtime/my-overtime-requests?tab=approvals",
-  },
-  advance: {
-    icon: AdvanceIcon,
-    mine: "/advance/my-advance-requests",
-    approvals: "/advance/my-advance-requests?tab=approvals",
-  },
-};
+const KIND_ICONS = { leave: LeaveIcon, overtime: OvertimeIcon, advance: AdvanceIcon };
 
 const STATUS_CLASS: Record<string, string> = {
   approved: "bg-green-100 text-status-approved",
@@ -37,13 +25,12 @@ export default function RequestRows({ requests, approvals }: { requests: HomeReq
   return (
     <ul className="space-y-2">
       {requests.map((request) => {
-        const kind = KINDS[request.kind];
-        const Icon = kind.icon;
+        const Icon = KIND_ICONS[request.kind];
 
         return (
           <li key={request.id}>
             <Link
-              to={approvals ? kind.approvals : kind.mine}
+              to={`/requests?highlight=${request.id}`}
               className="flex items-center gap-3 rounded-2xl bg-white px-3 py-2.5 transition hover:bg-secondary"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">

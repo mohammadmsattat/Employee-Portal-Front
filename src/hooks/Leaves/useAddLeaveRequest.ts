@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { differenceInDays, isBefore, isAfter, isSameDay } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
+import i18n from "@/i18n";
 import {
   useCreateLeaveRequestMutation,
   useGetMyLeaveRequestsQuery,
@@ -92,8 +93,7 @@ export const useAddLeaveRequestModal = ({
 
     if (!isMimeValid || !isExtensionValid) {
       toast({
-        title: "Invalid File Type",
-        description: "Allowed formats: JPG, PNG, PDF, DOC, DOCX only.",
+        title: i18n.t("requests.toast.fileType"),
         variant: "destructive",
       });
       return false;
@@ -101,8 +101,7 @@ export const useAddLeaveRequestModal = ({
 
     if (file.size > maxFileSize) {
       toast({
-        title: "File Too Large",
-        description: "Maximum file size is 5MB.",
+        title: i18n.t("requests.toast.fileSize"),
         variant: "destructive",
       });
       return false;
@@ -147,8 +146,6 @@ const normalize = (date: Date | string) => {
   d.setHours(0, 0, 0, 0);
   return d;
 };
-console.log(group);
-
 const isHoliday = useCallback((date: Date) => {
   if (!group?.calendarRules?.length) return false;
 
@@ -222,8 +219,7 @@ const isHoliday = useCallback((date: Date) => {
 
     if (isHoliday(date)) {
       toast({
-        title: "Holiday Selected",
-        description: "This date is an official holiday/weekend.",
+        title: i18n.t("requests.toast.dayOff"),
         variant: "destructive",
       });
       return;
@@ -256,8 +252,7 @@ const isHoliday = useCallback((date: Date) => {
       !formData.reason?.trim()
     ) {
       toast({
-        title: "Missing Information",
-        description: "Please fill in all required fields.",
+        title: i18n.t("requests.toast.missing"),
         variant: "destructive",
       });
       return;
@@ -265,8 +260,7 @@ const isHoliday = useCallback((date: Date) => {
 
     if (isAfter(formData.startDate, formData.endDate)) {
       toast({
-        title: "Invalid Date Range",
-        description: "End date must be after or equal to start date.",
+        title: i18n.t("requests.toast.dateRange"),
         variant: "destructive",
       });
       return;
@@ -274,8 +268,7 @@ const isHoliday = useCallback((date: Date) => {
 
     if (numberOfDays > remainingDays) {
       toast({
-        title: "Insufficient Balance",
-        description: `You have only ${remainingDays} day(s) remaining.`,
+        title: i18n.t("requests.toast.balance", { count: Number(remainingDays) }),
         variant: "destructive",
       });
       return;
@@ -283,8 +276,7 @@ const isHoliday = useCallback((date: Date) => {
 
     if (requiresAttachment && !formData.attachment) {
       toast({
-        title: "Attachment Required",
-        description: "This leave type requires uploading a document.",
+        title: i18n.t("requests.toast.attachment"),
         variant: "destructive",
       });
       return;
@@ -294,8 +286,6 @@ const isHoliday = useCallback((date: Date) => {
 
     try {
       const formDataToSend = new FormData();
-console.log(numberOfDays);
-
       formDataToSend.append("leaveType", formData.leaveType);
       formDataToSend.append("startDate", formData.startDate.toISOString());
       formDataToSend.append("endDate", formData.endDate.toISOString());
@@ -317,8 +307,7 @@ console.log(numberOfDays);
       await createLeaveRequest(formDataToSend).unwrap();
 
       toast({
-        title: "Leave Request Submitted",
-        description: "Your leave request has been successfully submitted.",
+        title: i18n.t("requests.toast.sent"),
       });
 
       setFormData({
@@ -330,13 +319,12 @@ console.log(numberOfDays);
       });
 
       onClose();
-    } catch (error) {
+    } catch (error: any) {
       toast({
-        title: "Error",
-        description: "Failed to submit leave request.",
+        title: i18n.t("requests.toast.failed"),
+        description: error?.data?.message,
         variant: "destructive",
       });
-      console.log(error);
     } finally {
       setIsSubmitting(false);
     }

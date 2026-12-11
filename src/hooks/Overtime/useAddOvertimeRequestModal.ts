@@ -1,9 +1,9 @@
 import { useState, useMemo, useEffect } from "react";
 import { differenceInMinutes, isAfter, isBefore, isSameDay } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
-import { useCreateOvertimeRequestMutation } from "@/rtk/Overtime/overtimeRequestsApi";
+import i18n from "@/i18n";
+import { useCreateOvertimeRequestMutation, useGetMyOvertimeRequestsQuery } from "@/rtk/Overtime/overtimeRequestsApi";
 import { useGetAllOvertimeTypesQuery } from "@/rtk/Overtime/overtimeTypeApi";
-import { useGetMyOvertimeLogsQuery } from "@/rtk/Overtime/overtimeLogs";
 
 // Import Overtime types
 import type {
@@ -11,9 +11,7 @@ import type {
   IOvertimeFormState,
   IGroup,
   IUser,
-  IOvertimeLog,
 } from "@/interfaces";
-import { OvertimeLog } from "@/rtk/interfaces";
 
 export const useAddOvertimeRequestModal = ({
   isOpen,
@@ -61,10 +59,7 @@ export const useAddOvertimeRequestModal = ({
     { skip: !group?.overtimePolicy?._id },
   );
 
-  const { data: overtimeLogs } = useGetMyOvertimeLogsQuery({
-    page: 1,
-    limit: 50,
-  });
+  const { data: myOvertime } = useGetMyOvertimeRequestsQuery({ page: 1, limit: 100 });
 
   const [createOvertimeRequest] = useCreateOvertimeRequestMutation();
 
@@ -88,8 +83,7 @@ export const useAddOvertimeRequestModal = ({
 
     if (!isMimeValid || !isExtensionValid) {
       toast({
-        title: "Invalid File Type",
-        description: "Allowed formats: JPG, PNG, PDF, DOC, DOCX only.",
+        title: i18n.t("requests.toast.fileType"),
         variant: "destructive",
       });
       return false;
@@ -97,8 +91,7 @@ export const useAddOvertimeRequestModal = ({
 
     if (file.size > maxFileSize) {
       toast({
-        title: "File Too Large",
-        description: "Maximum file size is 5MB.",
+        title: i18n.t("requests.toast.fileSize"),
         variant: "destructive",
       });
       return false;
@@ -209,8 +202,7 @@ const calculateHours = (start?: string, end?: string) => {
       !formData.reason
     ) {
       toast({
-        title: "Missing Information",
-        description: "Please fill in all required fields.",
+        title: i18n.t("requests.toast.missing"),
         variant: "destructive",
       });
       return;
@@ -227,8 +219,7 @@ const calculateHours = (start?: string, end?: string) => {
 
     if (endTimeDate <= startTimeDate) {
       toast({
-        title: "Invalid Time Range",
-        description: "End time must be after start time.",
+        title: i18n.t("requests.toast.timeRange"),
         variant: "destructive",
       });
       return;
@@ -236,8 +227,7 @@ const calculateHours = (start?: string, end?: string) => {
 
     if (selectedOvertime.dailyLimit && hours > selectedOvertime.dailyLimit) {
       toast({
-        title: "Daily Limit Exceeded",
-        description: `Max hours per day: ${selectedOvertime.dailyLimit}`,
+        title: i18n.t("requests.toast.dailyLimit", { max: selectedOvertime.dailyLimit }),
         variant: "destructive",
       });
       return;
@@ -247,24 +237,25 @@ const calculateHours = (start?: string, end?: string) => {
       const startOfWeek = new Date(formData.workDate);
       startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay());
 
-      const weeklyHours =
-        overtimeLogs?.data
-          ?.filter((log: OvertimeLog) => {
-            const logDate = new Date(log.approvedAt);
-            const logUserId = log.userId._id; // Use the _id field
-            return (
-              logDate >= startOfWeek &&
-              logDate <= formData.workDate! &&
-              log.overtimeType._id === selectedOvertime._id &&
-              logUserId === user._id
-            );
-          })
-          .reduce((sum, log) => sum + log.hours, 0) || 0;
+      startOfWeek.setHours(0, 0, 0, 0);
+      const endOfWeek = new Date(startOfWeek);
+      endOfWeek.setDate(endOfWeek.getDate() + 7);
+
+      const weeklyHours = (myOvertime?.data ?? [])
+        .filter((request: any) => {
+          const date = new Date(request.workDate);
+          return (
+            request.status === "approved" &&
+            date >= startOfWeek &&
+            date < endOfWeek &&
+            (request.overtimeTypeId?._id ?? request.overtimeTypeId) === selectedOvertime._id
+          );
+        })
+        .reduce((sum: number, request: any) => sum + Number(request.hours || 0), 0);
 
       if (weeklyHours + hours > selectedOvertime.weeklyLimit) {
         toast({
-          title: "Weekly Limit Exceeded",
-          description: `Max hours per week for this overtime type: ${selectedOvertime.weeklyLimit}`,
+          title: i18n.t("requests.toast.weeklyLimit", { max: selectedOvertime.weeklyLimit }),
           variant: "destructive",
         });
         return;
@@ -273,8 +264,7 @@ const calculateHours = (start?: string, end?: string) => {
 
     if (selectedOvertime.requiresAttachment && !formData.attachment) {
       toast({
-        title: "Attachment Required",
-        description: "This overtime type requires uploading a document.",
+        title: i18n.t("requests.toast.attachment"),
         variant: "destructive",
       });
       return;
@@ -302,8 +292,7 @@ const calculateHours = (start?: string, end?: string) => {
       await createOvertimeRequest(formToSend).unwrap();
 
       toast({
-        title: "Overtime Request Submitted",
-        description: "Your overtime request has been successfully submitted.",
+        title: i18n.t("requests.toast.sent"),
       });
 
       setFormData({
@@ -317,13 +306,12 @@ const calculateHours = (start?: string, end?: string) => {
       });
 
       onClose();
-    } catch (err) {
+    } catch (err: any) {
       toast({
-        title: "Error",
-        description: "Failed to submit overtime request.",
+        title: i18n.t("requests.toast.failed"),
+        description: err?.data?.message,
         variant: "destructive",
       });
-      console.log(err);
     } finally {
       setIsSubmitting(false);
     }

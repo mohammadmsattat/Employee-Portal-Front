@@ -81,7 +81,7 @@ const Home = () => {
         />
         <LeaveCard balances={leaveBalances} className="order-3 xl:order-1" />
         <WeekCard summary={attendance.summary} className="order-4 xl:order-2" />
-        <HomeCard title={t("home.myRequests")} to="/leaves/Leaves" className="order-6 xl:order-5">
+        <HomeCard title={t("home.myRequests")} to="/requests" className="order-6 xl:order-5">
           {myRequests.length ? <RequestRows requests={myRequests.slice(0, 4)} /> : <Empty text={t("home.noRequests")} />}
         </HomeCard>
         <CalendarCard tasks={myTasks?.tasks ?? []} failed={tasksFailed} className="order-5 md:col-span-2 xl:order-6" />

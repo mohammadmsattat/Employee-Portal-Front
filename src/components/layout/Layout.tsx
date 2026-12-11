@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import AppHeader from "./header/AppHeader";
 import Bottombar from "./Bottombar";
-import RequestsTabs from "./RequestsTabs";
 import AddAdvanceRequestModal from "@/pages/Advance/AddAdvanceRequestModal";
 import AddOvertimeRequestModal from "@/pages/Overtime/RequestOvertimeModal";
 import AddLeaveRequestModal from "@/pages/Leaves/AddLeavesRequestModal";
@@ -60,7 +59,6 @@ const Layout = () => {
 
       <main className="relative min-h-screen w-full px-4 pb-28 pt-5 sm:px-6 md:px-8 md:pb-10 md:pt-8 xl:px-10">
         <div className="mx-auto max-w-[1600px]">
-          <RequestsTabs />
           <Outlet
             context={
               {

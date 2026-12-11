@@ -20,12 +20,8 @@ import { store } from "./rtk/store";
 import { ForgotPassword } from "./pages/Auth/ForgotPassword";
 import { VerifyCode } from "./pages/Auth/VerifyCode";
 import { NewPassword } from "./pages/Auth/NewPassword";
-import ManagerLeaveRequests from "./pages/Leaves/ManagerLeaveRequests";
 import PrivateRoute from "./providers/PrivateRoute";
-import LeavesPage from "./pages/Leaves/LeavesPage";
 import TasksPage from "./pages/Tasks/TasksPage";
-import OvertimePage from "./pages/Overtime/OvertimePage";
-import AdvancePage from "./pages/Advance/AdvancePage";
 import NotificationsPage from "./pages/Notifications/NotificationsPage";
 import WorkspaceDashboard from "./components/Tasks/WorkspaceDashboard";
 import GlobalDashboard from "./components/Tasks/GlobalDashboard";
@@ -33,6 +29,7 @@ import { SessionExpiredModal } from "./components/SessionExpiredModal";
 import Projects from "./components/CRM/Projects";
 import ProjectDetails from "./components/CRM/ProjectDetails";
 import Layout from "./components/layout/Layout";
+import Requests from "./pages/Requests/Requests";
 import { getSessionExpiry } from "@/rtk/session";
 
 const queryClient = new QueryClient();
@@ -43,6 +40,14 @@ const AUTH_PATHS = [
   "/verify-code",
   "/new-password",
 ];
+
+const OldRequests = ({ kind, tab }: { kind: string; tab?: string }) => {
+  const params = new URLSearchParams(useLocation().search);
+  if (tab) params.set("tab", tab);
+  params.set("kind", kind);
+
+  return <Navigate to={`/requests?${params}`} replace />;
+};
 
 const AppRoutes = () => {
   const [isSessionExpired, setIsSessionExpired] = useState(false);
@@ -95,19 +100,12 @@ const AppRoutes = () => {
         <Route element={<PrivateRoute />}>
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
-            <Route path="/leaves/Leaves" element={<LeavesPage />} />
-            <Route
-              path="/leaves/manager-leave-requests"
-              element={<ManagerLeaveRequests />}
-            />
-            <Route
-              path="/overtime/my-overtime-requests"
-              element={<OvertimePage />}
-            />
-            <Route
-              path="/advance/my-advance-requests"
-              element={<AdvancePage />}
-            />
+            <Route path="/requests" element={<Requests />} />
+            {/* the old addresses still work */}
+            <Route path="/leaves/Leaves" element={<OldRequests kind="leave" />} />
+            <Route path="/leaves/manager-leave-requests" element={<OldRequests kind="leave" tab="approvals" />} />
+            <Route path="/overtime/my-overtime-requests" element={<OldRequests kind="overtime" />} />
+            <Route path="/advance/my-advance-requests" element={<OldRequests kind="advance" />} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/attendance" element={<Attendance />} />
             <Route path="/profile" element={<Profile />} />

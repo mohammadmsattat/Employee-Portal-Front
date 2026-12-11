@@ -8,7 +8,7 @@ export default function LeaveCard({ balances, className }: { balances: LeaveBala
   const others = balances.filter((leave) => leave !== annual && leave.totalAllowed > 0);
 
   return (
-    <HomeCard title={t("home.leaveBalance")} to="/leaves/Leaves" className={className}>
+    <HomeCard title={t("home.leaveBalance")} to="/requests?kind=leave" className={className}>
       {!balances.length && <Empty text={t("home.noLeave")} />}
 
       {annual && (

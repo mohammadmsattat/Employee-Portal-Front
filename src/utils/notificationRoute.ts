@@ -19,16 +19,8 @@ export const getNotificationRoute = (
   // =========================
   // HR MODELS
   // =========================
-  if (entity.model === "LeaveRequest") {
-    return `/leaves/Leaves?highlight=${entity.id}`;
-  }
-
-  if (entity.model === "OvertimeRequest") {
-    return `/overtime/my-overtime-requests?highlight=${entity.id}`;
-  }
-
-  if (entity.model === "AdvanceRequest") {
-    return `/advance/my-advance-requests?highlight=${entity.id}`;
+  if (["LeaveRequest", "OvertimeRequest", "AdvanceRequest"].includes(entity.model)) {
+    return `/requests?highlight=${entity.id}`;
   }
 
   // =========================
