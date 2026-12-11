@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { dayKey, hoursText, shortTime } from "@/components/home/dates";
+import { Info } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { isMissingCheckOut } from "@/lib/attendanceHelpers";
 import { getDayOffCalendarRule, type DailyAttendance, type GroupSettings } from "@/lib/attendanceCalculator";
@@ -35,6 +36,7 @@ const pill = "rounded-full px-3 py-1 text-caption font-semibold";
 export const AttendanceCalendar = ({ month, details, logs, leaves, currentDate, group }: Props) => {
   const { t, i18n } = useTranslation();
   const [picked, setPicked] = useState<string | null>(null);
+  const [showHelp, setShowHelp] = useState(false);
   const timezone = group?.locationId?.timezone;
 
   const length = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
@@ -114,7 +116,7 @@ export const AttendanceCalendar = ({ month, details, logs, leaves, currentDate, 
             aria-label={[item.when.toLocaleDateString(i18n.language, { day: "numeric", month: "long" }), ...labels(item).map((label) => label.text)].join(", ")}
             onClick={() => setPicked(item.date)}
             className={cn(
-              "flex h-11 items-center justify-center rounded-2xl text-label font-semibold transition sm:h-14",
+              "flex h-11 items-center justify-center rounded-2xl text-[19px] font-semibold transition sm:h-14 sm:text-[22px]",
               item.records.length ? "bg-white text-foreground" : "text-muted-foreground",
               item.off && (item.day?.isHoliday ? colors.holiday : colors.off),
               item.leave && colors.leave,
@@ -131,14 +133,42 @@ export const AttendanceCalendar = ({ month, details, logs, leaves, currentDate, 
         ))}
       </div>
 
-      <ul className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1">
+      <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
         {legend.map(({ text, color }) => (
           <li key={text} className="flex items-center gap-1.5 text-caption text-muted-foreground">
             <span className={cn("h-3 w-3 rounded-full", color)} />
             {text}
           </li>
         ))}
+        <li>
+          <button
+            type="button"
+            aria-expanded={showHelp}
+            aria-label={t("attendance.calendar.help")}
+            onClick={() => setShowHelp(!showHelp)}
+            className={cn(
+              "flex h-9 w-9 items-center justify-center rounded-full transition",
+              showHelp ? "bg-primary text-white" : "bg-white text-primary hover:bg-primary hover:text-white",
+            )}
+          >
+            <Info className="h-5 w-5" />
+          </button>
+        </li>
       </ul>
+
+      {showHelp && (
+        <dl className="mt-3 space-y-2 rounded-3xl bg-white p-4">
+          {(["leave", "holiday", "dayOff"] as const).map((type) => (
+            <div key={type} className="flex items-start gap-2">
+              <span className={cn("mt-1 h-3 w-3 shrink-0 rounded-full", type === "dayOff" ? "bg-slate-200" : colors[type])} />
+              <div>
+                <dt className="text-label font-semibold text-foreground">{t(`attendance.calendar.${type}`)}</dt>
+                <dd className="text-label text-muted-foreground">{t(`attendance.calendar.about.${type}`)}</dd>
+              </div>
+            </div>
+          ))}
+        </dl>
+      )}
 
       {selected && (
         <div className="mt-4 space-y-3 rounded-3xl bg-white p-4" aria-live="polite">
