@@ -1,15 +1,19 @@
 // pages/attendance/components/StatusBadge.tsx
 
+import { useTranslation } from "react-i18next";
 import { CheckCircle2, AlertCircle, XCircle } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 interface StatusBadgeProps {
   isComplete: boolean;
   hasCheckIn: boolean;
+  isMissingCheckOut?: boolean;
   compact?: boolean;
 }
 
-export const StatusBadge = ({ isComplete, hasCheckIn, compact = false }: StatusBadgeProps) => {
+export const StatusBadge = ({ isComplete, hasCheckIn, isMissingCheckOut = false, compact = false }: StatusBadgeProps) => {
+  const { t } = useTranslation();
+
   const className = compact
     ? "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium"
     : "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold";
@@ -28,7 +32,9 @@ export const StatusBadge = ({ isComplete, hasCheckIn, compact = false }: StatusB
     <XCircle className={compact ? "h-2.5 w-2.5" : "h-3.5 w-3.5"} />
   );
 
-  const label = isComplete ? "Complete" : hasCheckIn ? "Partial" : "Absent";
+  const label = isMissingCheckOut
+    ? t("attendancePage.missingCheckOut")
+    : isComplete ? "Complete" : hasCheckIn ? "Partial" : "Absent";
 
   return (
     <span className={`${className} ${styles}`}>

@@ -4,13 +4,18 @@ import { ChevronDown, CalendarDays, Fingerprint, Clock } from "@/components/icon
 import { AttendanceFingerprint } from "@/interfaces/attendance";
 import { StatusBadge } from "./StatusBadge";
 import { AttendanceLogRow } from "./AttendanceLogRow";
-import { AttendanceDayGroup, getDuration } from "@/lib/attendanceHelpers";
+import {
+  AttendanceDayGroup,
+  getDuration,
+  isMissingCheckOut,
+} from "@/lib/attendanceHelpers";
 
 interface AttendanceMobileCardProps {
   group: AttendanceDayGroup;
   expandedDay: string | null;
   setExpandedDay: (day: string | null) => void;
   dateFormatter: (date: Date) => string;
+  timezone?: string;
 }
 
 export const AttendanceMobileCard = ({
@@ -18,6 +23,7 @@ export const AttendanceMobileCard = ({
   expandedDay,
   setExpandedDay,
   dateFormatter,
+  timezone,
 }: AttendanceMobileCardProps) => {
   const isExpanded = expandedDay === group.date;
   const checkInLog = group.logs.find(
@@ -60,6 +66,7 @@ export const AttendanceMobileCard = ({
               <StatusBadge
                 isComplete={isComplete}
                 hasCheckIn={hasCheckIn}
+                isMissingCheckOut={isMissingCheckOut(group.logs, timezone)}
                 compact
               />
             </div>

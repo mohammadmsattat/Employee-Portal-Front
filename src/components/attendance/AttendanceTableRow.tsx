@@ -6,13 +6,18 @@ import { ChevronDown, LogIn, LogOut, Timer, Clock } from "@/components/icons";
 import { AttendanceFingerprint } from "@/interfaces/attendance";
 import { StatusBadge } from "./StatusBadge";
 import { AttendanceLogRow } from "./AttendanceLogRow";
-import { AttendanceDayGroup, getDuration } from "@/lib/attendanceHelpers";
+import {
+  AttendanceDayGroup,
+  getDuration,
+  isMissingCheckOut,
+} from "@/lib/attendanceHelpers";
 
 interface AttendanceTableRowProps {
   group: AttendanceDayGroup;
   expandedDay: string | null;
   setExpandedDay: (day: string | null) => void;
   dateFormatter: (date: Date) => string;
+  timezone?: string;
 }
 
 export const AttendanceTableRow = ({
@@ -20,6 +25,7 @@ export const AttendanceTableRow = ({
   expandedDay,
   setExpandedDay,
   dateFormatter,
+  timezone,
 }: AttendanceTableRowProps) => {
   const isExpanded = expandedDay === group.date;
   const checkInLog = group.logs.find(
@@ -78,7 +84,11 @@ export const AttendanceTableRow = ({
           </span>
         </TableCell>
         <TableCell className="text-center">
-          <StatusBadge isComplete={isComplete} hasCheckIn={hasCheckIn} />
+          <StatusBadge
+            isComplete={isComplete}
+            hasCheckIn={hasCheckIn}
+            isMissingCheckOut={isMissingCheckOut(group.logs, timezone)}
+          />
         </TableCell>
         <TableCell className="text-center">
           <button

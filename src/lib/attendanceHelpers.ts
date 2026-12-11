@@ -80,6 +80,19 @@ export const toShiftDays = (
     .sort((a, b) => b.date.localeCompare(a.date));
 };
 
+// A check-in with no check-out after the shift limit
+export const isMissingCheckOut = (
+  logs: AttendanceFingerprint[],
+  timezone?: string,
+) => {
+  const last = logs[logs.length - 1];
+
+  return (
+    last?.type === "Check-in" &&
+    nowClock(timezone) - recordClock(last) > SHIFT_LIMIT_MINUTES
+  );
+};
+
 /* =========================================================
    Normalize Daily Fingerprints
 ========================================================= */

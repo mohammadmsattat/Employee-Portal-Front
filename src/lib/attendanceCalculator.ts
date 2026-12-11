@@ -545,7 +545,8 @@ const calculateOverlapMinutes = (
    Open Session
 ========================================================= */
 
-// Where a session with no check-out yet should end, or null
+// Where a session with no check-out yet should end. After 16 hours the
+// check-out counts as forgotten, and the session adds no hours (like payroll).
 const getOpenSessionEnd = (
   date: string,
   openCheckIn: number,
@@ -560,13 +561,7 @@ const getOpenSessionEnd = (
   const now = daysAgo * 24 * 60 + getCurrentMinutes(timezone);
 
   // Still running, including a night shift that started yesterday
-  if (date === today || (now >= openCheckIn && now - openCheckIn <= 16 * 60)) {
-    return now;
-  }
-
-  return group.attendanceType === "fixed"
-    ? toMinutes(getFixedEndTime(group))
-    : null;
+  return now >= openCheckIn && now - openCheckIn <= 16 * 60 ? now : null;
 };
 
 /* =========================================================

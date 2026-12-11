@@ -160,6 +160,7 @@
     "workedHours": "ساعات العمل"
   },
   "attendancePage": {
+    "missingCheckOut": "لم يُسجَّل الانصراف",
     "title": "الحضور",
     "subtitle": "تتبع حضورك اليومي",
     "history": "سجل الحضور",

@@ -194,6 +194,7 @@ const Attendance = () => {
                   dateFormatter={dateFormatter}
                   i18n={i18n}
                   filters={filters}
+                  timezone={attendance.groupSettings?.locationId?.timezone}
                 />
               </div>
 

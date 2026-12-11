@@ -23,6 +23,7 @@ interface AttendanceHistoryProps {
   setExpandedDay: (day: string | null) => void;
   dateFormatter: (date: Date) => string;
   i18n: any;
+  timezone?: string;
   filters: {
     filterType: FilterType;
     selectedMonth: number;
@@ -38,6 +39,7 @@ export const AttendanceHistory = ({
   setExpandedDay,
   dateFormatter,
   i18n,
+  timezone,
   filters,
 }: AttendanceHistoryProps) => {
   const { filterType, selectedMonth, selectedYear, startDate, endDate } = filters;
@@ -117,6 +119,7 @@ export const AttendanceHistory = ({
                     expandedDay={expandedDay}
                     setExpandedDay={setExpandedDay}
                     dateFormatter={dateFormatter}
+                    timezone={timezone}
                   />
                 ))}
               </TableBody>
@@ -132,6 +135,7 @@ export const AttendanceHistory = ({
                 expandedDay={expandedDay}
                 setExpandedDay={setExpandedDay}
                 dateFormatter={dateFormatter}
+                timezone={timezone}
               />
             ))}
           </div>

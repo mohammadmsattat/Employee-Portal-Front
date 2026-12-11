@@ -160,6 +160,7 @@
     "workedHours": "Worked Hours"
   },
   "attendancePage": {
+    "missingCheckOut": "Missing check-out",
     "title": "Attendance",
     "subtitle": "Track your daily attendance",
     "history": "Attendance History",
