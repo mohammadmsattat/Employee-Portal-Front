@@ -2,11 +2,15 @@
 import { useEffect, useState } from "react";
 import { useOutletContext, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Info, Plus } from "@/components/icons";
+import { Info, LeaveIcon, Plus } from "@/components/icons";
 import LoadingFull from "@/components/ui/LoadingSkeleton";
 import { Empty } from "@/components/home/HomeCard";
 import { hoursText } from "@/components/home/dates";
 import { RequestCard } from "@/components/requests/RequestCard";
+import { RequestTable, type Sort, type SortKey } from "@/components/requests/RequestTable";
+import { StatusBar } from "@/components/requests/StatusBar";
+import { FilterPill, SearchBox } from "@/components/requests/Filters";
+import { summaryLine, typeName } from "@/components/requests/requestText";
 import { RequestDetails } from "@/components/requests/RequestDetails";
 import { NewRequestModal } from "@/components/requests/NewRequestModal";
 import { LeaveBalancesModal } from "@/components/requests/LeaveBalancesModal";
@@ -16,8 +20,19 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
 const KINDS = ["all", "leave", "overtime", "advance"] as const;
-const STATUSES = ["all", "pending", "approved", "rejected"] as const;
-const STEP = 10;
+const STATUSES = ["pending", "approved", "rejected"];
+const PERIODS = ["thisMonth", "lastMonth", "thisYear"];
+const STEP = 20;
+
+/** Is the date of the request (or the day it was sent) inside the chosen period? */
+const inPeriod = (item: RequestItem, period: string) => {
+  if (period === "all") return true;
+  const date = new Date(item.from ?? item.createdAt);
+  const now = new Date();
+  if (period === "thisYear") return date.getFullYear() === now.getFullYear();
+  const month = new Date(now.getFullYear(), now.getMonth() - (period === "lastMonth" ? 1 : 0), 1);
+  return date.getFullYear() === month.getFullYear() && date.getMonth() === month.getMonth();
+};
 
 const Requests = () => {
   const { t } = useTranslation();
@@ -30,7 +45,11 @@ const Requests = () => {
   const kind = params.get("kind") ?? "all";
   const highlight = params.get("highlight");
 
-  const [status, setStatus] = useState<(typeof STATUSES)[number]>("all");
+  const [status, setStatus] = useState("all");
+  const [type, setType] = useState("all");
+  const [period, setPeriod] = useState("all");
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<Sort>(null);
   const [shown, setShown] = useState(STEP);
   const [selected, setSelected] = useState<{ id: string; approving: boolean } | null>(null);
   const [choosing, setChoosing] = useState(false);
@@ -61,9 +80,48 @@ const Requests = () => {
   const approving = tab === "approvals" && isApprover;
   const waitingForMe = approvals.filter((item) => item.canAct).length;
 
-  const list = (approving ? approvals : mine).filter(
-    (item) => (kind === "all" || item.kind === kind) && (status === "all" || item.status === status),
+  const source = approving ? approvals : mine;
+  const ofKind = source.filter((item) => kind === "all" || item.kind === kind);
+
+  // only the types that really appear in the list
+  const types = Array.from(new Map(ofKind.map((item) => [`${item.kind}:${item.typeKey}`, typeName(t, item.kind, item.typeKey)])));
+  const chosenType = types.some(([value]) => value === type) ? type : "all";
+
+  const words = search.trim().toLowerCase();
+  const matching = ofKind.filter(
+    (item) =>
+      (chosenType === "all" || `${item.kind}:${item.typeKey}` === chosenType) &&
+      inPeriod(item, period) &&
+      (!words ||
+        [item.person, item.reason, typeName(t, item.kind, item.typeKey), t(`navigation.${item.kind}`), summaryLine(t, item)]
+          .join(" ")
+          .toLowerCase()
+          .includes(words)),
   );
+
+  // the bar counts everything that matches, before one status is picked
+  const counts = Object.fromEntries(STATUSES.map((value) => [value, matching.filter((item) => item.status === value).length]));
+
+  const sortValue = (item: RequestItem, key: SortKey) =>
+    key === "who"
+      ? (approving ? item.person : typeName(t, item.kind, item.typeKey)) || ""
+      : key === "when"
+        ? item.from ?? item.createdAt
+        : key === "sent"
+          ? item.createdAt
+          : item.status;
+
+  const list = matching.filter((item) => status === "all" || item.status === status);
+  if (sort) list.sort((a, b) => sortValue(a, sort.key).localeCompare(sortValue(b, sort.key)) * (sort.ascending ? 1 : -1));
+
+  const filtered = kind !== "all" || chosenType !== "all" || status !== "all" || period !== "all" || !!search;
+  const clearFilters = () => {
+    setStatus("all");
+    setType("all");
+    setPeriod("all");
+    setSearch("");
+    update({ kind: null });
+  };
   const open = selected && (selected.approving ? approvals : mine).find((item) => item.id === selected.id);
 
   const annual = balances.find((balance) => balance.typeKey === "annual");
@@ -75,7 +133,6 @@ const Requests = () => {
   const numbers = [
     { label: t("requests.numbers.leaveLeft"), value: annual ? annual.remainingDays : "—", onOpen: () => setShowBalances(true) },
     { label: t("requests.numbers.overtime"), value: hoursText(overtimeHours) },
-    { label: t("requests.numbers.waiting"), value: mine.filter((item) => item.status === "pending").length },
   ];
 
   const send = async (item: RequestItem, action: "approve" | "reject", reason?: string) => {
@@ -88,111 +145,157 @@ const Requests = () => {
     }
   };
 
+  const openItem = (item: RequestItem) => setSelected({ id: item.id, approving });
+
+  const newButton = (
+    <button
+      type="button"
+      onClick={() => setChoosing(true)}
+      className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white shadow-[0_10px_20px_rgba(10,102,232,0.28)] transition hover:bg-portal-hover"
+    >
+      <Plus className="h-5 w-5" />
+      {t("requests.new")}
+    </button>
+  );
+
   return (
-    <div className="mx-auto max-w-3xl space-y-3 py-1 sm:space-y-4">
-      <header className="flex items-center justify-between gap-3">
+    <div className="space-y-4 py-1">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-[32px] font-light leading-tight tracking-tight text-foreground sm:text-display">{t("requests.title")}</h1>
-        <button
-          type="button"
-          onClick={() => setChoosing(true)}
-          className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white shadow-[0_10px_20px_rgba(10,102,232,0.28)] transition hover:bg-portal-hover"
-        >
-          <Plus className="h-5 w-5" />
-          {t("requests.new")}
-        </button>
+        <div className="lg:hidden">{newButton}</div>
+
+        {isApprover && (
+          <div className="grid w-full grid-cols-2 gap-1 rounded-full bg-white p-1 sm:w-auto">
+            {(["mine", "approvals"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => update({ tab: value === "mine" ? null : value })}
+                className={cn(
+                  "flex h-11 items-center justify-center gap-2 rounded-full px-6 text-label font-semibold transition",
+                  (value === "approvals") === approving ? "bg-primary text-white" : "text-muted-foreground",
+                )}
+              >
+                {t(`requests.tabs.${value}`)}
+                {value === "approvals" && waitingForMe > 0 && (
+                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-300 px-1.5 text-caption text-foreground">
+                    {waitingForMe}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
       </header>
 
-      {isApprover && (
-        <div className="grid grid-cols-2 gap-1 rounded-full bg-white p-1">
-          {(["mine", "approvals"] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => update({ tab: value === "mine" ? null : value })}
-              className={cn(
-                "flex h-11 items-center justify-center gap-2 rounded-full text-label font-semibold transition",
-                (value === "approvals") === approving ? "bg-primary text-white" : "text-muted-foreground",
-              )}
-            >
-              {t(`requests.tabs.${value}`)}
-              {value === "approvals" && waitingForMe > 0 && (
-                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1.5 text-caption text-foreground">
-                  {waitingForMe}
-                </span>
-              )}
-            </button>
-          ))}
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+        <div className="w-full xl:max-w-2xl">
+          <StatusBar counts={counts} active={status} onPick={setStatus} />
         </div>
-      )}
 
-      {!approving && (
-        <dl className="grid grid-cols-3 gap-2 sm:gap-4">
-          {numbers.map((number) => (
-            <div key={number.label} className="relative flex flex-col items-center justify-start rounded-[28px] bg-white/75 px-2 py-3 text-center sm:py-4">
-              <dt className="text-caption leading-tight text-muted-foreground">{number.label}</dt>
-              <dd className="mt-1 text-[26px] font-light leading-tight text-foreground sm:text-title">{number.value}</dd>
-              {number.onOpen && (
-                <button type="button" onClick={number.onOpen} aria-label={t("requests.balancesTitle")} className="absolute inset-0 rounded-[28px]">
-                  <Info className="absolute end-2 top-2 h-4 w-4 text-primary" />
+        {!approving && (
+          <dl className="grid grid-cols-2 gap-2 sm:flex sm:gap-3">
+            {numbers.map((number) => (
+              <div key={number.label} className="relative rounded-3xl bg-white/75 px-5 py-2 sm:min-w-[11rem]">
+                <dt className="text-caption text-muted-foreground">{number.label}</dt>
+                <dd className="text-[28px] font-light leading-tight text-foreground">{number.value}</dd>
+                {number.onOpen && (
+                  <button type="button" onClick={number.onOpen} aria-label={t("requests.balancesTitle")} className="absolute inset-0 rounded-3xl">
+                    <Info className="absolute end-3 top-2.5 h-4 w-4 text-primary" />
+                  </button>
+                )}
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+
+      <section>
+        {/* the filters sit on a tab of the panel, the button in the cut-out next to it */}
+        <div className="flex items-stretch">
+          <div className="min-w-0 flex-1 rounded-t-[32px] bg-white/75 p-3 sm:p-4">
+            <div className="flex gap-2 overflow-x-auto lg:flex-wrap lg:overflow-visible">
+              <FilterPill
+                label={t("requests.filters.request")}
+                value={kind}
+                options={KINDS.slice(1).map((value) => ({ value, label: t(`navigation.${value}`) }))}
+                onChange={(value) => {
+                  setType("all");
+                  update({ kind: value === "all" ? null : value });
+                }}
+              />
+              <FilterPill label={t("requests.filters.type")} value={chosenType} options={types.map(([value, label]) => ({ value, label }))} onChange={setType} />
+              <FilterPill
+                label={t("requests.status")}
+                value={status}
+                options={STATUSES.map((value) => ({ value, label: t(`home.status.${value}`) }))}
+                onChange={setStatus}
+              />
+              <FilterPill
+                label={t("requests.filters.period")}
+                value={period}
+                options={PERIODS.map((value) => ({ value, label: t(`requests.filters.${value}`) }))}
+                onChange={setPeriod}
+              />
+              <SearchBox value={search} onChange={setSearch} placeholder={t(approving ? "requests.filters.searchName" : "requests.filters.search")} />
+              {filtered && (
+                <button type="button" onClick={clearFilters} className="h-12 shrink-0 rounded-full px-3 text-label font-semibold text-primary">
+                  {t("requests.filters.clear")}
                 </button>
               )}
             </div>
-          ))}
-        </dl>
-      )}
+          </div>
 
-      <section className="rounded-[28px] bg-white/75 p-3 sm:p-6">
-        <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
-          {KINDS.map((value) => (
+          <div className="relative hidden shrink-0 items-center gap-2 pb-3 ps-6 lg:flex">
+            <span
+              aria-hidden
+              className="absolute bottom-0 start-0 h-6 w-6 bg-[radial-gradient(circle_at_top_right,transparent_23.5px,rgba(255,255,255,0.75)_24px)] rtl:bg-[radial-gradient(circle_at_top_left,transparent_23.5px,rgba(255,255,255,0.75)_24px)]"
+            />
             <button
-              key={value}
               type="button"
-              aria-pressed={kind === value}
-              onClick={() => update({ kind: value === "all" ? null : value })}
-              className={cn(
-                "h-10 shrink-0 rounded-full px-4 text-label font-semibold transition",
-                kind === value ? "bg-primary text-white" : "bg-white text-foreground hover:bg-secondary",
-              )}
+              onClick={() => setShowBalances(true)}
+              title={t("requests.balancesTitle")}
+              aria-label={t("requests.balancesTitle")}
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-foreground transition hover:bg-primary hover:text-white"
             >
-              {value === "all" ? t("requests.all") : t(`navigation.${value}`)}
+              <LeaveIcon className="h-5 w-5" />
             </button>
-          ))}
-          <select
-            aria-label={t("requests.status")}
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value as typeof status);
-              setShown(STEP);
-            }}
-            className="ms-auto h-10 shrink-0 rounded-full border-0 bg-white px-3 text-label font-semibold text-foreground"
-          >
-            {STATUSES.map((value) => (
-              <option key={value} value={value}>
-                {value === "all" ? t("requests.anyStatus") : t(`home.status.${value}`)}
-              </option>
-            ))}
-          </select>
+            {newButton}
+          </div>
         </div>
 
-        {list.length ? (
-          <ul className="space-y-2">
-            {list.slice(0, shown).map((item) => (
-              <RequestCard key={item.id} item={item} approving={approving} onOpen={() => setSelected({ id: item.id, approving })} />
-            ))}
-          </ul>
-        ) : (
-          <Empty text={t("requests.empty")} />
-        )}
+        <div className="rounded-b-[32px] bg-white/75 p-3 pt-0 sm:p-4 sm:pt-0 lg:rounded-se-[32px] lg:pt-4">
+          {!list.length && <Empty text={t(filtered ? "requests.filters.noMatch" : "requests.empty")} />}
 
-        {list.length > shown && (
-          <button
-            type="button"
-            onClick={() => setShown(shown + STEP)}
-            className="mx-auto mt-3 block h-10 rounded-full bg-white px-5 text-label font-semibold text-primary"
-          >
-            {t("requests.showMore")}
-          </button>
-        )}
+          {list.length > 0 && (
+            <>
+              <ul className="grid gap-2 md:grid-cols-2 lg:hidden">
+                {list.slice(0, shown).map((item) => (
+                  <RequestCard key={item.id} item={item} approving={approving} onOpen={() => openItem(item)} />
+                ))}
+              </ul>
+              <div className="hidden lg:block">
+                <RequestTable
+                  items={list.slice(0, shown)}
+                  approving={approving}
+                  sort={sort}
+                  onSort={(key) => setSort({ key, ascending: sort?.key === key ? !sort.ascending : key === "who" })}
+                  onOpen={openItem}
+                />
+              </div>
+            </>
+          )}
+
+          {list.length > shown && (
+            <button
+              type="button"
+              onClick={() => setShown(shown + STEP)}
+              className="mx-auto mt-3 block h-10 rounded-full bg-white px-5 text-label font-semibold text-primary"
+            >
+              {t("requests.showMore")}
+            </button>
+          )}
+        </div>
       </section>
 
       {open && selected && (

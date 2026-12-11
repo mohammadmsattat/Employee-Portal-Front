@@ -311,9 +311,7 @@
   "requests": {
     "title": "Requests",
     "new": "New request",
-    "all": "All",
     "status": "Status",
-    "anyStatus": "Any status",
     "review": "Review",
     "empty": "Nothing here yet",
     "showMore": "Show more",
@@ -328,8 +326,7 @@
     },
     "numbers": {
       "leaveLeft": "Leave days left",
-      "overtime": "Approved overtime",
-      "waiting": "Waiting for answer"
+      "overtime": "Approved overtime"
     },
     "about": {
       "leave": "Days off: annual, sick and others",
@@ -419,6 +416,26 @@
       }
     },
     "balancesTitle": "Leave balances",
-    "installmentsCount_one": "{{count}} installment"
+    "installmentsCount_one": "{{count}} installment",
+    "columns": {
+      "employee": "Employee",
+      "request": "Request",
+      "when": "When",
+      "amount": "How much",
+      "sent": "Sent on",
+      "waitingFor": "Waiting for"
+    },
+    "filters": {
+      "request": "Request",
+      "type": "Type",
+      "period": "Date",
+      "thisMonth": "This month",
+      "lastMonth": "Last month",
+      "thisYear": "This year",
+      "search": "Search",
+      "searchName": "Search by name",
+      "clear": "Clear",
+      "noMatch": "Nothing matches these filters"
+    }
   }
 }

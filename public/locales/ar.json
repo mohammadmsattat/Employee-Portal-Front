@@ -321,9 +321,7 @@
   "requests": {
     "title": "الطلبات",
     "new": "طلب جديد",
-    "all": "الكل",
     "status": "الحالة",
-    "anyStatus": "كل الحالات",
     "review": "مراجعة",
     "empty": "لا يوجد شيء بعد",
     "showMore": "عرض المزيد",
@@ -338,8 +336,7 @@
     },
     "numbers": {
       "leaveLeft": "أيام الإجازة المتبقية",
-      "overtime": "العمل الإضافي المعتمد",
-      "waiting": "بانتظار الرد"
+      "overtime": "العمل الإضافي المعتمد"
     },
     "about": {
       "leave": "أيام راحة: سنوية ومرضية وغيرها",
@@ -432,6 +429,26 @@
     "installmentsCount_two": "قسطان",
     "installmentsCount_few": "{{count}} أقساط",
     "installmentsCount_many": "{{count}} قسطاً",
-    "installmentsCount_other": "{{count}} قسط"
+    "installmentsCount_other": "{{count}} قسط",
+    "columns": {
+      "employee": "الموظف",
+      "request": "الطلب",
+      "when": "الموعد",
+      "amount": "المقدار",
+      "sent": "تاريخ الإرسال",
+      "waitingFor": "بانتظار"
+    },
+    "filters": {
+      "request": "الطلب",
+      "type": "النوع",
+      "period": "التاريخ",
+      "thisMonth": "هذا الشهر",
+      "lastMonth": "الشهر الماضي",
+      "thisYear": "هذه السنة",
+      "search": "بحث",
+      "searchName": "بحث بالاسم",
+      "clear": "مسح",
+      "noMatch": "لا توجد نتائج لهذه الفلاتر"
+    }
   }
 }
