@@ -61,6 +61,7 @@ export const AttendanceTableRow = ({
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
               <LogIn className="h-3 w-3" />
               {checkInLog.Time}
+              {checkInLog.dayOffset ? " +1" : ""}
             </span>
           ) : (
             <span className="text-xs text-slate-300">—</span>

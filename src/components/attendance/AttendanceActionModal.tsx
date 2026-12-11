@@ -17,7 +17,7 @@ import { AttendanceFingerprint } from "@/interfaces/attendance";
 type AttendanceActionModalProps = {
   isOpen: boolean;
   onClose: () => void;
-  lastCheckIn: { Time: string } | null;
+  lastCheckIn: { Time: string; dayOffset?: number } | null;
   lastCheckOut: { Time: string; dayOffset?: number } | null;
   workedTimeText: string;
   locationLoading: boolean;
@@ -253,7 +253,11 @@ const AttendanceActionModal: FC<AttendanceActionModalProps> = ({
       <div className="mt-4 grid grid-cols-3 gap-3">
         <InfoTile
           label={t("homePage.checkIn")}
-          value={lastCheckIn?.Time || "--"}
+          value={
+            lastCheckIn
+              ? `${lastCheckIn.Time}${lastCheckIn.dayOffset ? " +1" : ""}`
+              : "--"
+          }
         />
 
         <InfoTile

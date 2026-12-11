@@ -43,9 +43,11 @@ export const actualDate = (log: { date: string; dayOffset?: number }) =>
     .toISOString()
     .slice(0, 10);
 
-// Moves a check-out made after midnight under the day of its check-in
+// Moves a check-out made after midnight under the day of its check-in.
+// For a night shift, pass its end time: a check-in before it joins yesterday's shift.
 export const toShiftDays = (
   days: DailyFingerprintGroup[],
+  nightShiftEnd?: string,
 ): DailyFingerprintGroup[] => {
   const logs = days
     .flatMap((day) => day.records || [])
@@ -58,7 +60,13 @@ export const toShiftDays = (
     let shifted = log;
 
     if (log.type === "Check-in") {
-      open = log;
+      if (nightShiftEnd && timeToMinutes(log.Time) < timeToMinutes(nightShiftEnd)) {
+        const previous = new Date(Date.parse(log.date) - 86400000)
+          .toISOString()
+          .slice(0, 10);
+        shifted = { ...log, date: previous, dayOffset: 1 };
+      }
+      open = shifted;
     } else {
       if (
         open &&

@@ -293,14 +293,24 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
      DAILY RECORDS
   ======================================================= */
 
+  // The end of a fixed night shift (it ends on the next day)
+  const fixed = groupSettings?.fixedAttendance;
+  const nightShiftEnd =
+    groupSettings?.attendanceType === "fixed" &&
+    fixed?.startTime &&
+    fixed?.endTime &&
+    fixed.endTime < fixed.startTime
+      ? fixed.endTime
+      : undefined;
+
   const dailyRecords: DailyFingerprintGroup[] = useMemo(
     () =>
-      toShiftDays(data?.data || []).filter(
+      toShiftDays(data?.data || [], nightShiftEnd).filter(
         (day) =>
           (!startDate || day.date >= startDate) &&
           (!endDate || day.date <= endDate),
       ),
-    [data?.data, startDate, endDate],
+    [data?.data, nightShiftEnd, startDate, endDate],
   );
 
   /* =======================================================
