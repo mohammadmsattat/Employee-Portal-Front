@@ -300,6 +300,7 @@ const getCurrentMinutes = (timezone: string = DEFAULT_TIMEZONE): number => {
       timeZone: timezone,
       hour: "2-digit",
       minute: "2-digit",
+      second: "2-digit",
       hour12: false,
     });
 
@@ -311,11 +312,16 @@ const getCurrentMinutes = (timezone: string = DEFAULT_TIMEZONE): number => {
       parts.find((part) => part.type === "minute")?.value ?? 0,
     );
 
-    return hour * 60 + minute;
+    const second = Number(
+      parts.find((part) => part.type === "second")?.value ?? 0,
+    );
+
+    // seconds are kept so the live work timer can count them
+    return hour * 60 + minute + second / 60;
   } catch {
     const now = new Date();
 
-    return now.getHours() * 60 + now.getMinutes();
+    return now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
   }
 };
 

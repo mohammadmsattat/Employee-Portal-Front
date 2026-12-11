@@ -1,4 +1,5 @@
 // Today's work time with the check-in button.
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import HomeCard from "./HomeCard";
@@ -18,11 +19,22 @@ export default function AttendanceCard({ attendance, openAttendanceModal, classN
   const { t } = useTranslation();
   const { summary, mode } = attendance;
 
+  // redraw every second while checked in
+  const running = mode === "Check-out";
+  const [, setTick] = useState(0);
+
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setInterval(() => setTick((n) => n + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [running]);
+
   // this shift's hours against the hours required (a night shift started yesterday)
   const today = summary?.dailyDetails.find((day) => day.date === attendance.shiftDate);
-  const minutes = Math.round((today?.workedHours ?? 0) * 60);
-  const clock = `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-  const progress = today?.requiredHours ? Math.min(today.workedHours / today.requiredHours, 1) : 0;
+  const workedHours = (running ? attendance.getDayDetails(attendance.shiftDate)?.workedHours : today?.workedHours) ?? 0;
+  const seconds = Math.floor(workedHours * 3600 + 0.001);
+  const clock = [seconds / 3600, (seconds / 60) % 60, seconds % 60].map((n) => String(Math.floor(n)).padStart(2, "0")).join(":");
+  const progress = today?.requiredHours ? Math.min(workedHours / today.requiredHours, 1) : 0;
 
   const location = locationState(attendance);
 
@@ -38,7 +50,7 @@ export default function AttendanceCard({ attendance, openAttendanceModal, classN
           )}
         </svg>
         <div className="absolute inset-5 flex flex-col items-center justify-center rounded-full bg-white/80">
-          <span dir="ltr" className="text-[34px] font-light leading-none text-foreground">{clock}</span>
+          <span dir="ltr" className="text-[30px] font-light tabular-nums leading-none text-foreground">{clock}</span>
           <span className="mt-1 text-caption text-muted-foreground">{t("attendance.workTime")}</span>
         </div>
       </div>
