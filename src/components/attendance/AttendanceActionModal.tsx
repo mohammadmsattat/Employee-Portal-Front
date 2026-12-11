@@ -18,7 +18,7 @@ type AttendanceActionModalProps = {
   isOpen: boolean;
   onClose: () => void;
   lastCheckIn: { Time: string } | null;
-  lastCheckOut: { Time: string } | null;
+  lastCheckOut: { Time: string; dayOffset?: number } | null;
   workedTimeText: string;
   locationLoading: boolean;
   currentLocation: unknown;
@@ -258,7 +258,11 @@ const AttendanceActionModal: FC<AttendanceActionModalProps> = ({
 
         <InfoTile
           label={t("homePage.checkOut")}
-          value={lastCheckOut?.Time || "--"}
+          value={
+            lastCheckOut
+              ? `${lastCheckOut.Time}${lastCheckOut.dayOffset ? " +1" : ""}`
+              : "--"
+          }
         />
 
         <InfoTile
@@ -314,6 +318,7 @@ const AttendanceActionModal: FC<AttendanceActionModalProps> = ({
 
               <span className="text-sm font-black text-slate-950">
                 {record.Time}
+                {record.dayOffset ? " +1" : ""}
               </span>
             </div>
           );

@@ -13,6 +13,7 @@ import {
 import { cn } from "@/lib/utils";
 import PortalCard from "@/components/portal/PortalCard";
 import { AttendanceFingerprint } from "@/interfaces/attendance";
+import { recordMinutes } from "@/lib/attendanceHelpers";
 
 interface TodayTimelineCardProps {
   dateFormatter: (date: Date) => string;
@@ -25,7 +26,9 @@ export const TodayTimelineCard = ({
   todayLogs = [],
   calculateWorkingHours,
 }: TodayTimelineCardProps) => {
-  const sortedLogs = [...todayLogs].sort((a, b) => a.Time.localeCompare(b.Time));
+  const sortedLogs = [...todayLogs].sort(
+    (a, b) => recordMinutes(a) - recordMinutes(b),
+  );
   const totalLogs = sortedLogs.length;
 
   const hasCheckIn = sortedLogs.some((l) => l.type === "Check-in");
@@ -138,6 +141,7 @@ export const TodayTimelineCard = ({
                           </div>
                           <span className="text-xs font-medium text-slate-600 tabular-nums">
                             {record.Time}
+                            {record.dayOffset ? " +1" : ""}
                           </span>
                         </div>
 

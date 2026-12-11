@@ -13,9 +13,16 @@ import {
 
 import { useGetMyGroupQuery } from "@/rtk/Auth/AuthApi";
 import { useToast } from "@/hooks/use-toast";
-import { format } from "date-fns";
+import { addDays, format, parseISO } from "date-fns";
 import { useGetMyLeaveRequestsQuery } from "@/rtk/leaves/leaveRequestsApi";
-import { getTodayDate } from "@/lib/attendanceHelpers";
+import {
+  getTodayDate,
+  toShiftDays,
+  recordClock,
+  nowClock,
+  actualDate,
+  SHIFT_LIMIT_MINUTES,
+} from "@/lib/attendanceHelpers";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -50,6 +57,7 @@ const normalizeFingerprintRecords = (
     companyId: record.companyId,
     date: record.date,
     Time: record.Time,
+    dayOffset: record.dayOffset,
     type: record.type as "Check-in" | "Check-out",
     latitude: record.latitude,
     longitude: record.longitude,
@@ -267,13 +275,13 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
      FETCH ATTENDANCE
   ======================================================= */
 
-  const queryArgs = useMemo(
-    () => ({
-      startDate,
-      endDate,
-    }),
-    [startDate, endDate],
-  );
+  // One extra day on each side, so night shifts at the edges stay complete
+  const queryArgs = useMemo(() => {
+    const shift = (date: string | undefined, days: number) =>
+      date && format(addDays(parseISO(date), days), "yyyy-MM-dd");
+
+    return { startDate: shift(startDate, -1), endDate: shift(endDate, 1) };
+  }, [startDate, endDate]);
 
   const { data, isLoading, isFetching } =
     useGetMyDailyFingerprintsQuery(queryArgs);
@@ -286,8 +294,13 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
   ======================================================= */
 
   const dailyRecords: DailyFingerprintGroup[] = useMemo(
-    () => data?.data || [],
-    [data?.data],
+    () =>
+      toShiftDays(data?.data || []).filter(
+        (day) =>
+          (!startDate || day.date >= startDate) &&
+          (!endDate || day.date <= endDate),
+      ),
+    [data?.data, startDate, endDate],
   );
 
   /* =======================================================
@@ -367,19 +380,6 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
   }, [groupSettings]);
 
   /* =======================================================
-     TODAY RECORDS
-  ======================================================= */
-
-  const todayRecords: AttendanceFingerprint[] = useMemo(() => {
-    const today =
-      dailyRecords.find((day) => day?.date === todayDate)?.records || [];
-
-    return [...today].sort((a, b) =>
-      (a?.Time || "").localeCompare(b?.Time || ""),
-    );
-  }, [dailyRecords, todayDate]);
-
-  /* =======================================================
      LOCAL LAST ACTION
   ======================================================= */
 
@@ -388,37 +388,74 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
     type: FingerprintType;
   } | null>(null);
 
+  // The server's answer replaces the optimistic one
+  useEffect(() => {
+    setLocalLastAction(null);
+  }, [data]);
+
   /* =======================================================
-     SERVER LAST RECORD
+     LAST RECORD (a night shift may have started yesterday)
   ======================================================= */
 
-  const lastServerRecord = useMemo(() => {
-    return todayRecords[todayRecords.length - 1];
-  }, [todayRecords]);
+  const lastServerRecord = useMemo(
+    () =>
+      records.reduce<AttendanceFingerprint | undefined>(
+        (last, record) =>
+          !last || recordClock(record) > recordClock(last) ? record : last,
+        undefined,
+      ),
+    [records],
+  );
+
+  const recentRecord =
+    lastServerRecord &&
+    nowClock(groupSettings?.locationId?.timezone) -
+      recordClock(lastServerRecord) <=
+      SHIFT_LIMIT_MINUTES
+      ? lastServerRecord
+      : undefined;
+
+  /* =======================================================
+     TODAY RECORDS
+  ======================================================= */
+
+  // The running shift, or the one that ended this morning, else today
+  const shiftDate = useMemo(() => {
+    if (recentRecord?.type === "Check-in") return recentRecord.date;
+
+    if (
+      !dailyRecords.some((day) => day.date === todayDate) &&
+      lastServerRecord &&
+      actualDate(lastServerRecord) === todayDate
+    ) {
+      return lastServerRecord.date;
+    }
+
+    return todayDate;
+  }, [recentRecord, lastServerRecord, dailyRecords, todayDate]);
+
+  const todayRecords: AttendanceFingerprint[] = useMemo(() => {
+    const today =
+      dailyRecords.find((day) => day?.date === shiftDate)?.records || [];
+
+    return [...today].sort((a, b) => recordClock(a) - recordClock(b));
+  }, [dailyRecords, shiftDate]);
 
   /* =======================================================
      EFFECTIVE LAST TYPE
   ======================================================= */
 
-  const localLastType = useMemo(() => {
-    if (localLastAction?.date !== todayDate) {
-      return null;
-    }
+  const localLastType =
+    localLastAction?.date === todayDate ? localLastAction.type : null;
 
-    return localLastAction.type;
-  }, [localLastAction, todayDate]);
-
-  const effectiveLastType = useMemo(() => {
-    return localLastType ?? lastServerRecord?.type ?? null;
-  }, [localLastType, lastServerRecord]);
+  const effectiveLastType = localLastType ?? recentRecord?.type ?? null;
 
   /* =======================================================
      NEXT ACTION
   ======================================================= */
 
-  const nextAction: FingerprintType = useMemo(() => {
-    return effectiveLastType === "Check-in" ? "Check-out" : "Check-in";
-  }, [effectiveLastType]);
+  const nextAction: FingerprintType =
+    effectiveLastType === "Check-in" ? "Check-out" : "Check-in";
 
   /* =======================================================
      LAST CHECK IN
@@ -450,7 +487,7 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
     }
 
     const todayDetails = summary?.dailyDetails.find(
-      (day) => day.date === todayDate,
+      (day) => day.date === shiftDate,
     );
 
     if (!todayDetails) {
@@ -468,7 +505,7 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
     const minutes = totalMinutes % 60;
 
     return `${hours}h ${minutes}m`;
-  }, [summary, todayDate, groupSettings]);
+  }, [summary, shiftDate, groupSettings]);
 
   /* =======================================================
      DISTANCE

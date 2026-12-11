@@ -94,6 +94,7 @@ export interface FingerprintRecord {
 
   date: string;
   Time: string;
+  dayOffset?: number;
 
   type: "Check-in" | "Check-out";
 
@@ -203,6 +204,10 @@ const toMinutes = (time?: string): number => {
 
   return hours * 60 + minutes;
 };
+
+// A check-out after midnight counts past 24:00 on the shift's day
+const minutesOfRecord = (record: FingerprintRecord): number =>
+  toMinutes(record.Time) + (record.dayOffset ?? 0) * 24 * 60;
 
 const minutesToHours = (minutes: number): number => {
   return minutes / 60;
@@ -537,6 +542,34 @@ const calculateOverlapMinutes = (
 };
 
 /* =========================================================
+   Open Session
+========================================================= */
+
+// Where a session with no check-out yet should end, or null
+const getOpenSessionEnd = (
+  date: string,
+  openCheckIn: number,
+  group: GroupSettings,
+): number | null => {
+  const timezone = group.locationId?.timezone || DEFAULT_TIMEZONE;
+
+  const today = getTodayDate(timezone);
+
+  const daysAgo = (Date.parse(today) - Date.parse(date)) / 86400000;
+
+  const now = daysAgo * 24 * 60 + getCurrentMinutes(timezone);
+
+  // Still running, including a night shift that started yesterday
+  if (date === today || (now >= openCheckIn && now - openCheckIn <= 16 * 60)) {
+    return now;
+  }
+
+  return group.attendanceType === "fixed"
+    ? toMinutes(getFixedEndTime(group))
+    : null;
+};
+
+/* =========================================================
    Worked Minutes
 ========================================================= */
 
@@ -550,12 +583,8 @@ const calculateWorkedMinutes = (
   }
 
   const sortedRecords = [...records].sort(
-    (a, b) => toMinutes(a.Time) - toMinutes(b.Time),
+    (a, b) => minutesOfRecord(a) - minutesOfRecord(b),
   );
-
-  const timezone = group.locationId?.timezone || DEFAULT_TIMEZONE;
-
-  const today = getTodayDate(timezone);
 
   let workedMinutes = 0;
 
@@ -565,7 +594,7 @@ const calculateWorkedMinutes = (
    * Calculate check-in / check-out sessions.
    */
   for (const record of sortedRecords) {
-    const recordMinutes = toMinutes(record.Time);
+    const recordMinutes = minutesOfRecord(record);
 
     if (record.type === "Check-in") {
       if (openCheckIn === null) {
@@ -590,13 +619,7 @@ const calculateWorkedMinutes = (
    * Open session.
    */
   if (openCheckIn !== null) {
-    let endMinutes: number | null = null;
-
-    if (date === today) {
-      endMinutes = getCurrentMinutes(timezone);
-    } else if (group.attendanceType === "fixed") {
-      endMinutes = toMinutes(getFixedEndTime(group));
-    }
+    const endMinutes = getOpenSessionEnd(date, openCheckIn, group);
 
     if (endMinutes !== null && endMinutes > openCheckIn) {
       workedMinutes += endMinutes - openCheckIn;
@@ -622,7 +645,7 @@ const calculateWorkedMinutes = (
       let sessionStart: number | null = null;
 
       for (const record of sortedRecords) {
-        const time = toMinutes(record.Time);
+        const time = minutesOfRecord(record);
 
         if (record.type === "Check-in") {
           if (sessionStart === null) {
@@ -654,13 +677,7 @@ const calculateWorkedMinutes = (
        * Still-open session.
        */
       if (sessionStart !== null) {
-        let sessionEnd: number | null = null;
-
-        if (date === today) {
-          sessionEnd = getCurrentMinutes(timezone);
-        } else if (group.attendanceType === "fixed") {
-          sessionEnd = toMinutes(getFixedEndTime(group));
-        }
+        const sessionEnd = getOpenSessionEnd(date, sessionStart, group);
 
         if (sessionEnd !== null && sessionEnd > sessionStart) {
           const sessionMinutes = sessionEnd - sessionStart;
@@ -737,7 +754,7 @@ const processDailyRecords = (
   group: GroupSettings,
 ): DailyAttendance => {
   const sortedRecords = [...records].sort(
-    (a, b) => toMinutes(a.Time) - toMinutes(b.Time),
+    (a, b) => minutesOfRecord(a) - minutesOfRecord(b),
   );
 
   const workingDay = isWorkingDay(date, group);

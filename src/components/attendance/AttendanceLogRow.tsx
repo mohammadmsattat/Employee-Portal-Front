@@ -31,6 +31,7 @@ export const AttendanceLogRow = ({ record, compact = false }: AttendanceLogRowPr
       <div className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 px-3 py-2 font-semibold text-slate-900">
         <Timer className="h-4 w-4 text-slate-500" />
         {record.Time}
+        {record.dayOffset ? " +1" : ""}
       </div>
     </div>
   );
