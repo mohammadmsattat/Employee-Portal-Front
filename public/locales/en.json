@@ -342,7 +342,8 @@
       "byStatus": "Tasks by status",
       "tasks": "Tasks",
       "noPeople": "No one is assigned yet",
-      "all": "All tasks"
+      "all": "All tasks",
+      "clear": "Show all"
     }
   },
   "auth": {

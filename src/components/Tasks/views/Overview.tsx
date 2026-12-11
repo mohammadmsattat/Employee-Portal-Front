@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { AlertTriangle, ArrowLeft, CalendarDays, CheckCircle2, ListTodo } from "@/components/icons";
@@ -48,7 +48,32 @@ const CARDS: { key: Filter; icon: any; tone: string }[] = [
   { key: "done", icon: CheckCircle2, tone: "bg-emerald-50 text-emerald-600" },
 ];
 
-/** Numbers for one workspace or folder. Every number opens the tasks behind it. */
+type Pick = { type: "card" | "person" | "status"; value: string } | null;
+
+const countPeople = (tasks: any[], time: { user: any; seconds: number }[]) => {
+  const rows = new Map<string, { user: any; open: number; overdue: number; week: number; done: number; total: number; seconds: number }>();
+  const row = (user: any) => {
+    if (!rows.has(user._id)) rows.set(user._id, { user, open: 0, overdue: 0, week: 0, done: 0, total: 0, seconds: 0 });
+    return rows.get(user._id);
+  };
+  tasks.forEach((task) =>
+    task.assignedTo?.forEach((user) => {
+      const person = row(user);
+      person.total += 1;
+      if (matches.open(task)) person.open += 1;
+      if (matches.overdue(task)) person.overdue += 1;
+      if (matches.week(task)) person.week += 1;
+      if (matches.done(task)) person.done += 1;
+    }),
+  );
+  time.forEach(({ user, seconds }) => (row(user).seconds += seconds));
+  return [...rows.values()];
+};
+
+/**
+ * Numbers for one workspace or folder. A card, a person or a chart status can be picked, one at a time.
+ * The pick filters everything else; the part it was picked from keeps showing all, so another can be chosen.
+ */
 const Overview = ({
   name,
   subtitle,
@@ -57,41 +82,51 @@ const Overview = ({
   ...views
 }: TaskViewProps & { name: string; subtitle: string; time: { user: any; seconds: number }[]; onBack: () => void }) => {
   const { t } = useTranslation();
-  const [filter, setFilter] = useState<Filter | "">("");
-  const [personId, setPersonId] = useState("");
+  const [pick, setPick] = useState<Pick>(null);
+  const isPicked = (type: string, value: string) => pick?.type === type && pick.value === value;
+  const toggle = (type: NonNullable<Pick>["type"], value: string) => setPick(isPicked(type, value) ? null : { type, value });
 
-  const people = useMemo(() => {
-    const rows = new Map<string, { user: any; open: number; overdue: number; week: number; done: number; seconds: number }>();
-    const row = (user: any) => {
-      if (!rows.has(user._id)) rows.set(user._id, { user, open: 0, overdue: 0, week: 0, done: 0, seconds: 0 });
-      return rows.get(user._id);
-    };
-    views.tasks.forEach((task) =>
-      task.assignedTo?.forEach((user) => {
-        const person = row(user);
-        if (matches.open(task)) person.open += 1;
-        if (matches.overdue(task)) person.overdue += 1;
-        if (matches.week(task)) person.week += 1;
-        if (matches.done(task)) person.done += 1;
-      }),
-    );
-    time.forEach(({ user, seconds }) => (row(user).seconds += seconds));
-    return [...rows.values()].sort((a, b) => b.overdue - a.overdue || b.open - a.open);
-  }, [views.tasks, time]);
+  const shown = views.tasks.filter((task) => {
+    if (!pick) return true;
+    if (pick.type === "card") return matches[pick.value as Filter](task);
+    if (pick.type === "status") return task.status === pick.value;
+    return task.assignedTo?.some((p) => p._id === pick.value);
+  });
+  const sourceOf = (type: string) => (pick?.type === type ? views.tasks : shown);
 
-  const ofPerson = (task: any) => !personId || task.assignedTo?.some((p) => p._id === personId);
-  // The picked card narrows the chart, the people and the list below
-  const shown = views.tasks.filter((task) => (!filter || matches[filter](task)) && ofPerson(task));
-  const listed = filter ? people.filter((row) => row[filter] > 0 || row.user._id === personId).sort((a, b) => b[filter] - a[filter]) : people;
-  const active = (key: string) => (key === filter ? "rounded-lg bg-blue-50 py-1 text-primary" : "");
+  const card = pick?.type === "card" ? (pick.value as Filter) : null;
+  const status = pick?.type === "status" ? pick.value : null;
+
+  const everyone = countPeople(views.tasks, time);
+  const filtered = !pick || pick.type === "person" ? everyone : countPeople(shown, []).map((row) => ({ ...row, seconds: everyone.find((p) => p.user._id === row.user._id)?.seconds || 0 }));
+  const listed = filtered.sort((a, b) =>
+    card ? b[card] - a[card] : status ? b.total - a.total : b.overdue - a.overdue || b.open - a.open,
+  );
+
   const byStatus = Object.keys(STATUS_COLORS)
-    .map((status) => ({
-      status,
-      name: t(`tasks.statuses.${status}`),
-      value: shown.filter((task) => task.status === status).length,
+    .map((key) => ({
+      status: key,
+      name: t(`tasks.statuses.${key}`),
+      value: sourceOf("status").filter((task) => task.status === key).length,
     }))
     .filter((item) => item.value > 0);
-  const columns = "grid grid-cols-[minmax(0,1fr)_repeat(5,minmax(40px,76px))] items-center gap-2";
+
+  // A status has its own single column, as the four others would not add up to it
+  const keys = status ? ["total"] : ["open", "overdue", "week", "done"];
+  const columns = cn(
+    "grid items-center gap-2",
+    status ? "grid-cols-[minmax(0,1fr)_repeat(2,minmax(64px,110px))]" : "grid-cols-[minmax(0,1fr)_repeat(5,minmax(40px,76px))]",
+  );
+  const active = (key: string) => (key === card || key === "total" ? "rounded-lg bg-blue-50 py-1 text-primary" : "");
+  const label = (key: string) => (key === "total" ? t(`tasks.statuses.${status}`) : t(`tasks.overview.short.${key}`));
+
+  const title = card
+    ? t(`tasks.overview.${card}`)
+    : status
+      ? t(`tasks.statuses.${status}`)
+      : pick
+        ? everyone.find((row) => row.user._id === pick.value)?.user.fullName
+        : t("tasks.overview.all");
 
   return (
     <div className="space-y-4">
@@ -117,18 +152,18 @@ const Overview = ({
           <button
             key={key}
             type="button"
-            aria-pressed={filter === key}
-            onClick={() => setFilter(filter === key ? "" : key)}
+            aria-pressed={isPicked("card", key)}
+            onClick={() => toggle("card", key)}
             className={cn(
               "rounded-3xl border bg-white p-4 text-start transition hover:shadow-md",
-              filter === key ? "border-primary ring-1 ring-primary" : "border-slate-200",
+              isPicked("card", key) ? "border-primary ring-1 ring-primary" : "border-slate-200",
             )}
           >
             <span className={cn("flex h-9 w-9 items-center justify-center rounded-2xl", tone)}>
               <Icon className="h-4 w-4" />
             </span>
             <span className="mt-3 block text-3xl font-bold text-slate-900">
-              {views.tasks.filter((task) => matches[key](task) && ofPerson(task)).length}
+              {sourceOf("card").filter(matches[key]).length}
             </span>
             <span className="text-sm text-slate-500">{t(`tasks.overview.${key}`)}</span>
           </button>
@@ -143,9 +178,19 @@ const Overview = ({
               <div className="relative min-h-0 flex-1">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-                    <Pie data={byStatus} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="90%" paddingAngle={3} stroke="none">
+                    <Pie
+                      data={byStatus}
+                      dataKey="value"
+                      nameKey="name"
+                      innerRadius="62%"
+                      outerRadius="90%"
+                      paddingAngle={3}
+                      stroke="none"
+                      className="cursor-pointer outline-none"
+                      onClick={(_, index) => toggle("status", byStatus[index].status)}
+                    >
                       {byStatus.map((item) => (
-                        <Cell key={item.status} fill={STATUS_COLORS[item.status]} />
+                        <Cell key={item.status} fill={STATUS_COLORS[item.status]} fillOpacity={status && status !== item.status ? 0.3 : 1} />
                       ))}
                     </Pie>
                     <Tooltip contentStyle={{ borderRadius: 12, border: "none", boxShadow: "0 4px 12px rgba(0,0,0,0.12)" }} />
@@ -156,11 +201,18 @@ const Overview = ({
                   <span className="text-xs text-slate-400">{t("tasks.overview.tasks")}</span>
                 </div>
               </div>
-              <ul className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-slate-600">
+              <ul className="flex flex-wrap justify-center gap-1 text-xs text-slate-600">
                 {byStatus.map((item) => (
-                  <li key={item.status} className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: STATUS_COLORS[item.status] }} />
-                    {item.name} <b className="text-slate-900">{item.value}</b>
+                  <li key={item.status}>
+                    <button
+                      type="button"
+                      aria-pressed={status === item.status}
+                      onClick={() => toggle("status", item.status)}
+                      className={cn("flex items-center gap-1.5 rounded-full px-2 py-1", status === item.status ? "bg-blue-50 text-primary" : "hover:bg-slate-50")}
+                    >
+                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: STATUS_COLORS[item.status] }} />
+                      {item.name} <b className="text-slate-900">{item.value}</b>
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -171,12 +223,12 @@ const Overview = ({
         </section>
 
         <section className="h-[340px] overflow-auto rounded-3xl border border-slate-200 bg-white px-3 pb-3">
-          <div className="min-w-[460px]">
+          <div className={status ? "" : "min-w-[460px]"}>
             <div className={cn(columns, "sticky top-0 z-10 bg-white px-2 pb-2 pt-4 text-[11px] font-semibold uppercase text-slate-400")}>
               <span>{t("tasks.overview.person")}</span>
-              {["open", "overdue", "week", "done", "time"].map((key) => (
+              {[...keys, "time"].map((key) => (
                 <span key={key} className={cn("text-center", active(key))}>
-                  {t(`tasks.overview.short.${key}`)}
+                  {label(key)}
                 </span>
               ))}
             </div>
@@ -184,9 +236,9 @@ const Overview = ({
               <button
                 key={row.user._id}
                 type="button"
-                aria-pressed={personId === row.user._id}
-                onClick={() => setPersonId(personId === row.user._id ? "" : row.user._id)}
-                className={cn(columns, "w-full rounded-2xl px-2 py-2 text-start text-sm", personId === row.user._id ? "bg-blue-50" : "hover:bg-slate-50")}
+                aria-pressed={isPicked("person", row.user._id)}
+                onClick={() => toggle("person", row.user._id)}
+                className={cn(columns, "w-full rounded-2xl px-2 py-2 text-start text-sm", isPicked("person", row.user._id) ? "bg-blue-50" : "hover:bg-slate-50")}
               >
                 <span className="flex min-w-0 items-center gap-2">
                   <PersonAvatar name={row.user.fullName} image={row.user.profileImage} className="h-8 w-8 text-[11px]" />
@@ -194,10 +246,18 @@ const Overview = ({
                     <bdi>{row.user.fullName}</bdi>
                   </span>
                 </span>
-                <span className={cn("text-center font-semibold text-slate-800", active("open"))}>{row.open}</span>
-                <span className={cn("text-center font-semibold", row.overdue ? "text-red-600" : "text-slate-300", active("overdue"))}>{row.overdue}</span>
-                <span className={cn("text-center font-semibold text-slate-800", active("week"))}>{row.week}</span>
-                <span className={cn("text-center font-semibold text-slate-800", active("done"))}>{row.done}</span>
+                {keys.map((key) => (
+                  <span
+                    key={key}
+                    className={cn(
+                      "text-center font-semibold text-slate-800",
+                      key === "overdue" && (row.overdue ? "text-red-600" : "text-slate-300"),
+                      active(key),
+                    )}
+                  >
+                    {row[key]}
+                  </span>
+                ))}
                 <span className="text-center text-slate-600">{row.seconds ? formatSpent(row.seconds, t) : "—"}</span>
               </button>
             ))}
@@ -206,9 +266,16 @@ const Overview = ({
         </section>
       </div>
 
-      <h2 className="text-sm font-bold text-slate-800">
-        {t(`tasks.overview.${filter || "all"}`)} ({shown.length})
-      </h2>
+      <div className="flex items-center gap-2">
+        <h2 className="text-sm font-bold text-slate-800">
+          <bdi>{title}</bdi> ({shown.length})
+        </h2>
+        {pick && (
+          <button type="button" onClick={() => setPick(null)} className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-primary hover:bg-blue-100">
+            {t("tasks.overview.clear")}
+          </button>
+        )}
+      </div>
       {shown.length ? (
         <ListView {...views} tasks={shown} showPlace />
       ) : (
