@@ -3,13 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   BarChart3,
-  Building2,
   Check,
   ChevronRight,
   Folder,
   FolderOpen,
   FolderPlus,
   Inbox,
+  Layers,
   ListChecks,
   ListTodo,
   MoreHorizontal,
@@ -37,7 +37,14 @@ import {
 } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
-const COLORS = ["bg-blue-600", "bg-emerald-600", "bg-violet-600", "bg-amber-600", "bg-rose-600", "bg-cyan-600"];
+const COLORS = [
+  "bg-blue-50 text-blue-600",
+  "bg-emerald-50 text-emerald-600",
+  "bg-violet-50 text-violet-600",
+  "bg-amber-50 text-amber-600",
+  "bg-rose-50 text-rose-600",
+  "bg-cyan-50 text-cyan-600",
+];
 
 const colorOf = (id = "") =>
   COLORS[[...String(id)].reduce((sum, char) => sum + char.charCodeAt(0), 0) % COLORS.length];
@@ -46,7 +53,7 @@ type Action = { key: string; icon: any; run: () => void; danger?: boolean } | fa
 
 /** The "…" menu of a workspace, folder or list. Hidden when there is nothing to do. */
 const RowMenu = ({ actions, light }: { actions: Action[]; light?: boolean }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const items = actions.filter(Boolean) as Exclude<Action, false>[];
   // Keep the empty slot so names and arrows stay in one line down the menu
@@ -66,7 +73,7 @@ const RowMenu = ({ actions, light }: { actions: Action[]; light?: boolean }) => 
           <MoreHorizontal className="h-4 w-4" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="z-[70] w-52 rounded-2xl p-1.5">
+      <PopoverContent align={i18n.dir() === "rtl" ? "start" : "end"} className="z-[70] w-52 rounded-2xl p-1.5">
         {items.map(({ key, icon: Icon, run, danger }) => (
           <button
             key={key}
@@ -135,11 +142,10 @@ const Row = ({ icon, name, indent, open, active, strong, onClick, menu }: {
     <button type="button" onClick={onClick} aria-expanded={open} aria-current={active} className="flex h-full min-w-0 flex-1 items-center gap-2.5 ps-1.5 text-start">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center">{icon}</span>
       <span
-        dir="auto"
         title={name}
         className={cn("min-w-0 flex-1 truncate text-start text-sm", strong ? "font-bold" : "font-medium", !active && (strong ? "text-slate-900" : "text-slate-600"))}
       >
-        {name}
+        <bdi>{name}</bdi>
       </span>
       <span className="flex w-4 shrink-0 justify-center">
         {open !== undefined && <ChevronRight className={cn("h-4 w-4 text-slate-400 transition-transform", open ? "rotate-90" : "rtl:rotate-180")} />}
@@ -176,15 +182,30 @@ const WorkspaceTree = ({ mine, onShowMine, loading, error, plain, workspaceTree,
   const { user } = useTopbar();
   const { handleRename } = useFolderSidebarController({ refetchTree });
 
-  // Everything starts open; the user closes what they do not need
-  const [closed, setClosed] = useState<Record<string, boolean>>({});
   const [renaming, setRenaming] = useState<string | null>(null);
-  const toggle = (id: string) => setClosed((all) => ({ ...all, [id]: !all[id] }));
 
   const rename = (id: string, type: "workspace" | "folder" | "list", name: string, workspaceId?: string, folderId?: string) =>
     handleRename({ id, type, name, workspaceId, folderId, cancelRename: () => setRenaming(null) });
 
   const workspaces: any[] = workspaceTree?.data || [];
+
+  // One workspace and one folder are open at a time. Until the user picks,
+  // that is where the selected list is, otherwise the first one.
+  const [pickedWorkspace, setPickedWorkspace] = useState<string | null>();
+  const [pickedFolder, setPickedFolder] = useState<string | null>();
+
+  const holds = (folder: any) => folder.lists?.some((list) => list._id === activeListId);
+  const currentWorkspace = workspaces.find((w) => w.folders?.some(holds)) || workspaces[0];
+  const openWorkspaceId = pickedWorkspace === undefined ? currentWorkspace?._id : pickedWorkspace;
+  const openFolders: any[] = workspaces.find((w) => w._id === openWorkspaceId)?.folders || [];
+  const defaultFolderId = (openFolders.find(holds) || openFolders[0])?._id;
+  const openFolderId = pickedFolder === undefined ? defaultFolderId : pickedFolder;
+
+  const toggleWorkspace = (id: string) => {
+    setPickedWorkspace(openWorkspaceId === id ? null : id);
+    setPickedFolder(undefined);
+  };
+  const toggleFolder = (id: string) => setPickedFolder(openFolderId === id ? null : id);
 
   const row = (id: string, type: "workspace" | "folder" | "list", name: string, content: ReactNode, workspaceId?: string, folderId?: string) =>
     renaming === id ? (
@@ -228,7 +249,7 @@ const WorkspaceTree = ({ mine, onShowMine, loading, error, plain, workspaceTree,
 
       {workspaces.map((workspace) => {
         const workspaceRole = workspace.role || workspace.workspaceRole || null;
-        const workspaceOpen = !closed[workspace._id];
+        const workspaceOpen = openWorkspaceId === workspace._id;
 
         return (
           <div key={workspace._id} className="py-0.5">
@@ -240,10 +261,10 @@ const WorkspaceTree = ({ mine, onShowMine, loading, error, plain, workspaceTree,
                 strong
                 open={workspaceOpen}
                 name={workspace.name}
-                onClick={() => toggle(workspace._id)}
+                onClick={() => toggleWorkspace(workspace._id)}
                 icon={
-                  <span className={cn("flex h-8 w-8 items-center justify-center rounded-xl text-white", colorOf(workspace._id))}>
-                    <Building2 className="h-4 w-4" />
+                  <span className={cn("flex h-6 w-6 items-center justify-center rounded-lg", colorOf(workspace._id))}>
+                    <Layers className="h-3.5 w-3.5" />
                   </span>
                 }
                 menu={
@@ -264,7 +285,7 @@ const WorkspaceTree = ({ mine, onShowMine, loading, error, plain, workspaceTree,
               workspace.folders?.map((folder) => {
                 const folderRole = folder.role || folder.folderRole || null;
                 const roles = { workspaceRole, folderRole };
-                const folderOpen = !closed[folder._id];
+                const folderOpen = openFolderId === folder._id;
                 const FolderIcon = folderOpen ? FolderOpen : Folder;
 
                 return (
@@ -277,7 +298,7 @@ const WorkspaceTree = ({ mine, onShowMine, loading, error, plain, workspaceTree,
                         indent="ps-3"
                         open={folderOpen}
                         name={folder.name}
-                        onClick={() => toggle(folder._id)}
+                        onClick={() => toggleFolder(folder._id)}
                         icon={<FolderIcon className="h-5 w-5 fill-amber-100 text-amber-500" />}
                         menu={
                           <RowMenu

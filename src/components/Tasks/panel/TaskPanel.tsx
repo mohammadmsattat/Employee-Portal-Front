@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlignLeft, ArrowLeft, Check, ListTodo, Plus, Trash2, X } from "@/components/icons";
+import { AlignLeft, ArrowLeft, Check, Clock3, ListTodo, Plus, Trash2, X } from "@/components/icons";
 import StatusDropdown from "@/components/Tasks/StatusDropdown";
 import PriorityDropdown from "@/components/Tasks/PriorityDropdown";
 import AttachmentSection from "@/components/Tasks/Attachments/AttachmentSection";
@@ -12,9 +12,14 @@ import { cn } from "@/lib/utils";
 import { People } from "@/components/Tasks/views/parts";
 import Assignees from "./Assignees";
 import ChecklistSection from "./ChecklistSection";
-import TimeSection from "./TimeSection";
+import TimeSection, { formatSpent } from "./TimeSection";
+import { useGetEntityTimeQuery } from "@/rtk/Tasks/timeTrackingApi";
+import { useGetCommentsQuery } from "@/rtk/Tasks/commentsApi";
+import { isOverdue } from "@/components/Tasks/views/taskMeta";
 import ActivitySection from "./ActivitySection";
 import { Section, inputClass } from "./Section";
+
+type Tab = "details" | "files" | "time" | "comments";
 
 const toDay = (value?: string) => (value ? String(value).slice(0, 10) : "");
 
@@ -47,6 +52,12 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
 
   const query = subTaskId ? subQuery : taskQuery;
   const entity = query.currentData?.data;
+
+  const time = useGetEntityTimeQuery({ taskId, subTaskId: subTaskId || undefined }, { refetchOnMountOrArgChange: true });
+  const comments = useGetCommentsQuery(subTaskId ? { subTaskId } : { taskId }, { refetchOnMountOrArgChange: true });
+
+  const [tab, setTab] = useState<Tab>("details");
+  useEffect(() => setTab("details"), [taskId, subTaskId]);
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -106,14 +117,30 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
     save({ [key]: value || null });
   };
 
-  const row = (label: string, value: React.ReactNode) => (
-    <div className="grid grid-cols-[110px_minmax(0,1fr)] items-center gap-2 py-1.5">
-      <span className="text-xs font-semibold text-slate-400">{label}</span>
-      <div className="min-w-0">{value}</div>
+  const fact = (label: string, value: React.ReactNode, className?: string) => (
+    <div className={cn("min-w-0 rounded-2xl bg-slate-50 px-3 py-2", className)}>
+      <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{label}</p>
+      {value}
     </div>
   );
 
   const subTasks: any[] = taskQuery.currentData?.data?.subTasks || [];
+
+  // Subtasks and checklist items together show how far the work is
+  const parts = [
+    ...(subTaskId ? [] : subTasks.map((sub) => sub.status === "done")),
+    ...(entity?.checklist || []).map((item) => Boolean(item.isDone)),
+  ];
+  const total = parts.length;
+  const done = parts.filter(Boolean).length;
+
+  const commentCount = (Array.isArray(comments.data) ? comments.data : comments.data?.data || []).length;
+  const tabs: { key: Tab; label: string; count?: number }[] = [
+    { key: "details", label: t("tasks.details") },
+    ...(subTaskId ? [] : [{ key: "files" as Tab, label: t("tasks.files"), count: entity?.attachments?.length }]),
+    { key: "time", label: t("tasks.time") },
+    { key: "comments", label: t("tasks.comments"), count: commentCount },
+  ];
 
   return (
     <div className="fixed inset-0 z-[60]">
@@ -147,7 +174,7 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
           <p className="p-6 text-sm text-slate-400">{query.isError ? t("tasks.loadFailed") : t("tasks.loading")}</p>
         ) : (
           <div key={entity._id} className="flex-1 overflow-y-auto">
-            <div className="px-4 pb-4 sm:px-6">
+            <div className="px-4 pb-3 sm:px-6">
               <input
                 value={title}
                 readOnly={!canEdit}
@@ -156,57 +183,104 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
                 onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
                 aria-label={t("tasks.title")}
                 className={cn(
-                  "mb-3 w-full rounded-xl border border-transparent bg-transparent px-2 py-1 text-xl font-bold text-slate-900 outline-none -mx-2",
+                  "mb-2 w-full rounded-xl border border-transparent bg-transparent px-2 py-1 text-xl font-bold text-slate-900 outline-none -mx-2",
                   canEdit && "hover:border-slate-200 focus:border-primary",
                 )}
               />
 
-              {row(
-                t("tasks.status"),
-                <StatusDropdown status={entity.status} disabled={!canEdit} onChange={(status) => save({ status })} />,
-              )}
-              {row(
-                t("tasks.priority"),
-                <PriorityDropdown priority={entity.priority} disabled={!canEdit} onChange={(priority) => save({ priority })} />,
-              )}
-              {row(
-                t("tasks.assignTo"),
-                <Assignees listId={listId} people={entity.assignedTo || []} canEdit={canEdit} onChange={(assignedTo) => save({ assignedTo })} />,
-              )}
-              {(["startDate", "dueDate"] as const).map((key) => (
-                <div key={key}>
-                  {row(
-                    t(`tasks.${key}`),
-                    <input
-                      type="date"
-                      value={toDay(entity[key])}
-                      disabled={!canDates}
-                      onChange={(event) => saveDate(key, event.target.value)}
-                      className={cn(inputClass, "max-w-[180px] py-1.5")}
-                    />,
-                  )}
-                </div>
-              ))}
-              {row(
-                t("tasks.createdBy"),
-                <span className="text-sm text-slate-600">
-                  {entity.createdBy?.fullName || "—"} · {formatDate(entity.createdAt, "—")}
-                </span>,
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusDropdown status={entity.status} size="md" disabled={!canEdit} onChange={(status) => save({ status })} />
+                <PriorityDropdown priority={entity.priority} size="md" disabled={!canEdit} onChange={(priority) => save({ priority })} />
+                {isOverdue(entity) && (
+                  <span className="rounded-full bg-red-500 px-3 py-1.5 text-xs font-semibold text-white">{t("tasks.overdue")}</span>
+                )}
+              </div>
+
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {fact(
+                  t("tasks.assignTo"),
+                  <Assignees listId={listId} people={entity.assignedTo || []} canEdit={canEdit} onChange={(assignedTo) => save({ assignedTo })} />,
+                  "col-span-2",
+                )}
+                {(["startDate", "dueDate"] as const).map((key) => (
+                  <Fragment key={key}>
+                    {fact(
+                      t(`tasks.${key}`),
+                      <input
+                        type="date"
+                        value={toDay(entity[key])}
+                        disabled={!canDates}
+                        onChange={(event) => saveDate(key, event.target.value)}
+                        aria-label={t(`tasks.${key}`)}
+                        className={cn(
+                          "w-full bg-transparent text-sm font-semibold text-slate-800 outline-none",
+                          key === "dueDate" && isOverdue(entity) && "text-red-600",
+                        )}
+                      />,
+                    )}
+                  </Fragment>
+                ))}
+                {fact(
+                  t("tasks.progress"),
+                  total ? (
+                    <div className="flex items-center gap-2">
+                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200">
+                        <div className="h-full rounded-full bg-primary" style={{ width: `${(done / total) * 100}%` }} />
+                      </div>
+                      <span className="text-sm font-semibold text-slate-800">{`${done}/${total}`}</span>
+                    </div>
+                  ) : (
+                    <span className="text-sm text-slate-400">—</span>
+                  ),
+                )}
+                {fact(
+                  t("tasks.time"),
+                  <button type="button" onClick={() => setTab("time")} className="flex items-center gap-1.5 text-sm font-semibold text-slate-800 hover:text-primary">
+                    <Clock3 className="h-4 w-4 text-primary" />
+                    {formatSpent(time.data?.data?.totalSeconds, t)}
+                  </button>,
+                )}
+              </div>
+
+              <p className="mt-2 text-xs text-slate-400">
+                {t("tasks.createdBy")} {entity.createdBy?.fullName || "—"} · {formatDate(entity.createdAt, "—")}
+              </p>
             </div>
 
-            <Section icon={AlignLeft} title={t("tasks.description")}>
-              <textarea
-                value={description}
-                readOnly={!canEdit}
-                onChange={(event) => setDescription(event.target.value)}
-                onBlur={() => canEdit && description !== (entity.description || "") && save({ description })}
-                placeholder={canEdit ? t("tasks.descriptionPlaceholder") : "—"}
-                rows={3}
-                className={cn(inputClass, "resize-y")}
-              />
-            </Section>
+            <div role="tablist" className="sticky top-0 z-10 flex gap-1 border-b border-slate-100 bg-white px-3 sm:px-5">
+              {tabs.map(({ key, label, count }) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === key}
+                  onClick={() => setTab(key)}
+                  className={cn(
+                    "-mb-px flex items-center gap-1.5 border-b-2 px-2 py-2.5 text-sm font-semibold",
+                    tab === key ? "border-primary text-primary" : "border-transparent text-slate-500 hover:text-slate-800",
+                  )}
+                >
+                  {label}
+                  {count > 0 && (
+                    <span className={cn("rounded-full px-1.5 text-[11px]", tab === key ? "bg-blue-50" : "bg-slate-100")}>{count}</span>
+                  )}
+                </button>
+              ))}
+            </div>
 
+            {/* Hidden, not removed, so a half written comment is not lost when switching */}
+            <div className={cn("[&>section:first-child]:border-t-0", tab !== "details" && "hidden")}>
+              <Section icon={AlignLeft} title={t("tasks.description")}>
+                <textarea
+                  value={description}
+                  readOnly={!canEdit}
+                  onChange={(event) => setDescription(event.target.value)}
+                  onBlur={() => canEdit && description !== (entity.description || "") && save({ description })}
+                  placeholder={canEdit ? t("tasks.descriptionPlaceholder") : "—"}
+                  rows={3}
+                  className={cn(inputClass, "resize-y")}
+                />
+              </Section>
             {!subTaskId && (
               <Section
                 icon={ListTodo}
@@ -246,9 +320,10 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
             )}
 
             <ChecklistSection items={entity.checklist} listId={listId} taskId={taskId} subTaskId={subTaskId || undefined} canEdit={canEdit} run={run} />
+            </div>
 
             {!subTaskId && (
-              <div className="border-t border-slate-100 px-4 py-4 sm:px-6">
+              <div className={cn("px-4 py-4 sm:px-6", tab !== "files" && "hidden")}>
                 <AttachmentSection
                   listId={listId}
                   taskId={taskId}
@@ -263,16 +338,20 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
               </div>
             )}
 
-            <TimeSection taskId={taskId} subTaskId={subTaskId || undefined} canEdit={canEdit} run={run} />
+            <div className={cn("[&>section]:border-t-0", tab !== "time" && "hidden")}>
+              <TimeSection taskId={taskId} subTaskId={subTaskId || undefined} canEdit={canEdit} run={run} />
+            </div>
 
-            <ActivitySection
-              listId={listId}
-              taskId={taskId}
-              subTaskId={subTaskId || undefined}
-              people={entity.assignedTo || []}
-              version={entity.updatedAt}
-              run={run}
-            />
+            <div className={cn("[&>section]:border-t-0", tab !== "comments" && "hidden")}>
+              <ActivitySection
+                listId={listId}
+                taskId={taskId}
+                subTaskId={subTaskId || undefined}
+                people={entity.assignedTo || []}
+                version={entity.updatedAt}
+                run={run}
+              />
+            </div>
           </div>
         )}
       </aside>

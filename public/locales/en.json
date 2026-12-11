@@ -320,7 +320,10 @@
       "members": "Members",
       "delete": "Delete",
       "newWorkspace": "New workspace"
-    }
+    },
+    "progress": "Progress",
+    "details": "Details",
+    "files": "Files"
   },
   "auth": {
     "help": "Trouble signing in? Contact your HR team.",

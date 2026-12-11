@@ -13,6 +13,15 @@ import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Section, inputClass } from "./Section";
 
+export const formatSpent = (seconds = 0, t: (key: string) => string) => {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  if (!hours && !minutes) return `${seconds}${t("tasks.secondShort")}`;
+  return [hours && `${hours}${t("tasks.hourShort")}`, minutes && `${minutes}${t("tasks.minuteShort")}`]
+    .filter(Boolean)
+    .join(" ");
+};
+
 const TimeSection = ({
   taskId,
   subTaskId,
@@ -42,14 +51,7 @@ const TimeSection = ({
   const summary = data?.data;
   const logs: any[] = summary?.logs || [];
 
-  const spent = (seconds = 0) => {
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    if (!hours && !minutes) return `${seconds}${t("tasks.secondShort")}`;
-    return [hours && `${hours}${t("tasks.hourShort")}`, minutes && `${minutes}${t("tasks.minuteShort")}`]
-      .filter(Boolean)
-      .join(" ");
-  };
+  const spent = (seconds = 0) => formatSpent(seconds, t);
 
   const saveSession = async (session: any) => {
     const ok = await run(() =>
