@@ -41,7 +41,7 @@ export default function WeekCard({ summary, className }: { summary: AttendanceSu
                     style={{ height }}
                   >
                     {isToday && (
-                      <span dir="ltr" className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-3 py-1 text-caption font-semibold text-white">
+                      <span className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-3 py-1 text-caption font-semibold text-white">
                         {hoursText(worked)}
                       </span>
                     )}

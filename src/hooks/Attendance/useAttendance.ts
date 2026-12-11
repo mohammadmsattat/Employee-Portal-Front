@@ -11,6 +11,7 @@ import {
   FingerprintType,
 } from "@/interfaces/attendance";
 
+import { hoursText } from "@/components/home/dates";
 import { useGetMyGroupQuery } from "@/rtk/Auth/AuthApi";
 import { useToast } from "@/hooks/use-toast";
 import { addDays, format, parseISO } from "date-fns";
@@ -510,12 +511,8 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
       return "--";
     }
 
-    const hours = Math.floor(totalMinutes / 60);
-
-    const minutes = totalMinutes % 60;
-
-    return `${hours}h ${minutes}m`;
-  }, [summary, shiftDate, groupSettings]);
+    return hoursText(totalMinutes / 60);
+  }, [summary, shiftDate, groupSettings, i18n.language]);
 
   /* =======================================================
      DISTANCE
@@ -597,8 +594,7 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
       if (!isRemoteAttendance) {
         if (!workLocation || !currentLocation) {
           toast({
-            title: "Work location unavailable",
-            description: "Please contact HR to configure your work location.",
+            title: t("attendance.messages.noWorkLocation"),
             variant: "destructive",
           });
 
@@ -609,8 +605,7 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
 
         if (distance > allowedRadius) {
           toast({
-            title: "Too far from work location",
-            description: `Distance: ${distance} meters`,
+            title: t("attendance.messages.tooFar", { distance }),
             variant: "destructive",
           });
 
@@ -641,13 +636,13 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
         ).unwrap();
 
         toast({
-          title: `Successfully ${type}`,
+          title: t(type === "Check-in" ? "attendance.messages.checkedIn" : "attendance.messages.checkedOut"),
         });
       } catch (error: any) {
         setLocalLastAction(null);
 
         toast({
-          title: error?.data?.message || "Action failed",
+          title: error?.data?.message || t("attendance.messages.failed"),
           variant: "destructive",
         });
 
@@ -667,6 +662,7 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
       todayDate,
       createFingerprint,
       toast,
+      t,
     ],
   );
 
@@ -727,6 +723,7 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
     records,
     dailyRecords,
     todayRecords,
+    shiftDate,
     lastCheckIn,
     lastCheckOut,
     workedTimeText,

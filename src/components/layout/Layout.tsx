@@ -41,8 +41,6 @@ const Layout = () => {
     setAttendanceOpen(true);
   };
   const {
-    lastCheckIn,
-    lastCheckOut,
     workedTimeText,
     todayRecords,
     locationLoading,
@@ -52,7 +50,6 @@ const Layout = () => {
     canAction,
     handleFingerprint,
     mode,
-    setMode,
     status,
     isRemoteAttendance,
   } = attendance;
@@ -80,15 +77,13 @@ const Layout = () => {
         openModal={openModal}
         onAttendanceAction={openAttendance}
         attendanceLabel={
-          mode === "Check-in" ? t("homePage.checkIn") : t("homePage.checkOut")
+          t(mode === "Check-in" ? "attendance.actions.checkInShort" : "attendance.actions.checkOutShort")
         }
       />
 
       <AttendanceActionModal
         isOpen={attendanceOpen}
         onClose={() => setAttendanceOpen(false)}
-        lastCheckIn={lastCheckIn}
-        lastCheckOut={lastCheckOut}
         workedTimeText={workedTimeText}
         todayRecords={todayRecords}
         locationLoading={locationLoading}
@@ -99,9 +94,7 @@ const Layout = () => {
         isRemoteAttendance={isRemoteAttendance}
         handleFingerprint={handleFingerprint}
         mode={mode}
-        setMode={setMode}
         status={status}
-        t={t}
       />
 
       {leaveOpen && (

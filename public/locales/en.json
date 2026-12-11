@@ -132,11 +132,6 @@
     "attendance": "Attendance",
     "schedule": "Schedule",
     "leaves": "Leave Types",
-    "todayAttendance": "Today's Attendance",
-    "locationRequired": "Location access is required to register attendance",
-    "outsideLocation": "You are outside the workplace location",
-    "checkIn": "Check In",
-    "checkOut": "Check Out",
     "daysRemaining": "days remaining",
     "leaveType": "Leave Type",
     "noLeaveTypes": "No leave types available",
@@ -155,18 +150,73 @@
     "balance": "Leaves Balance",
     "location": "Workplace Status",
     "inside": "Inside",
-    "outside": "Outside",
-    "locationVerified": "Location verified",
-    "workedHours": "Worked Hours"
+    "outside": "Outside"
   },
-  "attendancePage": {
-    "missingCheckOut": "Missing check-out",
+  "attendance": {
     "title": "Attendance",
-    "subtitle": "Track your daily attendance",
-    "history": "Attendance History",
-    "date": "Date",
-    "type": "Type",
-    "time": "Time"
+    "today": "Today",
+    "timeTracker": "Time tracker",
+    "workTime": "Work time",
+    "period": {
+      "month": "Month",
+      "all": "All",
+      "custom": "Dates",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "from": "From",
+      "to": "To"
+    },
+    "summary": {
+      "daysWorked": "Days worked",
+      "ofWorkingDays": "of {{total}} working days",
+      "daysAbsent": "Days absent",
+      "daysLate": "Days late",
+      "hoursWorked": "Hours worked",
+      "perDay": "{{time}} per day"
+    },
+    "history": {
+      "title": "Previous days",
+      "empty": "No records in this period"
+    },
+    "status": {
+      "absent": "Absent",
+      "late": "Late {{time}}",
+      "missingCheckOut": "Missing check-out",
+      "working": "Still working"
+    },
+    "actions": {
+      "checkIn": "Check In",
+      "checkOut": "Check Out",
+      "checkInShort": "Check In",
+      "checkOutShort": "Check Out",
+      "enableLocation": "Enable location"
+    },
+    "location": {
+      "remote": "Remote attendance",
+      "locating": "Finding your location…",
+      "noWorkLocation": "No work location set, contact HR",
+      "noLocation": "Allow location access to check in",
+      "inRange": "You are at the work location",
+      "outOfRange": "You are outside the work location"
+    },
+    "locationError": {
+      "unsupported": "This browser does not support location.",
+      "insecure": "Location needs a secure (HTTPS) connection.",
+      "blocked": "Location is blocked. Allow it in the browser's site settings, then refresh.",
+      "unavailable": "Your location is unavailable. Check your device settings.",
+      "timeout": "Finding your location took too long. Try again."
+    },
+    "messages": {
+      "checkedIn": "Checked in",
+      "checkedOut": "Checked out",
+      "failed": "Something went wrong. Try again.",
+      "noWorkLocation": "No work location set, contact HR",
+      "tooFar": "You are {{distance}} m from the work location"
+    },
+    "units": {
+      "duration": "{{h}}h {{m}}m",
+      "minutes": "{{m}}m"
+    }
   },
   "myLeavesPage": {
     "title": "My Leave Requests",
@@ -383,7 +433,6 @@
     }
   },
   "home": {
-    "attendance": "Time tracker",
     "workedToday": "worked today",
     "myWeek": "Progress",
     "last7Days": "in the last 7 days",
@@ -409,14 +458,6 @@
       "rejected": "Rejected",
       "cancelled": "Cancelled"
     },
-    "location": {
-      "remote": "Remote attendance",
-      "locating": "Finding your location…",
-      "noWorkLocation": "No work location set, contact HR",
-      "noLocation": "Allow location access to check in",
-      "inRange": "You are at the work location",
-      "outOfRange": "You are outside the work location"
-    },
     "leaveTypes": {
       "annual": "Annual",
       "sick": "Sick",
@@ -428,7 +469,6 @@
       "special": "Special",
       "unpaid": "Unpaid"
     },
-    "workTime": "Work time",
     "workTimeWeek": "Work time this week",
     "noTasksWeek": "No tasks this week",
     "noTasksDay": "No tasks on this day",

@@ -1,4 +1,6 @@
 // Small date helpers shared by the home cards.
+import i18n from "@/i18n";
+
 export const addDays = (date: Date, count: number) =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate() + count);
 
@@ -8,7 +10,10 @@ export const dayKey = (date: Date) =>
 
 export const weekStart = (date: Date) => addDays(date, -date.getDay());
 
+/** "25m" under an hour, otherwise "1h 5m". */
+export const shortTime = (minutes: number) => (minutes < 60 ? i18n.t("attendance.units.minutes", { m: minutes }) : hoursText(minutes / 60));
+
 export const hoursText = (hours: number) => {
   const minutes = Math.round(hours * 60);
-  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+  return i18n.t("attendance.units.duration", { h: Math.floor(minutes / 60), m: minutes % 60 });
 };

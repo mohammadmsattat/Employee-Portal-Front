@@ -1,143 +1,52 @@
-import { FC, useState } from "react";
-
-import {
-  Clock,
-  Fingerprint,
-  LogIn,
-  LogOut,
-  MapPin,
-  ShieldCheck,
-} from "@/components/icons";
-
+// The check-in / check-out window.
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Fingerprint, MapPin } from "@/components/icons";
 import { Modal } from "@/components/ui/modal";
+import { cn } from "@/lib/utils";
+import { AttendanceTimes } from "./AttendanceTimes";
+import { locationState } from "./locationState";
+import type { AttendanceFingerprint } from "@/interfaces/attendance";
 
-import { TFunction } from "i18next";
-import { AttendanceFingerprint } from "@/interfaces/attendance";
-
-type AttendanceActionModalProps = {
+type Props = {
   isOpen: boolean;
   onClose: () => void;
-  lastCheckIn: { Time: string; dayOffset?: number } | null;
-  lastCheckOut: { Time: string; dayOffset?: number } | null;
   workedTimeText: string;
   locationLoading: boolean;
   currentLocation: unknown;
-  workLocation: {
-    latitude: number;
-    longitude: number;
-  } | null;
+  workLocation: unknown;
   isWithinDistance: boolean;
   canAction: boolean;
   isRemoteAttendance: boolean;
   handleFingerprint: () => Promise<void>;
   mode: "Check-in" | "Check-out";
-  setMode: (mode: "Check-in" | "Check-out") => void;
   todayRecords?: AttendanceFingerprint[];
   status?: "success" | "error" | null;
-  t: TFunction;
 };
 
-const AttendanceActionModal: FC<AttendanceActionModalProps> = ({
-  isOpen,
-  onClose,
-  lastCheckIn,
-  lastCheckOut,
-  workedTimeText,
-  locationLoading,
-  currentLocation,
-  workLocation,
-  isWithinDistance,
-  canAction,
-  isRemoteAttendance,
-  handleFingerprint,
-  mode,
-  todayRecords = [],
-  status = null,
-  t,
-}) => {
-  const [locationPermissionError, setLocationPermissionError] = useState("");
+// GeolocationPositionError codes
+const LOCATION_ERRORS: Record<number, string> = { 1: "blocked", 2: "unavailable", 3: "timeout" };
 
-  // Remote employees don't need location verification.
-  // Fixed and Flexible employees keep the original validation.
-  const disabled = isRemoteAttendance
-    ? !canAction
-    : !canAction || locationLoading || !isWithinDistance;
+const AttendanceActionModal = (props: Props) => {
+  const { isOpen, onClose, workedTimeText, locationLoading, currentLocation, isWithinDistance, canAction, isRemoteAttendance, handleFingerprint, mode, todayRecords = [], status } = props;
+  const { t, i18n } = useTranslation();
+  const [permissionError, setPermissionError] = useState("");
 
-  const locationMissing =
-    !isRemoteAttendance && !locationLoading && !currentLocation;
-
-  const workLocationMissing = !isRemoteAttendance && !workLocation;
-
-  const locationOutside =
-    !isRemoteAttendance &&
-    !locationLoading &&
-    !!currentLocation &&
-    !!workLocation &&
-    !isWithinDistance;
-
-  const hasLocationIssue =
-    locationMissing || workLocationMissing || locationOutside;
-
-  const locationMessage = isRemoteAttendance
-    ? "Remote attendance. Location verification is not required."
-    : locationLoading
-      ? t("overtimeModal.loading")
-      : locationMissing
-        ? t("homePage.locationRequired")
-        : workLocationMissing
-          ? "Work location is not configured. Please contact HR."
-          : locationOutside
-            ? t("homePage.outsideLocation")
-            : t("homePage.locationVerified") || "Verified";
-            
-  const actionLabel =
-    mode === "Check-in" ? t("homePage.checkIn") : t("homePage.checkOut");
+  const location = locationState(props);
+  const disabled = isRemoteAttendance ? !canAction : !canAction || locationLoading || !isWithinDistance;
+  const locationMissing = !isRemoteAttendance && !locationLoading && !currentLocation;
+  const action = t(mode === "Check-in" ? "attendance.actions.checkIn" : "attendance.actions.checkOut");
 
   // Request browser location permission.
-  const requestLocationPermission = () => {
-    if (!navigator.geolocation) {
-      setLocationPermissionError(
-        "Your browser does not support location services.",
-      );
-      return;
-    }
+  const enableLocation = () => {
+    if (!navigator.geolocation) return setPermissionError("unsupported");
+    if (!window.isSecureContext) return setPermissionError("insecure");
 
-    if (!window.isSecureContext) {
-      setLocationPermissionError(
-        "Location access requires a secure HTTPS connection.",
-      );
-      return;
-    }
-
-    setLocationPermissionError("");
-
+    setPermissionError("");
     navigator.geolocation.getCurrentPosition(
-      () => {
-        setLocationPermissionError("");
-        window.location.reload();
-      },
-      (error) => {
-        console.error("Location permission error:", error);
-
-        if (error.code === 1) {
-          setLocationPermissionError(
-            "Location is blocked by your browser. Open the site settings next to the address bar, change Location to Allow, and refresh the page.",
-          );
-        } else if (error.code === 2) {
-          setLocationPermissionError(
-            "Your current location is unavailable. Please check your device location settings.",
-          );
-        } else if (error.code === 3) {
-          setLocationPermissionError(
-            "Location request timed out. Please try again.",
-          );
-        }
-      },
-      {
-        enableHighAccuracy: true,
-        maximumAge: 0,
-        timeout: 15000,
-      },
+      () => window.location.reload(),
+      (error) => setPermissionError(LOCATION_ERRORS[error.code] ?? "unavailable"),
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 },
     );
   };
 
@@ -145,201 +54,57 @@ const AttendanceActionModal: FC<AttendanceActionModalProps> = ({
     <Modal
       open={isOpen}
       onClose={onClose}
-      title={actionLabel}
-      eyebrow={t("homePage.todayAttendance")}
+      title={action}
+      eyebrow={new Date().toLocaleDateString(i18n.language, { weekday: "long", day: "numeric", month: "long" })}
       icon={<Fingerprint className="h-5 w-5" />}
       dismissible
-      className="sm:max-w-xl"
-      bodyClassName="bg-slate-100 p-4 sm:p-5"
-      footer={
-        <button
-          type="button"
-          onClick={onClose}
-          className="h-12 w-full rounded-2xl border border-slate-200 bg-white text-sm font-black text-slate-700 transition hover:bg-slate-50"
-        >
-          {t("buttons.cancel")}
-        </button>
-      }
+      className="sm:max-w-md"
     >
-      <p className="mb-3 text-sm font-medium text-slate-500">{new Date().toDateString()}</p>
+      <div className="flex flex-col items-center gap-4 py-2 text-center">
+        <p className={cn("flex items-center gap-1.5 text-label", location.ok ? "text-muted-foreground" : "text-destructive")}>
+          <MapPin className="h-4 w-4 shrink-0" />
+          {t(location.key)}
+        </p>
 
-      {/* Action Card */}
-      <div className="rounded-[30px] bg-white p-5 shadow-sm ring-1 ring-slate-200/80">
-        <div className="flex items-center justify-between gap-3">
-          <div
-            className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-black ${
-              hasLocationIssue
-                ? "bg-red-100 text-red-600"
-                : "bg-emerald-50 text-emerald-600"
-            }`}
-          >
-            {hasLocationIssue ? (
-              <MapPin className="h-3.5 w-3.5" />
-            ) : (
-              <ShieldCheck className="h-3.5 w-3.5" />
-            )}
-
-            {locationMessage}
-          </div>
-
-          {locationMissing && (
-            <button
-              type="button"
-              onClick={requestLocationPermission}
-              className="rounded-full bg-red-50 px-3 py-1.5 text-xs font-black text-red-600 transition hover:bg-red-100"
-            >
-              Enable Location
-            </button>
-          )}
-        </div>
-
-        {/* Location Permission Warning */}
-        {locationPermissionError && !isRemoteAttendance && (
-          <div
-            role="alert"
-            className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3"
-          >
-            <div className="flex items-start gap-2">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-
-              <p className="text-xs font-medium leading-5 text-amber-800">
-                {locationPermissionError}
-              </p>
-            </div>
-          </div>
+        {locationMissing && (
+          <button type="button" onClick={enableLocation} className="h-11 rounded-full border border-primary/30 px-5 text-label font-semibold text-primary transition hover:bg-primary/5">
+            {t("attendance.actions.enableLocation")}
+          </button>
         )}
 
-        <div className="mt-6 flex flex-col items-center">
-          <button
-            onClick={handleFingerprint}
-            disabled={disabled}
-            className={`group relative flex h-36 w-36 items-center justify-center rounded-[38px] transition duration-300 sm:h-40 sm:w-40 ${
-              status === "success"
-                ? "bg-emerald-500 text-white shadow-[0_18px_45px_rgba(16,185,129,0.35)]"
-                : status === "error" || hasLocationIssue
-                  ? "bg-red-500 text-white shadow-[0_18px_45px_rgba(239,68,68,0.25)]"
-                  : disabled
-                    ? "bg-slate-200 text-slate-400"
-                    : mode === "Check-in"
-                      ? "bg-emerald-600 text-white shadow-[0_18px_45px_rgba(5,150,105,0.32)] hover:bg-emerald-700"
-                      : "bg-red-400 text-white shadow-[0_18px_45px_rgba(239,68,68,0.30)] hover:bg-red-600"
-            } ${
-              disabled
-                ? "cursor-not-allowed opacity-70"
-                : "hover:-translate-y-1 active:translate-y-0"
-            }`}
-          >
-            <Fingerprint className="h-20 w-20" strokeWidth={1.4} />
-
-            <span className="absolute inset-4 rounded-[30px] border border-white/20" />
-            <span className="absolute inset-8 rounded-[22px] border border-white/15" />
-          </button>
-
-          <p className="mt-5 text-lg font-black text-slate-950">
-            {actionLabel}
+        {permissionError && !isRemoteAttendance && (
+          <p role="alert" className="max-w-xs text-label text-destructive">
+            {t(`attendance.locationError.${permissionError}`)}
           </p>
+        )}
 
-          <p className="mt-1 max-w-xs text-center text-sm font-medium text-slate-500">
-            {disabled
-              ? isRemoteAttendance
-                ? "Attendance is currently unavailable."
-                : t("homePage.locationRequired")
-              : t("buttons.tapToContinue") || "Tap to continue"}
-          </p>
+        <button
+          type="button"
+          onClick={handleFingerprint}
+          disabled={disabled}
+          aria-label={action}
+          className={cn(
+            "flex h-32 w-32 items-center justify-center rounded-full text-white transition",
+            status === "error"
+              ? "bg-destructive"
+              : disabled
+                ? "cursor-not-allowed bg-slate-200 text-slate-400"
+                : "bg-primary shadow-[0_14px_30px_rgba(10,102,232,0.35)] hover:bg-portal-hover",
+          )}
+        >
+          <Fingerprint className="h-16 w-16" strokeWidth={1.4} />
+        </button>
+
+        <p className="text-label text-muted-foreground">
+          {t("attendance.workTime")}: <bdi className="font-semibold text-foreground">{workedTimeText}</bdi>
+        </p>
+
+        <div className="rounded-3xl bg-slate-100 p-2 empty:hidden">
+          <AttendanceTimes logs={todayRecords} />
         </div>
-      </div>
-
-      {/* Summary */}
-      <div className="mt-4 grid grid-cols-3 gap-3">
-        <InfoTile
-          label={t("homePage.checkIn")}
-          value={
-            lastCheckIn
-              ? `${lastCheckIn.Time}${lastCheckIn.dayOffset ? " +1" : ""}`
-              : "--"
-          }
-        />
-
-        <InfoTile
-          label={t("homePage.checkOut")}
-          value={
-            lastCheckOut
-              ? `${lastCheckOut.Time}${lastCheckOut.dayOffset ? " +1" : ""}`
-              : "--"
-          }
-        />
-
-        <InfoTile
-          label={t("homePage.workedHours") || "Worked"}
-          value={workedTimeText}
-        />
-      </div>
-
-      {/* Today's checks */}
-      <div className="mt-4 rounded-[28px] bg-white p-4 shadow-sm ring-1 ring-slate-200/80">
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <p className="text-base font-black text-slate-950">
-              Today's checks
-            </p>
-
-            <p className="text-xs font-semibold text-slate-400">
-              {todayRecords.length} records
-            </p>
-          </div>
-
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100 text-slate-600">
-            <Clock className="h-5 w-5" />
-          </div>
-        </div>
-
-        {todayRecords.map((record) => {
-          const isCheckIn = record.type === "Check-in";
-          const Icon = isCheckIn ? LogIn : LogOut;
-
-          return (
-            <div
-              key={record._id}
-              className="flex items-center justify-between rounded-2xl bg-slate-50 px-3 py-3"
-            >
-              <div className="flex items-center gap-3">
-                <span
-                  className={`flex h-10 w-10 items-center justify-center rounded-2xl ${
-                    isCheckIn
-                      ? "bg-emerald-100 text-emerald-700"
-                      : "bg-red-100 text-red-700"
-                  }`}
-                >
-                  <Icon className="h-5 w-5" />
-                </span>
-
-                <span className="text-sm font-black text-slate-800">
-                  {isCheckIn
-                    ? t("homePage.checkIn")
-                    : t("homePage.checkOut")}
-                </span>
-              </div>
-
-              <span className="text-sm font-black text-slate-950">
-                {record.Time}
-                {record.dayOffset ? " +1" : ""}
-              </span>
-            </div>
-          );
-        })}
       </div>
     </Modal>
   );
 };
-
-const InfoTile = ({ label, value }: { label: string; value: string }) => (
-  <div className="rounded-[22px] bg-white p-3 shadow-sm ring-1 ring-slate-200/80">
-    <p className="truncate text-[10px] font-black uppercase tracking-wide text-slate-400">
-      {label}
-    </p>
-
-    <p className="mt-1 truncate text-sm font-black text-slate-950">{value}</p>
-  </div>
-);
 
 export default AttendanceActionModal;

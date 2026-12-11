@@ -1,229 +1,60 @@
-import { useState, useEffect, useMemo } from "react";
 import { useOutletContext } from "react-router-dom";
 import type { LayoutContext } from "@/components/layout/Layout";
-import { useTranslation } from "react-i18next";
 
 import LoadingFull from "@/components/ui/LoadingSkeleton";
+import AttendanceCard from "@/components/home/AttendanceCard";
+import { AttendanceHeader } from "@/components/attendance/AttendanceHeader";
+import { AttendanceNumbers } from "@/components/attendance/AttendanceNumbers";
+import { AttendanceHistory, type HistoryDay } from "@/components/attendance/AttendanceHistory";
 
-// Import hooks
 import { useAttendance } from "@/hooks/Attendance/useAttendance";
 import { useAttendanceFilters } from "@/hooks/Attendance/useAttendanceFilters";
-
-// Import utilities
-import {
-  formatDate,
-  getTodayDate,
-  normalizeDailyFingerprints,
-} from "@/lib/attendanceHelpers";
-
-// Import components
-import { AttendanceHeader } from "@/components/attendance/AttendanceHeader";
-import { AttendanceHistory } from "@/components/attendance/AttendanceHistory";
-import { TodayTimelineCard } from "@/components/attendance/TodayTimelineCard";
-import { MonthSummaryCard } from "@/components/attendance/MonthSummaryCard";
-
-// Import attendance calculator
-import {
-  type Period,
-  type FingerprintRecord,
-} from "@/lib/attendanceCalculator";
+import { getTodayDate, normalizeDailyFingerprints } from "@/lib/attendanceHelpers";
 import { hasSession } from "@/rtk/session";
 
 const Attendance = () => {
   const signedIn = hasSession();
-
-  const { i18n } = useTranslation();
-
-  // ===== State =====
-  const [page, setPage] = useState(1);
-
-  const [expandedDay, setExpandedDay] = useState<string | null>(null);
-
-  // ===== Filters Hook =====
   const filters = useAttendanceFilters();
 
-  // ===== Attendance Hook (with period) =====
+  // the chosen period
   const attendance = useAttendance({
     startDate: filters.periodStartDate,
     endDate: filters.periodEndDate,
   });
 
-  // ===== Derived Data =====
-  const allDayGroups = normalizeDailyFingerprints(attendance.dailyRecords);
+  // today (does not follow the filter)
+  const { attendance: current, openAttendanceModal } = useOutletContext<LayoutContext>();
 
-  // The server already returns only the chosen period
-  const filteredDayGroups = allDayGroups;
-
-  // ===== Today's Data (does not follow the filter) =====
-  const { attendance: current } = useOutletContext<LayoutContext>();
-
-  const todayDate = getTodayDate(
-    attendance.groupSettings?.locationId?.timezone || "Asia/Damascus",
-  );
-
-  const todayLogs = current.todayRecords;
-
-  // ===== Monthly Statistics using Attendance Calculator =====
-  const monthlyStats = useMemo(() => {
-    const summary = attendance.summary;
-
-    if (!summary) {
-      return {
-        totalCalendarDays: 0,
-        totalWorkingDays: 0,
-        totalNonWorkingDays: 0,
-        workedDays: 0,
-        absentDays: 0,
-        lateArrivals: 0,
-        extraWorkedDays: 0,
-        totalHoursFormatted: "0h 0m",
-        avgPerDayFormatted: "0h 0m",
-      };
-    }
-
-    /**
-     * IMPORTANT:
-     *
-     * Use the calculator's dailyDetails as the
-     * single source of truth.
-     *
-     * Do NOT calculate hours again from
-     * allDayGroups because that would create
-     * a second attendance calculation.
-     */
-    const elapsedWorkingDays = summary.dailyDetails.filter(
-      (day) =>
-        day.isWorkingDay &&
-        day.date <=
-          getTodayDate(
-            attendance.groupSettings?.locationId?.timezone || "Asia/Damascus",
-          ),
-    );
-
-    const totalWorkedMinutes = elapsedWorkingDays.reduce(
-      (total, day) => total + Math.round(day.workedHours * 60),
-      0,
-    );
-
-    const totalHours = Math.floor(totalWorkedMinutes / 60);
-
-    const totalMinutes = totalWorkedMinutes % 60;
-
-    const totalHoursFormatted = `${totalHours}h ${totalMinutes}m`;
-
-    // average over the days actually worked
-    const avgMinutes =
-      summary.workedDays > 0 ? Math.round(totalWorkedMinutes / summary.workedDays) : 0;
-
-    const avgHours = Math.floor(avgMinutes / 60);
-
-    const avgRemainingMinutes = avgMinutes % 60;
-
-    const avgPerDayFormatted = `${avgHours}h ${avgRemainingMinutes}m`;
-
-    return {
-      totalCalendarDays: summary.totalCalendarDays,
-
-      totalWorkingDays: summary.totalWorkingDays,
-
-      totalNonWorkingDays: summary.totalNonWorkingDays,
-
-      workedDays: summary.workedDays,
-
-      absentDays: summary.absentDays,
-
-      lateArrivals: summary.lateArrivals,
-
-      // New metric: worked days during additional holidays.
-      extraWorkedDays: summary.extraWorkedDays,
-
-      totalHoursFormatted,
-
-      avgPerDayFormatted,
-    };
-  }, [attendance.summary, attendance.groupSettings]);
-
-  // ===== Reset page when filters change =====
-  useEffect(() => {
-    setPage(1);
-  }, [
-    filters.filterType,
-    filters.selectedMonth,
-    filters.selectedYear,
-    filters.startDate,
-    filters.endDate,
-  ]);
-
-  // ===== Loading State =====
   if (!signedIn || attendance.isLoading) {
-    return (
-      <>
-        <LoadingFull
-          titleLines={signedIn ? 2 : 1}
-          cardLines={signedIn ? 4 : 2}
-          className="min-h-[60vh]"
-        />
-      </>
-    );
+    return <LoadingFull titleLines={signedIn ? 2 : 1} cardLines={signedIn ? 4 : 2} className="min-h-[60vh]" />;
   }
 
-  const dateFormatter = (date: Date) =>
-    formatDate(date.toISOString().split("T")[0], i18n.language);
+  const timezone = attendance.groupSettings?.locationId?.timezone;
+  const today = getTodayDate(timezone);
+
+  // Days with records, plus absent days. The shift in the today card is not repeated.
+  const details = new Map((attendance.summary?.dailyDetails ?? []).map((day) => [day.date, day]));
+  const logs = new Map(normalizeDailyFingerprints(attendance.dailyRecords).map((day) => [day.date, day.logs]));
+  const absent = [...details.values()].filter((day) => day.isAbsent && day.date < today).map((day) => day.date);
+
+  const days: HistoryDay[] = [...new Set([...logs.keys(), ...absent])]
+    .filter((date) => date !== current.shiftDate)
+    .sort((a, b) => b.localeCompare(a))
+    .map((date) => ({ date, logs: logs.get(date) ?? [], details: details.get(date) }));
 
   return (
-    <>
-      <div className="min-h-screen">
-        <div className="w-full py-4 sm:py-6">
-          <div className="space-y-6">
-            {/* Header */}
-            <AttendanceHeader
-              {...filters}
-              filteredCount={filteredDayGroups.length}
-              i18n={i18n}
-              today={todayDate}
-            />
+    <div className="space-y-5 py-1">
+      <AttendanceHeader {...filters} today={today} />
 
-            {/* Main Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              {/* Left Column - History */}
-              <div className="lg:col-span-2">
-                <AttendanceHistory
-                  filteredDayGroups={filteredDayGroups}
-                  expandedDay={expandedDay}
-                  setExpandedDay={setExpandedDay}
-                  dateFormatter={dateFormatter}
-                  i18n={i18n}
-                  filters={filters}
-                  timezone={attendance.groupSettings?.locationId?.timezone}
-                />
-              </div>
+      <div className="grid items-start gap-4 lg:grid-cols-3">
+        <AttendanceCard attendance={current} openAttendanceModal={openAttendanceModal} detailed />
 
-              {/* Right Column */}
-              <div className="space-y-4 lg:col-span-1">
-                <TodayTimelineCard
-                  dateFormatter={dateFormatter}
-                  todayLogs={todayLogs}
-                  calculateWorkingHours={() => current.workedTimeText}
-                />
-
-                <MonthSummaryCard
-                  periodLabel={filters.getFilterLabel(i18n.language)}
-                  totalWorkedDays={monthlyStats.workedDays}
-                  absentDays={monthlyStats.absentDays}
-                  lateArrivals={monthlyStats.lateArrivals}
-                  extraWorkedDays={monthlyStats.extraWorkedDays}
-                  totalHoursFormatted={monthlyStats.totalHoursFormatted}
-                  avgPerDayFormatted={monthlyStats.avgPerDayFormatted}
-                  totalCalendarDays={monthlyStats.totalCalendarDays}
-                  totalWorkingDays={monthlyStats.totalWorkingDays}
-                  totalNonWorkingDays={monthlyStats.totalNonWorkingDays}
-                />
-              </div>
-            </div>
-          </div>
+        <div className="min-w-0 space-y-4 lg:col-span-2">
+          <AttendanceNumbers summary={attendance.summary} today={today} />
+          <AttendanceHistory days={days} timezone={timezone} showMonth={filters.filterType !== "month"} />
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

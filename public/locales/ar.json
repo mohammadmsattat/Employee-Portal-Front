@@ -132,11 +132,6 @@
     "attendance": "الحضور",
     "schedule": "الجدول",
     "leaves": "أنواع الإجازات",
-    "todayAttendance": "حضور اليوم",
-    "locationRequired": "مطلوب الوصول إلى الموقع لتسجيل الحضور",
-    "outsideLocation": "أنت خارج موقع العمل",
-    "checkIn": "تسجيل الدخول",
-    "checkOut": "تسجيل الخروج",
     "daysRemaining": "أيام متبقية",
     "leaveType": "نوع الإجازة",
     "noLeaveTypes": "لا توجد أنواع إجازات متاحة",
@@ -155,18 +150,73 @@
     "balance": "رصيد الإجازات",
     "location": "حالة موقع العمل",
     "inside": "داخل",
-    "outside": "خارج",
-    "locationVerified": "تم التحقق من الموقع",
-    "workedHours": "ساعات العمل"
+    "outside": "خارج"
   },
-  "attendancePage": {
-    "missingCheckOut": "لم يُسجَّل الانصراف",
+  "attendance": {
     "title": "الحضور",
-    "subtitle": "تتبع حضورك اليومي",
-    "history": "سجل الحضور",
-    "date": "التاريخ",
-    "type": "النوع",
-    "time": "الوقت"
+    "today": "اليوم",
+    "timeTracker": "متتبع الوقت",
+    "workTime": "وقت العمل",
+    "period": {
+      "month": "شهر",
+      "all": "الكل",
+      "custom": "تاريخ",
+      "previousMonth": "الشهر السابق",
+      "nextMonth": "الشهر التالي",
+      "from": "من",
+      "to": "إلى"
+    },
+    "summary": {
+      "daysWorked": "أيام العمل",
+      "ofWorkingDays": "من {{total}} يوم عمل",
+      "daysAbsent": "أيام الغياب",
+      "daysLate": "أيام التأخر",
+      "hoursWorked": "ساعات العمل",
+      "perDay": "{{time}} في اليوم"
+    },
+    "history": {
+      "title": "الأيام السابقة",
+      "empty": "لا توجد سجلات في هذه الفترة"
+    },
+    "status": {
+      "absent": "غائب",
+      "late": "تأخر {{time}}",
+      "missingCheckOut": "لم يُسجَّل الانصراف",
+      "working": "ما زال في العمل"
+    },
+    "actions": {
+      "checkIn": "تسجيل الحضور",
+      "checkOut": "تسجيل الانصراف",
+      "checkInShort": "حضور",
+      "checkOutShort": "انصراف",
+      "enableLocation": "تفعيل الموقع"
+    },
+    "location": {
+      "remote": "دوام عن بُعد",
+      "locating": "جارٍ تحديد موقعك…",
+      "noWorkLocation": "لم يُحدد موقع العمل، تواصل مع الموارد البشرية",
+      "noLocation": "اسمح بالوصول إلى الموقع لتسجيل الحضور",
+      "inRange": "أنت في موقع العمل",
+      "outOfRange": "أنت خارج موقع العمل"
+    },
+    "locationError": {
+      "unsupported": "هذا المتصفح لا يدعم تحديد الموقع.",
+      "insecure": "تحديد الموقع يحتاج إلى اتصال آمن (HTTPS).",
+      "blocked": "الموقع محظور. اسمح به من إعدادات الموقع في المتصفح ثم حدّث الصفحة.",
+      "unavailable": "موقعك غير متاح. تحقق من إعدادات الجهاز.",
+      "timeout": "استغرق تحديد الموقع وقتاً طويلاً. حاول مجدداً."
+    },
+    "messages": {
+      "checkedIn": "تم تسجيل الحضور",
+      "checkedOut": "تم تسجيل الانصراف",
+      "failed": "حدث خطأ. حاول مجدداً.",
+      "noWorkLocation": "لم يُحدد موقع العمل، تواصل مع الموارد البشرية",
+      "tooFar": "أنت على بعد {{distance}} م من موقع العمل"
+    },
+    "units": {
+      "duration": "{{h}} س {{m}} د",
+      "minutes": "{{m}} د"
+    }
   },
   "myLeavesPage": {
     "title": "طلبات إجازتي",
@@ -383,7 +433,6 @@
     }
   },
   "home": {
-    "attendance": "متتبع الوقت",
     "workedToday": "ساعات اليوم",
     "myWeek": "التقدم",
     "last7Days": "خلال آخر 7 أيام",
@@ -409,14 +458,6 @@
       "rejected": "مرفوض",
       "cancelled": "ملغى"
     },
-    "location": {
-      "remote": "دوام عن بُعد",
-      "locating": "جارٍ تحديد موقعك…",
-      "noWorkLocation": "لم يُحدد موقع العمل، تواصل مع الموارد البشرية",
-      "noLocation": "اسمح بالوصول إلى الموقع لتسجيل الحضور",
-      "inRange": "أنت في موقع العمل",
-      "outOfRange": "أنت خارج موقع العمل"
-    },
     "leaveTypes": {
       "annual": "سنوية",
       "sick": "مرضية",
@@ -428,7 +469,6 @@
       "special": "خاصة",
       "unpaid": "بدون راتب"
     },
-    "workTime": "وقت العمل",
     "workTimeWeek": "ساعات العمل هذا الأسبوع",
     "noTasksWeek": "لا توجد مهام هذا الأسبوع",
     "noTasksDay": "لا توجد مهام في هذا اليوم",
