@@ -10,11 +10,11 @@ import {
   Menu,
   Plus,
   Search,
+  X,
 } from "@/components/icons";
 
 import { useTopbar } from "@/hooks/Topbar/useTopbar";
-import FolderSidebar from "@/components/Tasks/FolderSidebar";
-import FolderSidebarMobile from "@/components/Tasks/mobile/FolderSidebar.mobile";
+import WorkspaceTree from "@/components/Tasks/WorkspaceTree";
 import ListView from "@/components/Tasks/views/ListView";
 import BoardView from "@/components/Tasks/views/BoardView";
 import TimelineView from "@/components/Tasks/views/TimelineView";
@@ -222,6 +222,8 @@ const TasksPage = () => {
   };
 
   const handleSelectList = (list, workspace, folder) => {
+    // Old link parameters would pull the page back to the linked list
+    if (listId) setSearchParams({}, { replace: true });
     selectList(list, workspace, folder);
     setSidebarOpen(false);
   };
@@ -288,7 +290,7 @@ const TasksPage = () => {
     dropLink();
   };
 
-  const sidebarContent = (Sidebar: any, extra = {}) => (
+  const sidebarContent = (
     <div className="space-y-3">
       <button
         type="button"
@@ -307,11 +309,11 @@ const TasksPage = () => {
       ) : wsError ? (
         <ErrorState text={t("tasks.loadFailed")} onRetry={refetchTree} />
       ) : workspaceTree ? (
-        <Sidebar
+        <WorkspaceTree
+          activeListId={selectedList?._id}
           onSelectList={handleSelectList}
           workspaceTree={workspaceTree}
           refetchTree={refetchTree}
-          {...extra}
           {...sidebar.openers}
         />
       ) : null}
@@ -325,7 +327,7 @@ const TasksPage = () => {
   return (
     <>
       <div className="flex w-full min-w-0 gap-4 py-3 sm:py-6">
-        {isDesktop && <aside className="w-[260px] min-w-0 shrink-0">{sidebarContent(FolderSidebar)}</aside>}
+        {isDesktop && <aside className="w-[260px] min-w-0 shrink-0">{sidebarContent}</aside>}
 
         {!isDesktop && (
           <>
@@ -336,7 +338,17 @@ const TasksPage = () => {
                 sidebarOpen ? "translate-x-0" : "ltr:-translate-x-full rtl:translate-x-full",
               )}
             >
-              {sidebarContent(FolderSidebarMobile, { onClose: () => setSidebarOpen(false) })}
+              <div className="mb-2 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setSidebarOpen(false)}
+                  aria-label={t("tasks.close")}
+                  className="rounded-full bg-slate-100 p-2 text-slate-600"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              {sidebarContent}
             </div>
           </>
         )}

@@ -309,7 +309,18 @@
     "close": "Close",
     "loading": "Loading...",
     "createdBy": "Created by",
-    "dueBeforeStart": "The due date cannot be before the start date"
+    "dueBeforeStart": "The due date cannot be before the start date",
+    "workspaces": "Workspaces",
+    "noWorkspaces": "No workspaces yet",
+    "menu": {
+      "dashboard": "Dashboard",
+      "rename": "Rename",
+      "addFolder": "Add folder",
+      "addList": "Add list",
+      "members": "Members",
+      "delete": "Delete",
+      "newWorkspace": "New workspace"
+    }
   },
   "auth": {
     "help": "Trouble signing in? Contact your HR team.",
