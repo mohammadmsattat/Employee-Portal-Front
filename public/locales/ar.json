@@ -62,7 +62,8 @@
     "user": "المستخدم",
     "name": "المستخدم",
     "arabic": "العربية",
-    "english": "الإنجليزية"
+    "english": "الإنجليزية",
+    "tasksDashboard": "لوحة المهام"
   },
   "notifications": {
     "title": "الإشعارات",
@@ -98,7 +99,9 @@
     "provideReason": "يرجى تقديم سبب...",
     "attachment": "المرفق",
     "optional": "اختياري",
-    "clickUploadOrDrag": "انقر للتحميل أو اسحب وأفلت"
+    "clickUploadOrDrag": "انقر للتحميل أو اسحب وأفلت",
+    "editOvertime": "تعديل العمل الإضافي",
+    "required": "مطلوب"
   },
   "leaveModal": {
     "editLeaveRequest": "تعديل طلب الإجازة",
@@ -124,7 +127,8 @@
     "installments": "عدد الأقساط (اختياري)",
     "reason": "السبب",
     "attachment": "المرفق",
-    "clickUploadOrDrag": "انقر لتحميل مستند داعم (اختياري)"
+    "clickUploadOrDrag": "انقر لتحميل مستند داعم (اختياري)",
+    "optional": "اختياري"
   },
   "homePage": {
     "welcome": "مرحباً بعودتك",
@@ -215,7 +219,8 @@
     },
     "units": {
       "duration": "{{h}} س {{m}} د",
-      "minutes": "{{m}} د"
+      "minutes": "{{m}} د",
+      "hoursShort": "{{n}} س"
     }
   },
   "myLeavesPage": {
@@ -274,7 +279,8 @@
     "reject": "رفض",
     "rejectPlaceholder": "سبب الرفض",
     "cancel": "إلغاء",
-    "submitRejection": "تقديم الرفض"
+    "submitRejection": "تقديم الرفض",
+    "dateRange": "الفترة الزمنية"
   },
   "myOvertimeRequestsPage": {
     "title": "طلبات العمل الإضافي",
@@ -397,7 +403,11 @@
     "selectStartDate": "اختر تاريخ البدء",
     "selectDueDate": "اختر تاريخ الاستحقاق",
     "tags": "العلامات",
-    "addSubtask": "إضافة مهمة فرعية"
+    "addSubtask": "إضافة مهمة فرعية",
+    "inList": "في القائمة",
+    "selectList": "اختر قائمة...",
+    "noListsFound": "لا توجد قوائم",
+    "attachments": "المرفقات"
   },
   "auth": {
     "help": "تواجه مشكلة في الدخول؟ تواصل مع فريق الموارد البشرية.",

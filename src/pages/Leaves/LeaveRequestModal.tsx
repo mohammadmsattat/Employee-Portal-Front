@@ -62,10 +62,7 @@ const LeaveRequestModal = ({
 
         {/* Date Range */}
         <FieldRow
-          label={
-            // t("leaveRequestModal.dateRange") ||
-            "Date Range"
-          }
+          label={t("leaveRequestModal.dateRange")}
           value={`${formatDate(request?.startDate)} - ${formatDate(request?.endDate)}`}
         />
 

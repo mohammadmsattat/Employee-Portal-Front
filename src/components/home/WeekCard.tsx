@@ -21,8 +21,8 @@ export default function WeekCard({ summary, className }: { summary: AttendanceSu
   return (
     <HomeCard title={t("home.myWeek")} to="/attendance" className={className}>
       <div className="flex items-end gap-3">
-        <span dir="ltr" className="text-[44px] font-light leading-none text-foreground">
-          {(Math.round(total * 10) / 10).toString()} h
+        <span className="text-[44px] font-light leading-none text-foreground">
+          <bdi>{t("attendance.units.hoursShort", { n: Math.round(total * 10) / 10 })}</bdi>
         </span>
         <span className="max-w-[8rem] text-caption leading-tight text-muted-foreground">{t("home.workTimeWeek")}</span>
       </div>

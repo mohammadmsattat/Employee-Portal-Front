@@ -62,7 +62,8 @@
     "user": "User",
     "name": "User",
     "arabic": "Arabic",
-    "english": "English"
+    "english": "English",
+    "tasksDashboard": "Tasks Dashboard"
   },
   "notifications": {
     "title": "Notifications",
@@ -98,7 +99,9 @@
     "provideReason": "Please provide a reason...",
     "attachment": "Attachment",
     "optional": "Optional",
-    "clickUploadOrDrag": "Click to upload or drag and drop"
+    "clickUploadOrDrag": "Click to upload or drag and drop",
+    "editOvertime": "Edit Overtime",
+    "required": "required"
   },
   "leaveModal": {
     "editLeaveRequest": "Edit Leave Request",
@@ -124,7 +127,8 @@
     "installments": "Installments (Optional)",
     "reason": "Reason",
     "attachment": "Attachment",
-    "clickUploadOrDrag": "Click to upload a supporting document (optional)"
+    "clickUploadOrDrag": "Click to upload a supporting document (optional)",
+    "optional": "optional"
   },
   "homePage": {
     "welcome": "Welcome back",
@@ -215,7 +219,8 @@
     },
     "units": {
       "duration": "{{h}}h {{m}}m",
-      "minutes": "{{m}}m"
+      "minutes": "{{m}}m",
+      "hoursShort": "{{n}} h"
     }
   },
   "myLeavesPage": {
@@ -274,7 +279,8 @@
     "reject": "Reject",
     "rejectPlaceholder": "Reason for rejection",
     "cancel": "Cancel",
-    "submitRejection": "Submit Rejection"
+    "submitRejection": "Submit Rejection",
+    "dateRange": "Date Range"
   },
   "myOvertimeRequestsPage": {
     "title": "My Overtime Requests",
@@ -397,7 +403,11 @@
     "selectStartDate": "Select start date",
     "selectDueDate": "Select due date",
     "tags": "Tags",
-    "addSubtask": "Add Subtask"
+    "addSubtask": "Add Subtask",
+    "inList": "In list",
+    "selectList": "Select a list...",
+    "noListsFound": "No lists found",
+    "attachments": "Attachments"
   },
   "auth": {
     "help": "Trouble signing in? Contact your HR team.",
