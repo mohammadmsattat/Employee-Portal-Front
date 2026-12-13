@@ -12,6 +12,8 @@ i18n
   .init({
     supportedLngs: ["en", "ar"],
     fallbackLng: "en",
+    // React already escapes text, so values like dates with "/" or names with "&" must stay as they are
+    interpolation: { escapeValue: false },
     debug: true,
 
     detection: {
