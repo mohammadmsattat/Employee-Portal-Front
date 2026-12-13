@@ -240,7 +240,7 @@ function Field({ label, value }: { label: string; value: ReactNode }) {
 function LoadingState() {
   const { t } = useTranslation();
   return (
-    <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
+    <PortalCard className="rounded-[28px] border-0 bg-white/60 shadow-none">
       <div className="flex min-h-32 items-center justify-center gap-2 p-4 text-label text-slate-500">
         <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
         {t("monitoring.loadingMonitoringData")}
@@ -260,7 +260,7 @@ function EmptyState({ message }: { message: string }) {
 function ErrorState({ error, retry }: { error: unknown; retry: () => void }) {
   const { t } = useTranslation();
   return (
-    <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
+    <PortalCard className="rounded-[28px] border-0 bg-white/60 shadow-none">
       <div className="flex flex-wrap items-center gap-3 p-4">
         <AlertCircle className="h-5 w-5 shrink-0 text-rose-500" />
 
@@ -709,7 +709,7 @@ function StageMonitoring({
   const { stage, tasks } = data;
 
   return (
-    <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
+    <PortalCard className="rounded-[28px] border-0 bg-white/60 shadow-none">
       <div className="min-w-0 space-y-4 p-3 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Heading icon={<Layers3 className="h-4 w-4" />}>{stage.name}</Heading>
@@ -841,7 +841,7 @@ function EmployeesMonitoring({ projectId }: { projectId: string }) {
   }
 
   return (
-    <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
+    <PortalCard className="rounded-[28px] border-0 bg-white/60 shadow-none">
       <div className="min-w-0 space-y-4 p-3 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Heading icon={<Users className="h-4 w-4" />}>
@@ -1102,7 +1102,7 @@ function ProjectStats({ projectId }: { projectId: string }) {
           PROJECT TIME SUMMARY
       ================================================= */}
 
-      <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
+      <PortalCard className="rounded-[28px] border-0 bg-white/60 shadow-none">
         <div className="min-w-0 space-y-4 p-3 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
@@ -1241,7 +1241,7 @@ function ProjectStats({ projectId }: { projectId: string }) {
           PROJECT TASK STATISTICS
       ================================================= */}
 
-      <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
+      <PortalCard className="rounded-[28px] border-0 bg-white/60 shadow-none">
         <details className="group p-4" open>
           <summary className="flex cursor-pointer list-none items-center gap-2 text-body font-semibold text-slate-800 [&::-webkit-details-marker]:hidden">
             <ChevronRight className="h-4 w-4 text-slate-400 transition-transform group-open:rotate-90 rtl:group-open:rotate-90" />
@@ -1267,7 +1267,7 @@ function ProjectStats({ projectId }: { projectId: string }) {
 
       {section === "stages" && (
         <>
-          <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
+          <PortalCard className="rounded-[28px] border-0 bg-white/60 shadow-none">
             <div className="min-w-0 space-y-3 p-3 sm:p-4">
               <Heading icon={<Layers3 className="h-4 w-4" />}>
                 {t("monitoring.stageExecutionMonitoring")}

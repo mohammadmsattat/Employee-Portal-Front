@@ -225,7 +225,7 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
                   total ? (
                     <div className="flex items-center gap-2">
                       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200">
-                        <div className="h-full rounded-full bg-primary" style={{ width: `${(done / total) * 100}%` }} />
+                        <div className="h-full rounded-full bg-brand animate-bar ltr:origin-left rtl:origin-right" style={{ width: `${(done / total) * 100}%` }} />
                       </div>
                       <span className="text-sm font-semibold text-slate-800">{`${done}/${total}`}</span>
                     </div>

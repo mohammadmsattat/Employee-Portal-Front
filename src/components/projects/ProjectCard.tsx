@@ -33,7 +33,7 @@ const ProjectCard = ({ project, today }: { project: Project; today: Date }) => {
   return (
     <Link
       to={`/projects/${project._id}`}
-      className="group flex min-w-0 flex-col rounded-[28px] bg-white/75 p-5 transition hover:bg-white hover:shadow-[0_10px_30px_rgba(15,23,42,0.08)] sm:p-6"
+      className="group flex min-w-0 flex-col rounded-[28px] bg-white/50 ring-1 ring-white/70 backdrop-blur-xl p-5 lift hover:bg-white/80 sm:p-6"
     >
       <div className="flex items-center justify-between gap-3">
         <span className="flex min-w-0 items-center gap-2 text-label font-semibold text-foreground">
@@ -71,7 +71,7 @@ const ProjectCard = ({ project, today }: { project: Project; today: Date }) => {
           <span className="font-semibold text-foreground">{progress === null ? "—" : `${progress}%`}</span>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-blue-100/70">
-          <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progress ?? 0}%` }} />
+          <div className="h-full rounded-full bg-brand animate-bar ltr:origin-left rtl:origin-right" style={{ width: `${progress ?? 0}%` }} />
         </div>
 
         <div className="mt-4 flex items-center justify-between gap-3">

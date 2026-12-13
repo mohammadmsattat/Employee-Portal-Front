@@ -60,7 +60,7 @@ const Projects = () => {
                 onClick={() => pick(key)}
                 className={cn(
                   "flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-label font-semibold transition",
-                  filter === key ? "bg-primary text-white" : "bg-white/75 text-foreground hover:bg-white",
+                  filter === key ? "bg-primary text-white" : "bg-white/60 text-foreground hover:bg-white",
                 )}
               >
                 {t(`projects.filters.${key}`)}
@@ -79,7 +79,7 @@ const Projects = () => {
                   setVisible(PAGE);
                 }}
                 placeholder={t("projects.search")}
-                className="h-11 w-full rounded-full border-0 bg-white/75 pe-10 ps-11 text-body text-foreground outline-none placeholder:text-muted-foreground focus:bg-white focus:ring-2 focus:ring-primary/30"
+                className="h-11 w-full rounded-full border-0 bg-white/60 pe-10 ps-11 text-body text-foreground outline-none placeholder:text-muted-foreground focus:bg-white focus:ring-2 focus:ring-primary/30"
               />
               {search && (
                 <button type="button" onClick={() => setSearch("")} aria-label={t("projects.clearSearch")} className="absolute end-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:text-foreground">
@@ -91,7 +91,7 @@ const Projects = () => {
               value={sort}
               onChange={(event) => setSort(event.target.value as Sort)}
               aria-label={t("projects.sort.label")}
-              className="h-11 rounded-full border-0 bg-white/75 px-4 text-label font-semibold text-foreground outline-none focus:bg-white focus:ring-2 focus:ring-primary/30 sm:w-52"
+              className="h-11 rounded-full border-0 bg-white/60 px-4 text-label font-semibold text-foreground outline-none focus:bg-white focus:ring-2 focus:ring-primary/30 sm:w-52"
             >
               {(["priority", "deadline", "name"] as Sort[]).map((key) => (
                 <option key={key} value={key}>
@@ -151,7 +151,7 @@ const Projects = () => {
 };
 
 const Message = ({ icon: Icon, title, text, children }: { icon: any; title: string; text?: string; children?: React.ReactNode }) => (
-  <div className="flex flex-col items-center rounded-[28px] bg-white/75 px-6 py-14 text-center">
+  <div className="flex flex-col items-center rounded-[28px] bg-white/50 ring-1 ring-white/70 backdrop-blur-xl px-6 py-14 text-center">
     <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-primary">
       <Icon className="h-6 w-6" />
     </span>

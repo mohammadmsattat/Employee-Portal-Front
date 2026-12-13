@@ -24,7 +24,7 @@ export const LeaveBalancesModal = ({ balances, onClose }: { balances: LeaveBalan
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-white">
                 <div
-                  className="h-full rounded-full bg-primary"
+                  className="h-full rounded-full bg-brand animate-bar ltr:origin-left rtl:origin-right"
                   style={{ width: `${balance.totalAllowed ? Math.max(0, balance.remainingDays / balance.totalAllowed) * 100 : 0}%` }}
                 />
               </div>

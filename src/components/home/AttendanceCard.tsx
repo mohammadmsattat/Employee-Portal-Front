@@ -70,7 +70,7 @@ export default function AttendanceCard({ attendance, openAttendanceModal, classN
         <button
           type="button"
           onClick={openAttendanceModal}
-          className="flex h-12 items-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white shadow-[0_10px_20px_rgba(10,102,232,0.28)] transition hover:bg-portal-hover"
+          className="flex h-12 items-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white shadow-pill transition hover:bg-portal-hover"
         >
           <CheckInIcon className="h-5 w-5" />
           {action}

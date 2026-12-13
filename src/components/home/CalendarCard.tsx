@@ -42,7 +42,7 @@ export default function CalendarCard({ tasks, failed, className }: { tasks: MyTa
   const arrow = "flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white";
 
   return (
-    <section className={cn("flex min-w-0 flex-col rounded-[28px] bg-white/75 p-5 sm:p-6", className)}>
+    <section className={cn("flex min-w-0 flex-col rounded-[28px] bg-white/50 ring-1 ring-white/70 backdrop-blur-xl p-5 sm:p-6", className)}>
       <div className="flex items-center justify-between gap-2">
         <button type="button" onClick={() => setSelected(month(-1))} className={pill}>{monthName(month(-1))}</button>
         <div className="flex items-center gap-1">

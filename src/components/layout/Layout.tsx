@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import AppHeader from "./header/AppHeader";
 import Bottombar from "./Bottombar";
 import AddAdvanceRequestModal from "@/pages/Advance/AddAdvanceRequestModal";
@@ -18,6 +18,7 @@ export type LayoutContext = {
 
 const Layout = () => {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
 
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [advanceOpen, setAdvanceOpen] = useState(false);
@@ -54,11 +55,11 @@ const Layout = () => {
   } = attendance;
 
   return (
-    <div className="min-h-screen bg-[linear-gradient(165deg,#eef4fd_0%,#e8f0fd_55%,#d6e6fd_100%)] text-slate-950">
+    <div className="min-h-screen bg-[linear-gradient(135deg,#e5e7ed_0%,#dde3f0_48%,#b9c9e6_100%)] text-slate-950">
       <AppHeader />
 
       <main className="relative min-h-screen w-full px-4 pb-28 pt-5 sm:px-6 md:px-8 md:pb-10 md:pt-8 xl:px-10">
-        <div className="mx-auto max-w-[1600px]">
+        <div key={pathname} className="mx-auto max-w-[1600px] animate-rise">
           <Outlet
             context={
               {

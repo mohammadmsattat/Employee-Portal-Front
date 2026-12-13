@@ -62,7 +62,7 @@ const Home = () => {
 
         <dl className="grid grid-cols-3 gap-2 md:flex md:gap-8">
           {numbers.map(({ label, value }) => (
-            <div key={label} className="flex flex-col-reverse items-center rounded-3xl bg-white/75 px-2 py-3 text-center md:items-start md:bg-transparent md:p-0 md:text-start">
+            <div key={label} className="flex flex-col-reverse items-center rounded-3xl bg-white/60 px-2 py-3 text-center md:items-start md:bg-transparent md:p-0 md:text-start">
               <dt className="text-caption text-muted-foreground">{label}</dt>
               <dd className="text-display font-light leading-tight text-foreground md:text-[56px]">{value ?? "–"}</dd>
             </div>

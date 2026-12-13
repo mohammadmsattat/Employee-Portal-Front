@@ -8,9 +8,9 @@ export const PersonAvatar = ({ name, image, className }: { name?: string; image?
   const source = image && !image.startsWith("http") ? `${baseURL}${image}` : image;
 
   return (
-    <Avatar className={cn("h-11 w-11", className)}>
+    <Avatar className={cn("h-11 w-11 ring-2 ring-white", className)}>
       {source && <AvatarImage src={source} alt="" className="object-cover" />}
-      <AvatarFallback className="bg-primary text-label font-semibold text-white">
+      <AvatarFallback className="bg-accent text-label font-semibold text-foreground">
         {getInitials(name) || <UserRound className="h-1/2 w-1/2" />}
       </AvatarFallback>
     </Avatar>

@@ -151,7 +151,7 @@ const Requests = () => {
     <button
       type="button"
       onClick={() => setChoosing(true)}
-      className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white shadow-[0_10px_20px_rgba(10,102,232,0.28)] transition hover:bg-portal-hover"
+      className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white shadow-pill transition hover:bg-portal-hover"
     >
       <Plus className="h-5 w-5" />
       {t("requests.new")}
@@ -196,7 +196,7 @@ const Requests = () => {
         {!approving && (
           <dl className="grid grid-cols-2 gap-2 sm:flex sm:gap-3">
             {numbers.map((number) => (
-              <div key={number.label} className="relative rounded-3xl bg-white/75 px-5 py-2 sm:min-w-[11rem]">
+              <div key={number.label} className="relative rounded-3xl bg-white/60 px-5 py-2 sm:min-w-[11rem]">
                 <dt className="text-caption text-muted-foreground">{number.label}</dt>
                 <dd className="text-[28px] font-light leading-tight text-foreground">{number.value}</dd>
                 {number.onOpen && (
@@ -213,7 +213,7 @@ const Requests = () => {
       <section>
         {/* the filters sit on a tab of the panel, the button in the cut-out next to it */}
         <div className="flex items-stretch">
-          <div className="min-w-0 flex-1 rounded-t-[32px] bg-white/75 p-3 sm:p-4">
+          <div className="min-w-0 flex-1 rounded-t-[32px] bg-white/60 p-3 sm:p-4">
             <div className="flex gap-2 overflow-x-auto lg:flex-wrap lg:overflow-visible">
               <FilterPill
                 label={t("requests.filters.request")}
@@ -264,7 +264,7 @@ const Requests = () => {
           </div>
         </div>
 
-        <div className="rounded-b-[32px] bg-white/75 p-3 pt-0 sm:p-4 sm:pt-0 lg:rounded-se-[32px] lg:pt-4">
+        <div className="rounded-b-[32px] bg-white/60 p-3 pt-0 sm:p-4 sm:pt-0 lg:rounded-se-[32px] lg:pt-4">
           {!list.length && <Empty text={t(filtered ? "requests.filters.noMatch" : "requests.empty")} />}
 
           {list.length > 0 && (

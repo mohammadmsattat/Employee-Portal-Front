@@ -44,7 +44,7 @@ const DesktopHeader = () => {
 
   return (
     <>
-      <header ref={headerRef} className="fixed inset-x-0 top-0 z-50 hidden bg-[#eef4fd]/85 px-4 py-3 backdrop-blur-xl sm:px-6 md:flex md:px-8 xl:px-10">
+      <header ref={headerRef} className="fixed inset-x-0 top-0 z-50 hidden bg-[#e4e7ee]/70 px-4 py-3 backdrop-blur-xl sm:px-6 md:flex md:px-8 xl:px-10">
         <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-3">
           {/* BRAND */}
           <Link to="/" className="flex h-12 shrink-0 items-center gap-2 rounded-full border border-slate-400/50 px-2 lg:pe-5">
@@ -53,7 +53,7 @@ const DesktopHeader = () => {
           </Link>
 
           {/* NAVIGATION */}
-          <nav className="flex items-center gap-0.5 rounded-full bg-white/70 p-1">
+          <nav className="flex items-center gap-0.5 rounded-full bg-white/60 p-1">
             {NAV_ITEMS.map((item) => {
               const active = isPathActive(pathname, item);
 
@@ -62,7 +62,7 @@ const DesktopHeader = () => {
                   key={item.to}
                   to={item.to}
                   className={`flex h-10 items-center rounded-full px-3 text-label font-medium transition lg:px-6 ${
-                    active ? "bg-primary text-primary-foreground shadow-[0_8px_18px_rgba(10,102,232,0.28)]" : "text-foreground hover:bg-white"
+                    active ? "bg-primary text-primary-foreground shadow-pill" : "text-foreground hover:bg-white"
                   }`}
                 >
                   {t(item.labelKey)}
@@ -74,7 +74,7 @@ const DesktopHeader = () => {
           {/* ACTIONS */}
           <div className="flex items-center gap-2">
             <LanguageToggle
-              className="h-12 w-12 justify-center border-0 bg-white/70 px-0 hover:bg-white lg:w-auto lg:px-5"
+              className="h-12 w-12 justify-center border-0 bg-white/60 px-0 hover:bg-white lg:w-auto lg:px-5"
               labelClassName="hidden lg:inline"
             />
             <NotificationsDropdown
@@ -95,7 +95,7 @@ const DesktopHeader = () => {
                   setNotificationOpen(false);
                 }}
                 title={userName}
-                className="flex h-12 w-12 items-center justify-center rounded-full bg-white/70 text-foreground transition hover:bg-white"
+                className="flex h-12 w-12 items-center justify-center rounded-full bg-white/60 text-foreground transition hover:bg-white"
               >
                 <PersonAvatar name={userName} image={user?.profileImage} className="h-12 w-12" />
               </button>

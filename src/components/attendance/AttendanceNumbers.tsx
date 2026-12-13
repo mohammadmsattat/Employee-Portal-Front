@@ -30,7 +30,7 @@ export const AttendanceNumbers = ({ summary, today }: { summary: AttendanceSumma
   return (
     <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       {numbers.map(({ label, value, note, color }) => (
-        <div key={label} className="flex flex-col items-center rounded-3xl bg-white/75 px-2 py-3 text-center sm:py-4">
+        <div key={label} className="flex flex-col items-center rounded-3xl bg-white/60 px-2 py-3 text-center sm:py-4">
           <dt className="text-caption text-muted-foreground">{label}</dt>
           <dd className={cn("flex min-h-[2.5rem] items-center whitespace-nowrap text-[30px] font-light leading-tight text-foreground sm:text-display", color)}>
             <bdi>{value ?? "–"}</bdi>

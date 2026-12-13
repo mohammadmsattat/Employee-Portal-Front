@@ -69,7 +69,7 @@ const ChecklistSection = ({
     <Section icon={CheckSquare} title={t("tasks.checklist")} aside={items.length ? `${done}/${items.length}` : null}>
       {items.length > 0 && (
         <div className="mb-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
-          <div className="h-full rounded-full bg-primary" style={{ width: `${(done / items.length) * 100}%` }} />
+          <div className="h-full rounded-full bg-brand animate-bar ltr:origin-left rtl:origin-right" style={{ width: `${(done / items.length) * 100}%` }} />
         </div>
       )}
 

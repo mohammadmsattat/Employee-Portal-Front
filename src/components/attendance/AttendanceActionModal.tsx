@@ -127,7 +127,7 @@ const AttendanceActionModal = (props: Props) => {
               ? "bg-destructive"
               : disabled
                 ? "cursor-not-allowed bg-slate-200 text-slate-400"
-                : "bg-primary shadow-[0_14px_30px_rgba(10,102,232,0.35)] hover:bg-portal-hover",
+                : "bg-primary shadow-pill hover:bg-portal-hover",
           )}
         >
           <Fingerprint className="h-16 w-16" strokeWidth={1.4} />

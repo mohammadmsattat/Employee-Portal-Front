@@ -20,7 +20,7 @@ const MobileHeader = () => {
   const details = [nameOf(user?.position), nameOf(user?.department)].filter(Boolean).join(" · ");
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white md:hidden">
+    <header className="sticky top-0 z-50 border-b border-white/60 bg-white/70 backdrop-blur-xl md:hidden">
       <div className="flex items-center justify-between gap-3 px-4 py-3">
         <Link to="/profile" className="flex min-w-0 items-center gap-3">
           <PersonAvatar name={userName} image={user?.profileImage} className="h-12 w-12" />

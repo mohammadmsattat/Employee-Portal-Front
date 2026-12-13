@@ -21,7 +21,7 @@ export default function LeaveCard({ balances, className }: { balances: LeaveBala
           </div>
           <div className="mt-4 h-3 overflow-hidden rounded-full bg-secondary">
             <div
-              className="h-full rounded-full bg-primary"
+              className="h-full rounded-full bg-brand animate-bar ltr:origin-left rtl:origin-right"
               style={{ width: `${annual.totalAllowed ? (annual.remainingDays / annual.totalAllowed) * 100 : 0}%` }}
             />
           </div>

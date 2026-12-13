@@ -27,6 +27,11 @@ export default {
         caption: ['0.8125rem', { lineHeight: '1.125rem' }],  // 13 (smallest)
       },
       colors: {
+        blue: {
+          50: "#f0f3fb", 100: "#e3e9f8", 200: "#cbd7f2", 300: "#aebfe9", 400: "#8da3de",
+          500: "#7089d0", 600: "#566fbd", 700: "#445a9f", 800: "#394a80", 900: "#2f3d66", 950: "#1f2944",
+        },
+        brand: "hsl(var(--brand))",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -88,7 +93,9 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       boxShadow: {
-        'portal-card': '0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.05)',
+        'portal-card': '0 1px 3px 0 rgb(30 40 70 / 0.05), 0 1px 2px -1px rgb(30 40 70 / 0.05)',
+        'pill': '0 10px 22px -8px rgb(16 19 26 / 0.45)',
+        'soft': '0 22px 44px -18px rgb(54 76 128 / 0.28)',
         'portal-card-hover': '0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05)',
         'portal-dropdown': '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
       },
@@ -105,11 +112,26 @@ export default {
           from: { opacity: "0", transform: "translateY(-10px)" },
           to: { opacity: "1", transform: "translateY(0)" },
         },
+        rise: {
+          from: { opacity: "0", transform: "translateY(14px) scale(0.985)" },
+          to: { opacity: "1", transform: "none" },
+        },
+        pop: {
+          from: { opacity: "0", transform: "scale(0.94)" },
+          to: { opacity: "1", transform: "none" },
+        },
+        bar: {
+          from: { transform: "scaleX(0)" },
+          to: { transform: "scaleX(1)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "fade-in": "fade-in 0.2s ease-out",
+        rise: "rise 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards",
+        pop: "pop 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards",
+        bar: "bar 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards",
       },
     },
   },

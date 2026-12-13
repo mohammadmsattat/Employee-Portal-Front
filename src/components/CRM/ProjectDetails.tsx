@@ -1348,7 +1348,7 @@ export default function ProjectDetails() {
   // ====================================================
 
   const description = project?.description ? (
-    <section className="rounded-[28px] bg-white/75 p-5 sm:p-6">
+    <section className="rounded-[28px] bg-white/50 ring-1 ring-white/70 backdrop-blur-xl p-5 sm:p-6">
       <Heading icon={<Info className="h-4 w-4" />}>
         {t("projectDetails.descriptionLabel")}
       </Heading>
@@ -1431,7 +1431,7 @@ export default function ProjectDetails() {
         ============================================== */}
 
         {error ? (
-          <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
+          <PortalCard className="rounded-[28px] border-0 bg-white/60 shadow-none">
             <div
               role="alert"
               className="flex min-h-40 flex-col items-center justify-center gap-3 p-4 text-center text-body text-rose-700"
@@ -1451,7 +1451,7 @@ export default function ProjectDetails() {
             </div>
           </PortalCard>
         ) : loading && !project ? (
-          <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
+          <PortalCard className="rounded-[28px] border-0 bg-white/60 shadow-none">
             <div
               role="status"
               className="flex items-center justify-center gap-2 py-16 text-body text-slate-500"
@@ -1462,7 +1462,7 @@ export default function ProjectDetails() {
             </div>
           </PortalCard>
         ) : !project ? (
-          <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
+          <PortalCard className="rounded-[28px] border-0 bg-white/60 shadow-none">
             <div className="p-8 text-center text-body text-slate-600">
               {t("projectDetails.notFound")}
             </div>
@@ -1509,7 +1509,7 @@ export default function ProjectDetails() {
             <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:items-start">
               {/* ---------- SIDEBAR: everything about the project, once ---------- */}
               <aside className="min-w-0 space-y-4">
-                <section className="rounded-[28px] bg-white/75 p-5">
+                <section className="rounded-[28px] bg-white/50 ring-1 ring-white/70 backdrop-blur-xl p-5">
                   <p dir="ltr" className="text-start text-caption font-semibold text-slate-500">
                     {project.number || "—"}
                   </p>
@@ -1545,7 +1545,7 @@ export default function ProjectDetails() {
                       aria-valuenow={progress ?? 0}
                       className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-200"
                     >
-                      <div className="h-full rounded-full bg-primary" style={{ width: `${progress ?? 0}%` }} />
+                      <div className="h-full rounded-full bg-brand animate-bar ltr:origin-left rtl:origin-right" style={{ width: `${progress ?? 0}%` }} />
                     </div>
                     {(() => {
                       const deadline = deadlineOf(project as any, today, t);
@@ -1623,7 +1623,7 @@ export default function ProjectDetails() {
               {/* ---------- MAIN: stages, then the work ---------- */}
               <div className="min-w-0 space-y-4">
                 {stages && stages.length > 0 && selected && (
-                  <section className="rounded-[28px] bg-white/75 px-3 py-3">
+                  <section className="rounded-[28px] bg-white/50 ring-1 ring-white/70 backdrop-blur-xl px-3 py-3">
                     <StageTrack
                       stages={stages}
                       selectedId={selected._id}
@@ -1644,7 +1644,7 @@ export default function ProjectDetails() {
 
                 <nav
                   aria-label={t("projectDetails.ariaSections")}
-                  className="flex gap-1 overflow-x-auto rounded-full bg-white/75 p-1.5"
+                  className="flex gap-1 overflow-x-auto rounded-full bg-white/60 p-1.5"
                 >
                   {nav.map((item) => {
                     const isActive = section === item.id;
@@ -1671,7 +1671,7 @@ export default function ProjectDetails() {
                 {section === "execution" &&
                   (selected ? (
                     <>
-                      <section className="min-w-0 rounded-[28px] bg-white/75 p-4 sm:p-5">
+                      <section className="min-w-0 rounded-[28px] bg-white/50 ring-1 ring-white/70 backdrop-blur-xl p-4 sm:p-5">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="min-w-0 flex-1">
                             <h2
@@ -1770,7 +1770,7 @@ export default function ProjectDetails() {
                           refreshVersion={refreshVersion}
                         />
                       ) : (
-                        <section className="rounded-[28px] bg-white/75 p-5 sm:p-6">
+                        <section className="rounded-[28px] bg-white/50 ring-1 ring-white/70 backdrop-blur-xl p-5 sm:p-6">
                           <div className="flex flex-wrap items-center gap-2 text-label text-slate-600">
                             {treeQuery.isLoading || treeQuery.isFetching ? (
                               <>
@@ -1797,7 +1797,7 @@ export default function ProjectDetails() {
                       )}
                     </>
                   ) : (
-                    <section className="rounded-[28px] bg-white/75 p-6 text-label text-slate-500">
+                    <section className="rounded-[28px] bg-white/50 ring-1 ring-white/70 backdrop-blur-xl p-6 text-label text-slate-500">
                       {t("projectDetails.noStageManage")}
                     </section>
                   ))}
@@ -1814,7 +1814,7 @@ export default function ProjectDetails() {
                 {/* ---------- DETAILS ---------- */}
                 {section === "details" && (
                   <>
-                    <section className="rounded-[28px] bg-white/75 p-5">
+                    <section className="rounded-[28px] bg-white/50 ring-1 ring-white/70 backdrop-blur-xl p-5">
                       <h2 className="text-section font-semibold text-foreground">{t("projectDetails.projectInfo")}</h2>
 
                       <dl className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">

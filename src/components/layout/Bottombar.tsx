@@ -74,7 +74,7 @@ const Bottombar = ({ openModal, onAttendanceAction, attendanceLabel }: Bottombar
         <>
           <div className="fixed inset-0 z-40 bg-slate-950/30 backdrop-blur-[2px]" onClick={() => setSheet(null)} />
 
-          <div className="fixed inset-x-3 bottom-28 z-50 rounded-3xl bg-white p-4 shadow-[0_20px_50px_rgba(15,23,42,0.18)]">
+          <div className="fixed inset-x-3 bottom-28 z-50 rounded-3xl bg-white p-4 shadow-[0_20px_50px_rgba(15,23,42,0.18)] animate-rise">
             <div className="mb-3 flex items-center justify-between">
               <p className="text-section font-bold text-foreground">
                 {t(sheet === "requests" ? "navigation.requests" : "navigation.more")}
@@ -142,7 +142,7 @@ const Bottombar = ({ openModal, onAttendanceAction, attendanceLabel }: Bottombar
         </>
       )}
 
-      <nav className="fixed inset-x-3 bottom-3 z-50 mx-auto grid max-w-md grid-cols-5 items-center rounded-3xl border border-slate-200 bg-white/95 px-1 py-1.5 shadow-[0_14px_40px_rgba(15,23,42,0.16)] backdrop-blur-xl">
+      <nav className="fixed inset-x-3 bottom-3 z-50 mx-auto grid max-w-md grid-cols-5 items-center rounded-3xl border border-slate-200 bg-white/80 px-1 py-1.5 shadow-[0_18px_44px_-14px_rgba(54,76,128,0.35)] backdrop-blur-xl">
         <Link to="/" className={itemClass(pathname === "/" && !sheet)}>
           <HomeIcon className="h-5 w-5" />
           <span className="max-w-full truncate">{t("navigation.home")}</span>
@@ -166,7 +166,7 @@ const Bottombar = ({ openModal, onAttendanceAction, attendanceLabel }: Bottombar
           }}
           className="-mt-8 flex flex-col items-center gap-1 text-caption font-semibold text-primary"
         >
-          <span className="flex h-16 w-16 items-center justify-center rounded-full border-4 border-white bg-primary text-white shadow-[0_10px_24px_rgba(10,102,232,0.4)]">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full border-4 border-white bg-primary text-white shadow-pill">
             <CheckInIcon className="h-7 w-7" />
           </span>
           <span className="max-w-full truncate">{attendanceLabel || t("navigation.attendance")}</span>
