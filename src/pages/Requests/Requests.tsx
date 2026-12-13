@@ -194,18 +194,31 @@ const Requests = () => {
         </div>
 
         {!approving && (
-          <dl className="grid grid-cols-2 gap-2 sm:flex sm:gap-3">
-            {numbers.map((number) => (
-              <div key={number.label} className="relative rounded-3xl bg-white/60 px-5 py-2 sm:min-w-[11rem]">
-                <dt className="text-caption text-muted-foreground">{number.label}</dt>
-                <dd className="text-[28px] font-light leading-tight text-foreground">{number.value}</dd>
-                {number.onOpen && (
-                  <button type="button" onClick={number.onOpen} aria-label={t("requests.balancesTitle")} className="absolute inset-0 rounded-3xl">
-                    <Info className="absolute end-3 top-2.5 h-4 w-4 text-primary" />
-                  </button>
-                )}
-              </div>
-            ))}
+          // same shape as the status bar next to it: a label, then a round pill with the value
+          <dl className="grid grid-cols-2 gap-1.5 sm:flex">
+            {numbers.map((number) => {
+              const body = (
+                <>
+                  <span className="truncate">{number.value}</span>
+                  {number.onOpen && <Info className="h-4 w-4 shrink-0 text-muted-foreground" />}
+                </>
+              );
+              const pill = "flex h-12 items-center justify-between gap-3 rounded-full bg-white/60 px-5 text-body font-semibold text-foreground sm:min-w-[9.5rem]";
+              return (
+                <div key={number.label}>
+                  <dt className="truncate px-3 pb-1.5 text-label text-muted-foreground">{number.label}</dt>
+                  <dd>
+                    {number.onOpen ? (
+                      <button type="button" onClick={number.onOpen} aria-label={t("requests.balancesTitle")} className={cn(pill, "w-full transition hover:bg-white/80")}>
+                        {body}
+                      </button>
+                    ) : (
+                      <div className={pill}>{body}</div>
+                    )}
+                  </dd>
+                </div>
+              );
+            })}
           </dl>
         )}
       </div>

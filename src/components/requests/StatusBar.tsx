@@ -33,7 +33,7 @@ export const StatusBar = ({
           onClick={() => onPick(active === status ? "all" : status)}
           // wider when there are more, but never too narrow to read
           style={{ flexGrow: counts[status] || 0 }}
-          className={cn("min-w-[5.5rem] basis-0 text-start transition", active !== "all" && active !== status && "opacity-40")}
+          className={cn("min-w-[7rem] basis-0 text-start transition", active !== "all" && active !== status && "opacity-40")}
         >
           <span className="block truncate px-3 pb-1.5 text-label text-muted-foreground">{t(`home.status.${status}`)}</span>
           <span className={cn("flex h-12 items-center rounded-full px-4 text-body font-semibold", className)}>{counts[status] || 0}</span>
