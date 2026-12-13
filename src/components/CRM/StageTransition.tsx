@@ -295,8 +295,7 @@ export function inspectStageTasks(active: unknown, archived: unknown) {
     tasks.set(id, task);
   }
 
-  // Cancelled tasks do not hold a stage back (the server counts them the same way)
-  const rows = [...tasks.values()].filter((task) => task.status !== "cancelled");
+  const rows = [...tasks.values()];
 
   const subtasks = rows.flatMap((task) => task.subTasks);
 
