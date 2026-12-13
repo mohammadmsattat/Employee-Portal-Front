@@ -57,7 +57,7 @@ const ActivityItem = memo(({ item, isOwn, isMobile }) => {
   if (item.type === "log") {
     return (
       <div className="flex items-center gap-3 py-1.5 px-3 rounded-lg bg-slate-100/50">
-        <div className="shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-white border border-slate-200 shadow-sm">
+        <div className="shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-white shadow-sm">
           <History className="w-3 h-3 text-slate-400" />
         </div>
         <div className="flex-1 min-w-0">
@@ -363,7 +363,7 @@ function TaskActivity({
         {showScrollButton && (
           <button
             onClick={scrollToBottom}
-            className="sticky bottom-0 left-1/2 -translate-x-1/2 bg-white border border-slate-200 rounded-full shadow-lg px-4 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 transition"
+            className="sticky bottom-0 left-1/2 -translate-x-1/2 bg-white rounded-full shadow-lg px-4 py-1.5 text-xs font-medium text-slate-600 hover:bg-white/70 transition"
           >
             ↓ New messages
           </button>

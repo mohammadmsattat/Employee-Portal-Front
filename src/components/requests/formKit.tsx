@@ -9,7 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 
 export const primaryButton =
-  "h-12 w-full rounded-full bg-primary px-6 text-label font-semibold text-white transition hover:bg-portal-hover disabled:opacity-50 sm:w-auto";
+  "h-12 w-full rounded-full bg-primary px-6 text-label font-semibold text-white transition hover:bg-portal-hover disabled:opacity-50 sm:w-auto shadow-pill";
 export const secondaryButton =
   "h-12 w-full rounded-full bg-white px-6 text-label font-semibold text-foreground transition hover:bg-secondary disabled:opacity-50 sm:w-auto";
 export const inputClass = "h-12 w-full rounded-2xl border-0 bg-white px-4 text-body text-foreground";

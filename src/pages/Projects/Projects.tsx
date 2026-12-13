@@ -111,7 +111,7 @@ const Projects = () => {
         </div>
       ) : error && !projects.length ? (
         <Message icon={AlertCircle} title={t("projects.errorTitle")} text={typeof error === "string" ? error : ""}>
-          <button type="button" onClick={() => void refetch()} className="mt-4 h-11 rounded-full bg-primary px-6 text-label font-semibold text-white hover:bg-portal-hover">
+          <button type="button" onClick={() => void refetch()} className="mt-4 h-11 rounded-full bg-primary px-6 text-label font-semibold text-white hover:bg-portal-hover shadow-pill">
             {t("projects.retry")}
           </button>
         </Message>
@@ -125,7 +125,7 @@ const Projects = () => {
               setFilter("all");
               setSearch("");
             }}
-            className="mt-4 h-11 rounded-full bg-white px-6 text-label font-semibold text-primary hover:bg-blue-50"
+            className="mt-4 h-11 rounded-full bg-white px-6 text-label font-semibold text-primary hover:bg-white/70"
           >
             {t("projects.clearFilters")}
           </button>
@@ -139,7 +139,7 @@ const Projects = () => {
           </div>
           {shown.length > visible && (
             <div className="flex justify-center pt-2">
-              <button type="button" onClick={() => setVisible(visible + PAGE)} className="h-11 rounded-full bg-white px-8 text-label font-semibold text-primary hover:bg-blue-50">
+              <button type="button" onClick={() => setVisible(visible + PAGE)} className="h-11 rounded-full bg-white px-8 text-label font-semibold text-primary hover:bg-white/70">
                 {t("projects.showMore")}
               </button>
             </div>

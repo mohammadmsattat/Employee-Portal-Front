@@ -314,7 +314,7 @@ const TasksPage = () => {
     />
   );
 
-  const control = "h-10 rounded-full border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-primary focus:outline-none";
+  const control = "h-10 rounded-full bg-white px-3 text-sm text-slate-700 focus:border-primary focus:outline-none";
   const chip = (active: boolean) =>
     cn(control, "font-medium", active && "border-primary bg-blue-50 text-primary");
 
@@ -391,7 +391,7 @@ const TasksPage = () => {
                   <button
                     type="button"
                     onClick={addTask}
-                    className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-white hover:opacity-90"
+                    className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-white hover:bg-portal-hover shadow-pill"
                   >
                     <Plus className="h-4 w-4" />
                     {t("tasks.newTask")}
@@ -420,7 +420,7 @@ const TasksPage = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex rounded-full border border-slate-200 bg-white p-1">
+            <div className="flex rounded-full bg-white p-1">
               {VIEWS.map(({ key, icon: Icon }) => (
                 <button
                   key={key}

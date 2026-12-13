@@ -144,7 +144,7 @@ const StageTasks = ({
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t("tasks.search")}
-            className="h-9 w-full rounded-full border border-slate-200 bg-white ps-9 pe-3 text-label text-slate-700 focus:border-primary focus:outline-none"
+            className="h-9 w-full rounded-full bg-white ps-9 pe-3 text-label text-slate-700 focus:border-primary focus:outline-none"
           />
         </label>
 
@@ -167,7 +167,7 @@ const StageTasks = ({
               setSubTaskParent(null);
               setAdding(true);
             }}
-            className="inline-flex h-9 items-center gap-2 rounded-full bg-primary px-4 text-label font-semibold text-white hover:bg-primary/90"
+            className="inline-flex h-9 items-center gap-2 rounded-full bg-primary px-4 text-label font-semibold text-white hover:bg-portal-hover shadow-pill"
           >
             <Plus className="h-4 w-4" />
             {t("tasks.newTask")}

@@ -165,7 +165,7 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
               <Trash2 className="h-4 w-4" />
             </button>
           )}
-          <button type="button" onClick={props.onClose} className="rounded-full bg-slate-100 p-2 text-slate-600 hover:bg-slate-200" aria-label={t("tasks.close")}>
+          <button type="button" onClick={props.onClose} className="rounded-full bg-white/70 p-2 text-slate-600 hover:bg-white" aria-label={t("tasks.close")}>
             <X className="h-4 w-4" />
           </button>
         </header>

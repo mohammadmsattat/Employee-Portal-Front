@@ -892,7 +892,7 @@ export default function StageTransition({
               type="button"
               disabled={submitting}
               onClick={() => setConfirm(false)}
-              className="min-h-10 rounded-full bg-slate-100 px-4 text-label font-semibold text-slate-600 hover:bg-slate-200 disabled:opacity-50"
+              className="min-h-10 rounded-full bg-white/70 px-4 text-label font-semibold text-slate-600 hover:bg-white disabled:opacity-50"
             >
               {t("stageTransition.cancel")}
             </button>
@@ -900,7 +900,7 @@ export default function StageTransition({
               type="button"
               disabled={!ready}
               onClick={() => void execute()}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-primary px-5 text-label font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-primary px-5 text-label font-semibold text-white hover:bg-portal-hover disabled:cursor-not-allowed disabled:opacity-50 shadow-pill"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
               {t("stageTransition.confirm")}
@@ -911,7 +911,7 @@ export default function StageTransition({
             type="button"
             disabled={!ready}
             onClick={() => setConfirm(true)}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white transition hover:bg-portal-hover disabled:cursor-not-allowed disabled:opacity-50 shadow-pill"
           >
             <span>{label}</span>
             <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" />

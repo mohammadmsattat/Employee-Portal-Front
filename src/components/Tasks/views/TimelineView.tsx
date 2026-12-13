@@ -38,7 +38,7 @@ const TimelineView = (props: TaskViewProps) => {
     .sort((a, b) => a.range!.from - b.range!.from);
 
   const columns = { gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` };
-  const button = "rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50";
+  const button = "rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-white/70";
 
   return (
     <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">

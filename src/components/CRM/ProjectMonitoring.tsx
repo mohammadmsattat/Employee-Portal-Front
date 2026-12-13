@@ -47,7 +47,7 @@ const tr = (key: string, en: string, ar: string) =>
   i18n.t(key, { defaultValue: i18n.language?.startsWith("ar") ? ar : en });
 
 const button =
-  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full bg-white px-4 py-2 text-label font-semibold text-slate-600 hover:bg-slate-100 hover:text-primary disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full bg-white px-4 py-2 text-label font-semibold text-slate-600 hover:bg-white/70 hover:text-primary disabled:cursor-not-allowed disabled:opacity-50";
 
 const tableClass = "w-full border-collapse text-start text-label";
 

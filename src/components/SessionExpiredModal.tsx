@@ -14,7 +14,7 @@ export const SessionExpiredModal = ({ isOpen }: { isOpen: boolean }) => (
     overlayClassName="z-[9999]"
     className="sm:max-w-md"
     footer={
-      <Button onClick={endSession} className="w-full h-12 rounded-xl bg-blue-600 text-white hover:bg-blue-700">
+      <Button onClick={endSession} className="h-12 w-full">
         Back to Login
       </Button>
     }

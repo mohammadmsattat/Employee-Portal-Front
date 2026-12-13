@@ -208,7 +208,7 @@ function StatusEditor({
         type="button"
         disabled={disabled}
         onClick={() => setOpen(true)}
-        className="inline-flex min-h-10 items-center justify-center rounded-full bg-white px-4 text-label font-semibold text-foreground transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex min-h-10 items-center justify-center rounded-full bg-white px-4 text-label font-semibold text-foreground transition hover:bg-white/70 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {t("projectDetails.changeStatus")}
       </button>
@@ -253,7 +253,7 @@ function StatusEditor({
               type="button"
               disabled={saving}
               onClick={close}
-              className="min-h-10 rounded-full bg-slate-100 px-4 text-label font-semibold text-foreground hover:bg-slate-200 disabled:opacity-50"
+              className="min-h-10 rounded-full bg-white/70 px-4 text-label font-semibold text-foreground hover:bg-white disabled:opacity-50"
             >
               {t("projectDetails.cancel")}
             </button>
@@ -272,7 +272,7 @@ function StatusEditor({
                   setSaving(false);
                 }
               }}
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white hover:bg-portal-hover disabled:cursor-not-allowed disabled:opacity-50 shadow-pill"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {t("projectDetails.statusApply")}
@@ -1607,7 +1607,7 @@ export default function ProjectDetails() {
                       {folderLink && (
                         <Link
                           to={folderLink}
-                          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-label font-semibold text-foreground transition hover:bg-slate-100"
+                          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-label font-semibold text-foreground transition hover:bg-white/70"
                         >
                           <FolderKanban className="h-4 w-4" />
                           {t("projectDetails.folder")}

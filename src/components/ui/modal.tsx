@@ -55,7 +55,7 @@ export const Modal = ({
       <Dialog.Portal>
         <Dialog.Overlay
           className={cn(
-            "fixed inset-0 z-[999] flex items-end justify-center bg-foreground/50 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 sm:items-center sm:p-6",
+            "fixed inset-0 z-[999] flex items-end justify-center bg-slate-900/30 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 sm:items-center sm:p-6",
             overlayClassName,
           )}
         >
@@ -73,20 +73,18 @@ export const Modal = ({
               if (locked) e.preventDefault();
             }}
             className={cn(
-              "flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-border bg-card shadow-xl outline-none data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom sm:max-w-2xl sm:rounded-xl sm:data-[state=open]:slide-in-from-bottom-4 sm:data-[state=closed]:slide-out-to-bottom-4",
-              soft && "rounded-t-[32px] border-0 bg-[linear-gradient(165deg,#f7faff_0%,#eaf2fd_55%,#dbe9fd_100%)] sm:rounded-[32px]",
-              className,
+              "flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[32px] bg-white/90 shadow-soft ring-1 ring-white/80 backdrop-blur-2xl outline-none duration-300 data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom sm:max-w-2xl sm:rounded-[32px] sm:data-[state=open]:zoom-in-95 sm:data-[state=open]:slide-in-from-bottom-4 sm:data-[state=closed]:zoom-out-95 sm:data-[state=closed]:slide-out-to-bottom-4",
+                            className,
             )}
           >
             <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-border sm:hidden" />
 
-            <div className={cn("flex items-center gap-3 px-5 py-3 sm:px-6 sm:py-4", soft ? "sm:pt-6" : "border-b border-border")}>
+            <div className={cn("flex items-center gap-3 px-5 py-3 sm:px-6 sm:py-4", "sm:pt-6")}>
               {icon && (
                 <div
                   className={cn(
-                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
-                    soft && "h-12 w-12 rounded-full bg-white",
-                    tone === "danger" ? "bg-destructive/10 text-destructive" : soft ? "text-primary" : "bg-primary/10 text-primary",
+                    "flex h-12 w-12 shrink-0 items-center justify-center rounded-full",
+                    tone === "danger" ? "bg-destructive/10 text-destructive" : "bg-accent text-foreground",
                   )}
                 >
                   {icon}
@@ -94,7 +92,7 @@ export const Modal = ({
               )}
               <div className="min-w-0 flex-1">
                 {eyebrow && <p className="text-caption text-muted-foreground">{eyebrow}</p>}
-                <Dialog.Title className={cn("text-foreground", soft ? "text-[26px] font-light leading-tight" : "text-section font-semibold")}>{title}</Dialog.Title>
+                <Dialog.Title className={cn("text-foreground", soft ? "text-[26px] font-bold leading-tight tracking-[-0.02em]" : "text-title font-bold leading-tight tracking-[-0.02em]")}>{title}</Dialog.Title>
                 {meta}
               </div>
               {actions}
@@ -102,19 +100,18 @@ export const Modal = ({
                 <Dialog.Close
                   aria-label={t("buttons.cancel")}
                   className={cn(
-                    "flex h-10 w-10 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground",
-                    soft ? "self-start rounded-full bg-white/80 hover:bg-white" : "rounded-lg hover:bg-muted",
+                    "icon-btn self-start"
                   )}
                 >
-                  <X className="h-5 w-5" />
+                  <X />
                 </Dialog.Close>
               )}
             </div>
 
-            <div className={cn("flex-1 overflow-y-auto px-5 py-5 sm:px-6", soft && "pt-2 sm:pt-2", bodyClassName)}>{children}</div>
+            <div className={cn("flex-1 overflow-y-auto px-5 py-5 sm:px-6", "pt-2 sm:pt-2", bodyClassName)}>{children}</div>
 
             {footer && (
-              <div className={cn("flex flex-col-reverse gap-3 px-5 py-4 sm:flex-row sm:justify-end sm:px-6", soft ? "sm:pb-6" : "border-t border-border")}>
+              <div className={cn("flex flex-col-reverse gap-3 px-5 py-4 sm:flex-row sm:justify-end sm:px-6", "sm:pb-6")}>
                 {footer}
               </div>
             )}

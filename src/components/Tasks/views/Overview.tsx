@@ -134,7 +134,7 @@ const Overview = ({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-white/70"
         >
           <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
           {t("tasks.overview.back")}
