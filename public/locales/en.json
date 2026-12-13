@@ -880,7 +880,9 @@
       "overview": "Overview",
       "execution": "Work",
       "schedule": "Schedule",
-      "monitoring": "Monitoring"
+      "monitoring": "Monitoring",
+      "team": "Team",
+      "details": "Details"
     },
     "f": {
       "start": "Start date",
@@ -936,7 +938,8 @@
     "stageTasks": "Stage tasks",
     "stageTasksLocked": "Tasks can be changed only while the stage is in progress.",
     "general": "General",
-    "details": "Details"
+    "details": "Details",
+    "projectInfo": "Project info"
   },
   "stageTransition": {
     "start": "Start stage",

@@ -901,7 +901,9 @@
       "overview": "نظرة عامة",
       "execution": "العمل",
       "schedule": "الجدول",
-      "monitoring": "المتابعة"
+      "monitoring": "المتابعة",
+      "team": "الفريق",
+      "details": "التفاصيل"
     },
     "f": {
       "start": "تاريخ البدء",
@@ -961,7 +963,8 @@
     "stageTasks": "مهام المرحلة",
     "stageTasksLocked": "يمكن تعديل المهام فقط أثناء تنفيذ المرحلة.",
     "general": "عام",
-    "details": "التفاصيل"
+    "details": "التفاصيل",
+    "projectInfo": "معلومات المشروع"
   },
   "stageTransition": {
     "start": "بدء المرحلة",

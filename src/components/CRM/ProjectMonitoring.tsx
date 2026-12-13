@@ -1048,11 +1048,19 @@ function StagesTable({
 
 export default function ProjectMonitoring({
   projectId,
+  mode = "stats",
 }: {
   projectId: string;
+  mode?: "stats" | "team";
 }) {
+  if (mode === "team") return <EmployeesMonitoring projectId={projectId} />;
+
+  return <ProjectStats projectId={projectId} />;
+}
+
+function ProjectStats({ projectId }: { projectId: string }) {
   const { t } = useTranslation();
-  const [section, setSection] = useState<"stages" | "employees">("stages");
+  const section = "stages" as const;
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -1253,31 +1261,6 @@ export default function ProjectMonitoring({
           MONITORING NAVIGATION
       ================================================= */}
 
-      <nav className="flex gap-1 rounded-full bg-white/75 p-1.5">
-        {[
-          { id: "stages" as const, icon: Layers3, label: t("monitoring.stagesAndTasks") },
-          { id: "employees" as const, icon: Users, label: t("monitoring.employees") },
-        ].map((item) => {
-          const Icon = item.icon;
-          const active = section === item.id;
-
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setSection(item.id)}
-              className={`inline-flex min-h-9 flex-1 items-center justify-center gap-2 rounded-full px-4 text-label font-semibold transition ${
-                active ? "bg-primary text-white" : "text-slate-600 hover:bg-white"
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              {item.label}
-            </button>
-          );
-        })}
-      </nav>
-
       {/* =================================================
           STAGES
       ================================================= */}
@@ -1310,16 +1293,6 @@ export default function ProjectMonitoring({
         </>
       )}
 
-      {/* =================================================
-          EMPLOYEES
-      ================================================= */}
-
-      {section === "employees" && (
-        <EmployeesMonitoring
-          key={`${projectId}-${refreshVersion}`}
-          projectId={projectId}
-        />
-      )}
     </div>
   );
 }

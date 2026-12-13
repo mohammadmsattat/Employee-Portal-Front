@@ -25,6 +25,7 @@ import {
   PackageCheck,
   Building2,
   Check,
+  Users,
 } from "@/components/icons";
 
 import PortalCard from "@/components/portal/PortalCard";
@@ -377,9 +378,9 @@ function StageTrack({
 // PROJECT SECTIONS
 // ======================================================
 
-type Section = "execution" | "monitoring";
+type Section = "execution" | "team" | "details";
 
-const sections: Section[] = ["execution", "monitoring"];
+const sections: Section[] = ["execution", "team", "details"];
 
 // ======================================================
 // CLIENT STATUS LABELS
@@ -1225,9 +1226,14 @@ export default function ProjectDetails() {
       label: t("projectDetails.tabs.execution"),
     },
     {
-      id: "monitoring" as const,
-      icon: Clock,
-      label: t("projectDetails.tabs.monitoring"),
+      id: "team" as const,
+      icon: Users,
+      label: t("projectDetails.tabs.team"),
+    },
+    {
+      id: "details" as const,
+      icon: Info,
+      label: t("projectDetails.tabs.details"),
     },
   ];
 
@@ -1569,23 +1575,8 @@ export default function ProjectDetails() {
                           </span>
                         ) : null,
                       ],
-                      [
-                        t("projectDetails.f.owner"),
-                        relationName(project.ownerId) && relationName(project.ownerId) !== relationName(project.managerId) ? (
-                          <bdi key="o">{relationName(project.ownerId)}</bdi>
-                        ) : null,
-                      ],
-                      [
-                        t("projectDetails.f.contract"),
-                        typeof project.contractId === "object" && (project.contractId?.number || project.contractId?.title) ? (
-                          <bdi key="k">{project.contractId?.number || project.contractId?.title}</bdi>
-                        ) : null,
-                      ],
-                      [t("projectDetails.f.pipeline"), relationName(project.pipelineId) ? <bdi key="p">{relationName(project.pipelineId)}</bdi> : null],
                       [t("projectDetails.f.start"), project.startDate ? stageDate(project.startDate, locale) : null],
                       [t("projectDetails.f.deadline"), project.dueDate ? stageDate(project.dueDate, locale) : null],
-                      [t("projectDetails.f.delivery"), project.actualDeliveryDate ? stageDate(project.actualDeliveryDate, locale) : null],
-                      [t("projectDetails.f.closed"), project.closedAt ? stageDate(project.closedAt, locale) : null],
                     ]
                       .filter(([, value]) => Boolean(value))
                       .map(([label, value]) => (
@@ -1627,7 +1618,6 @@ export default function ProjectDetails() {
                   )}
                 </section>
 
-                {description}
               </aside>
 
               {/* ---------- MAIN: stages, then the work ---------- */}
@@ -1812,12 +1802,53 @@ export default function ProjectDetails() {
                     </section>
                   ))}
 
-                {/* ---------- MONITORING ---------- */}
-                {section === "monitoring" && (
+                {/* ---------- TEAM ---------- */}
+                {section === "team" && (
                   <ProjectMonitoring
-                    key={`${project._id}-${refreshVersion}-${tasksVersion}`}
+                    key={`team-${project._id}-${refreshVersion}-${tasksVersion}`}
                     projectId={project._id}
+                    mode="team"
                   />
+                )}
+
+                {/* ---------- DETAILS ---------- */}
+                {section === "details" && (
+                  <>
+                    <section className="rounded-[28px] bg-white/75 p-5">
+                      <h2 className="text-section font-semibold text-foreground">{t("projectDetails.projectInfo")}</h2>
+
+                      <dl className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                        {[
+                          [t("projectDetails.f.contract"), typeof project.contractId === "object" ? project.contractId?.number || project.contractId?.title : ""],
+                          [t("projectDetails.f.pipeline"), relationName(project.pipelineId)],
+                          [t("projectDetails.f.owner"), relationName(project.ownerId)],
+                          [t("projectDetails.f.delivery"), project.actualDeliveryDate ? stageDate(project.actualDeliveryDate, locale) : ""],
+                          [t("projectDetails.f.closed"), project.closedAt ? stageDate(project.closedAt, locale) : ""],
+                        ]
+                          .filter(([, value]) => Boolean(value))
+                          .map(([label, value]) => (
+                            <div key={String(label)} className="flex min-w-0 items-center justify-between gap-3 border-b border-slate-200/60 pb-2 text-label">
+                              <dt className="shrink-0 text-slate-500">{label}</dt>
+                              <dd className="min-w-0 text-end font-semibold text-foreground [overflow-wrap:anywhere]">
+                                <bdi>{value}</bdi>
+                              </dd>
+                            </div>
+                          ))}
+                      </dl>
+
+                      {project.description && (
+                        <p dir="auto" className="mt-4 whitespace-pre-line text-body text-slate-700 [overflow-wrap:anywhere]">
+                          {project.description}
+                        </p>
+                      )}
+                    </section>
+
+                    <ProjectMonitoring
+                      key={`stats-${project._id}-${refreshVersion}-${tasksVersion}`}
+                      projectId={project._id}
+                      mode="stats"
+                    />
+                  </>
                 )}
               </div>
             </div>
