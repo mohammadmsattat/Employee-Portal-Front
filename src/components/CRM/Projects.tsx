@@ -31,6 +31,7 @@ import {
 import PortalCard from "@/components/portal/PortalCard";
 import { useProjects } from "@/hooks/CRM/useProjects";
 import {
+  currentStageName,
   ProjectStageFlow,
   projectClient,
   projectStages,
@@ -559,10 +560,19 @@ const CardHeader = ({
   </div>
 );
 
-const StatusBadge = ({ status, tr }: { status?: string; tr: Translate }) => {
+const StatusBadge = ({
+  status,
+  tr,
+  stage,
+}: {
+  status?: string;
+  tr: Translate;
+  stage?: string;
+}) => {
   const style = getStatusStyle(status);
 
   return (
+    <span className="inline-flex max-w-full flex-wrap items-center gap-1.5">
     <span
       className={`inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium leading-4 ring-1 ring-inset ${style.bg} ${style.text} ${style.ring}`}
     >
@@ -571,6 +581,15 @@ const StatusBadge = ({ status, tr }: { status?: string; tr: Translate }) => {
       <span>
         {tr(`projects.status.${status || "unknown"}`, style.label, style.ar)}
       </span>
+    </span>
+    {stage && (
+      <span
+        title={tr("projects.currentStage", "Current stage", "المرحلة الحالية")}
+        className="inline-flex max-w-full items-center rounded-full bg-white px-2.5 py-1 text-[11px] font-medium leading-4 text-slate-600 ring-1 ring-inset ring-slate-200"
+      >
+        <span className="truncate">{stage}</span>
+      </span>
+    )}
     </span>
   );
 };
@@ -1063,7 +1082,7 @@ const ProjectsTable = ({
                       {/* Status */}
 
                       <td className="px-2 py-3 text-center align-middle">
-                        <StatusBadge status={project.status} tr={tr} />
+                        <StatusBadge status={project.status} tr={tr} stage={currentStageName(project as any)} />
                       </td>
 
                       {/* Progress */}
@@ -1166,7 +1185,7 @@ const ProjectsTable = ({
                   </div>
 
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                    <StatusBadge status={project.status} tr={tr} />
+                    <StatusBadge status={project.status} tr={tr} stage={currentStageName(project as any)} />
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="text-[11px] font-medium text-slate-500">
                         {formatDate(getEndDate(project), locale)}
@@ -1350,7 +1369,7 @@ const ProjectSummary = ({
                 >
                   {project.number || "—"}
                 </span>
-                <StatusBadge status={project.status} tr={tr} />
+                <StatusBadge status={project.status} tr={tr} stage={currentStageName(project as any)} />
               </div>
               <h2
                 dir="auto"
@@ -2423,7 +2442,7 @@ const AttentionCard = ({
 
                 <div className="mt-1.5">
                   <div className="flex flex-wrap gap-1.5">
-                    <StatusBadge status={project.status} tr={tr} />
+                    <StatusBadge status={project.status} tr={tr} stage={currentStageName(project as any)} />
                     {(overdue || urgent) && (
                       <DeadlineBadge project={project} today={today} tr={tr} />
                     )}

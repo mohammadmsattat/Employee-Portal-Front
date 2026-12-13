@@ -127,6 +127,15 @@ export const projectStages = (
     .sort((a, b) => a.order - b.order || a._id.localeCompare(b._id));
 };
 
+// The stage the project is on now: the one running, else the next one to start
+export const currentStageName = (project: PortalProject): string => {
+  const stages = projectStages(project) || [];
+  const current =
+    stages.find((stage) => stage.status === "in_progress") ||
+    stages.find((stage) => stage.status === "not_started");
+  return current?.name || "";
+};
+
 /* ========================================================================== */
 /*                               STAGE STYLES                                 */
 /* ========================================================================== */

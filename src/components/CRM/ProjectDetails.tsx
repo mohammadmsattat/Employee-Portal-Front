@@ -36,6 +36,7 @@ import {
   getId,
   relationName,
   projectClient,
+  currentStageName,
   projectStages,
   projectStatusLabel,
   stageDate,
@@ -1377,6 +1378,15 @@ export default function ProjectDetails() {
 
                           {projectStatusLabel(project.status, tr)}
                         </span>
+
+                        {currentStageName(project) && (
+                          <span
+                            title={tr("projects.currentStage", "Current stage", "المرحلة الحالية")}
+                            className="inline-flex max-w-full items-center rounded-md bg-white px-2 py-0.5 text-[10px] font-semibold leading-5 text-slate-600 ring-1 ring-inset ring-slate-200"
+                          >
+                            <span className="truncate">{currentStageName(project)}</span>
+                          </span>
+                        )}
                       </div>
 
                       {/* PROJECT TITLE */}
