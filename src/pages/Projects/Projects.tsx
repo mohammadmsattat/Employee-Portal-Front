@@ -36,7 +36,7 @@ const Projects = () => {
   return (
     <div className="space-y-4 py-1">
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-[32px] font-light leading-tight tracking-tight text-foreground sm:text-display">{t("projects.title")}</h1>
+        <h1 className="text-[32px] font-semibold leading-tight tracking-tight text-foreground sm:text-[40px]">{t("projects.title")}</h1>
         <button
           type="button"
           onClick={() => void refetch()}

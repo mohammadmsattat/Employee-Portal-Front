@@ -68,13 +68,13 @@ const BoardView = ({ showCancelled, ...props }: TaskViewProps & { showCancelled:
             }}
             onDrop={() => drop(status)}
             className={cn(
-              "flex max-h-[70vh] w-[82vw] max-w-[300px] shrink-0 snap-start flex-col gap-2 rounded-3xl bg-slate-100/70 p-2 sm:w-72",
+              "flex max-h-[70vh] w-[82vw] max-w-[300px] shrink-0 snap-start flex-col gap-2 rounded-[28px] bg-white/45 p-2.5 ring-1 ring-white/70 backdrop-blur-xl sm:w-72",
               over === status && dragged && "ring-2 ring-primary",
             )}
           >
             <header className="flex items-center gap-2 px-2 py-1.5">
               <span className={cn("h-2.5 w-2.5 rounded-full", STATUS_DOT[status])} />
-              <h2 className="text-sm font-semibold text-slate-800">{t(`tasks.statuses.${status}`)}</h2>
+              <h2 className="text-label font-semibold text-slate-800">{t(`tasks.statuses.${status}`)}</h2>
               <span className="ms-auto rounded-full bg-white px-2 text-xs font-semibold text-slate-500">
                 {tasks.length}
               </span>
@@ -95,7 +95,7 @@ const BoardView = ({ showCancelled, ...props }: TaskViewProps & { showCancelled:
                   }}
                   onClick={() => props.onOpen(task)}
                   className={cn(
-                    "cursor-pointer space-y-2 rounded-2xl border border-slate-200 bg-white p-3 transition hover:shadow-md",
+                    "lift animate-rise cursor-pointer space-y-2 rounded-[22px] bg-white p-3.5",
                     props.highlightedTaskId === task._id && "ring-2 ring-primary",
                     task.isArchived && "opacity-70",
                   )}
@@ -111,7 +111,7 @@ const BoardView = ({ showCancelled, ...props }: TaskViewProps & { showCancelled:
                     </div>
                     <TaskMenu {...props} task={task} />
                   </div>
-                  <h3 className="text-sm font-semibold leading-snug text-slate-800">{task.title}</h3>
+                  <h3 className="text-body font-semibold leading-snug text-slate-800">{task.title}</h3>
                   {props.showPlace && <Place task={task} />}
                   <DueDate task={task} />
                   <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2">

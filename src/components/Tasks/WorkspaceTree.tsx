@@ -236,7 +236,7 @@ const WorkspaceTree = ({ mine, onShowMine, loading, error, plain, workspaceTree,
     );
 
   return (
-    <nav className={cn(!plain && "rounded-3xl border border-slate-200 bg-white p-3 shadow-sm")}>
+    <nav className={cn(!plain && "rounded-[28px] bg-white/50 p-3 ring-1 ring-white/70 backdrop-blur-xl")}>
       <Row
         active={mine}
         strong

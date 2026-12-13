@@ -19,7 +19,7 @@ export const AttendanceHeader = ({ month, onChange }: Props) => {
 
   return (
     <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <h1 className="text-[32px] font-light leading-tight tracking-tight text-foreground sm:text-display">{t("attendance.title")}</h1>
+      <h1 className="text-[32px] font-semibold leading-tight tracking-tight text-foreground sm:text-[40px]">{t("attendance.title")}</h1>
 
       <div className="flex items-center justify-between gap-2">
         <button type="button" className={round} onClick={() => step(-1)} aria-label={t("attendance.period.previousMonth")}>

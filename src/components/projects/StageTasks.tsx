@@ -148,7 +148,7 @@ const StageTasks = ({
           />
         </label>
 
-        <button type="button" aria-pressed={showCancelled} onClick={() => setShowCancelled((v) => !v)} className={chip(showCancelled)}>
+        <button type="button" aria-pressed={showCancelled} onClick={() => setShowCancelled((v) => !v)} className={cn("h-9 rounded-full bg-white px-4 text-label font-semibold transition", showCancelled ? "text-foreground ring-2 ring-foreground" : "text-slate-500 hover:bg-slate-100")}>
           {t("tasks.showCancelled")}
         </button>
 
