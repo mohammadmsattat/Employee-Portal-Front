@@ -932,7 +932,9 @@
     "statusChangeTo": "Change the status to",
     "statusConfirm": "Change the status from {{from}} to {{to}}?",
     "statusApply": "Change status",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "stageTasks": "Stage tasks",
+    "stageTasksLocked": "Tasks can be changed only while the stage is in progress."
   },
   "stageTransition": {
     "start": "Start stage",

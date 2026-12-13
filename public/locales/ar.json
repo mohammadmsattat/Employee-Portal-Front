@@ -957,7 +957,9 @@
     "statusChangeTo": "تغيير الحالة إلى",
     "statusConfirm": "هل تريد تغيير الحالة من {{from}} إلى {{to}}؟",
     "statusApply": "تغيير الحالة",
-    "cancel": "إلغاء"
+    "cancel": "إلغاء",
+    "stageTasks": "مهام المرحلة",
+    "stageTasksLocked": "يمكن تعديل المهام فقط أثناء تنفيذ المرحلة."
   },
   "stageTransition": {
     "start": "بدء المرحلة",

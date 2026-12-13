@@ -58,7 +58,7 @@ import type {
   Translate,
 } from "./ProjectExecution";
 
-import ProjectStageTasks from "./ProjectStageTasks";
+import StageTasks from "@/components/projects/StageTasks";
 import ProjectMonitoring from "./ProjectMonitoring";
 
 import StageTransition, {
@@ -66,7 +66,7 @@ import StageTransition, {
   getApiErrorMessage,
 } from "./StageTransition";
 
-import type { StageContext } from "./ProjectStageTasks";
+type StageContext = { workspace: any; folder: any; list: any };
 
 import { useUpdateMyProjectStatusMutation } from "@/rtk/CRM/projectApi";
 
@@ -2012,7 +2012,7 @@ export default function ProjectDetails() {
 
                         <div className="min-w-0">
                           {context ? (
-                            <ProjectStageTasks
+                            <StageTasks
                               key={`${project._id}-${selected._id}-${getId(context.list)}`}
                               context={context}
                               locked={
@@ -2021,9 +2021,6 @@ export default function ProjectDetails() {
                                 savingStatus
                               }
                               onTasksChanged={onTasksChanged}
-                              onBusyChange={setTasksBusy}
-                              tr={tr}
-                              locale={locale}
                               refreshVersion={refreshVersion}
                             />
                           ) : (
@@ -2112,16 +2109,6 @@ export default function ProjectDetails() {
 
                 {description}
 
-                <button
-                  type="button"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white transition hover:bg-primary/90"
-                  onClick={() => chooseSection("execution", activeStages?.[0])}
-                >
-                  {projectLocked || allStagesCompleted
-                    ? t("projectDetails.viewExec")
-                    : t("projectDetails.manageExec")}
-                  <ChevronRight className="h-4 w-4 rtl:rotate-180" />
-                </button>
               </div>
             )}
 
