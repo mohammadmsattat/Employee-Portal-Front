@@ -959,7 +959,9 @@
     "statusApply": "تغيير الحالة",
     "cancel": "إلغاء",
     "stageTasks": "مهام المرحلة",
-    "stageTasksLocked": "يمكن تعديل المهام فقط أثناء تنفيذ المرحلة."
+    "stageTasksLocked": "يمكن تعديل المهام فقط أثناء تنفيذ المرحلة.",
+    "general": "عام",
+    "details": "التفاصيل"
   },
   "stageTransition": {
     "start": "بدء المرحلة",

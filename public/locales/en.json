@@ -934,7 +934,9 @@
     "statusApply": "Change status",
     "cancel": "Cancel",
     "stageTasks": "Stage tasks",
-    "stageTasksLocked": "Tasks can be changed only while the stage is in progress."
+    "stageTasksLocked": "Tasks can be changed only while the stage is in progress.",
+    "general": "General",
+    "details": "Details"
   },
   "stageTransition": {
     "start": "Start stage",
