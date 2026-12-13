@@ -154,12 +154,12 @@ const getStageContext = (
 function Field({ label, value }: { label: string; value: ReactNode }) {
   const { t } = useTranslation();
   return (
-    <div className="grid min-w-0 grid-cols-[minmax(0,42%)_minmax(0,1fr)] gap-3 border-b border-slate-100 px-1 py-2.5 last:border-b-0">
-      <dt className="text-label leading-5 text-slate-500 [overflow-wrap:anywhere]">
+    <div className="grid min-w-0 grid-cols-[minmax(0,42%)_minmax(0,1fr)] gap-3 border-b border-slate-200/70 px-1 py-3 last:border-b-0">
+      <dt className="text-label text-slate-500 [overflow-wrap:anywhere]">
         {label}
       </dt>
 
-      <dd className="min-w-0 text-start text-label font-medium leading-5 text-slate-800 [overflow-wrap:anywhere]">
+      <dd className="min-w-0 text-start text-body font-medium text-slate-800 [overflow-wrap:anywhere]">
         {value ?? "—"}
       </dd>
     </div>
@@ -178,59 +178,64 @@ function StatusEditor({
   onSave,
 }: {
   value: string;
-
   options: {
     value: string;
     label: string;
   }[];
-
   label: string;
   disabled: boolean;
-
   onSave: (next: string) => Promise<void>;
 }) {
   const { t } = useTranslation();
   const [next, setNext] = useState(value);
-
   const [saving, setSaving] = useState(false);
 
   return (
-    <div className="flex min-w-0 flex-wrap items-end gap-2">
-      <label className="block w-full max-w-[220px] min-w-0 text-label text-slate-500">
-        {label}
+    <div className="space-y-3">
+      <p className="text-label font-semibold text-slate-500">{label}</p>
 
-        <select
-          value={next}
-          disabled={disabled || saving}
-          onChange={(event) => setNext(event.target.value)}
-          className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-label text-slate-700"
-        >
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
+      <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
+        {options.map((option) => {
+          const picked = next === option.value;
+
+          return (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              aria-checked={picked}
+              disabled={disabled || saving}
+              onClick={() => setNext(option.value)}
+              className={`min-h-10 rounded-full px-4 text-label font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                picked
+                  ? "bg-primary text-white"
+                  : "bg-white text-slate-600 hover:bg-slate-100"
+              }`}
+            >
               {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
+            </button>
+          );
+        })}
+      </div>
 
-      <button
-        type="button"
-        className={`${outline} w-auto shrink-0`}
-        disabled={disabled || saving || value === next}
-        onClick={async () => {
-          setSaving(true);
-
-          try {
-            await onSave(next);
-          } finally {
-            setSaving(false);
-          }
-        }}
-      >
-        {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-
-        {t("projectDetails.save")}
-      </button>
+      {value !== next && (
+        <button
+          type="button"
+          disabled={disabled || saving}
+          onClick={async () => {
+            setSaving(true);
+            try {
+              await onSave(next);
+            } finally {
+              setSaving(false);
+            }
+          }}
+          className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+          {t("projectDetails.save")}
+        </button>
+      )}
     </div>
   );
 }
@@ -285,9 +290,10 @@ const groupClass =
 
 function Heading({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <h3 className="flex min-w-0 items-center gap-2 border-b border-slate-200 pb-2 text-body font-semibold text-slate-800">
-      <span className="shrink-0 text-blue-600">{icon}</span>
-
+    <h3 className="flex min-w-0 items-center gap-2.5 text-section font-semibold text-foreground">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-primary">
+        {icon}
+      </span>
       {children}
     </h3>
   );
@@ -1215,13 +1221,12 @@ export default function ProjectDetails() {
   // ====================================================
 
   const description = project?.description ? (
-    <section className="min-w-0">
-      <Heading icon={<Info className="h-4 w-4" />}>{t("projectDetails.descriptionLabel")}</Heading>
+    <section className="rounded-[28px] bg-white/75 p-5 sm:p-6">
+      <Heading icon={<Info className="h-4 w-4" />}>
+        {t("projectDetails.descriptionLabel")}
+      </Heading>
 
-      <p
-        dir="auto"
-        className="mt-2 whitespace-pre-wrap text-label leading-6 text-slate-600 [overflow-wrap:anywhere]"
-      >
+      <p dir="auto" className="mt-4 whitespace-pre-line text-body text-slate-700 [overflow-wrap:anywhere]">
         {project.description}
       </p>
     </section>
@@ -2056,53 +2061,46 @@ export default function ProjectDetails() {
             ========================================== */}
 
             {section === "overview" && (
-              <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
-                <div className="space-y-4 p-3 sm:p-4">
-                  <Heading icon={<LayoutDashboard className="h-4 w-4" />}>
-                    {t("projectDetails.overview")}
-                  </Heading>
+              <div className="space-y-4">
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <section className="min-w-0 rounded-[28px] bg-white/75 p-5 sm:p-6">
+                    <Heading icon={<User className="h-4 w-4" />}>
+                      {t("projectDetails.info")}
+                    </Heading>
+                    <div className="mt-3">{projectInfo}</div>
+                  </section>
 
-                  <div className={groupClass}>
-                    <section className="min-w-0">
-                      <Heading icon={<User className="h-4 w-4" />}>
-                        {t("projectDetails.info")}
-                      </Heading>
+                  <section className="min-w-0 rounded-[28px] bg-white/75 p-5 sm:p-6">
+                    <Heading icon={<CalendarDays className="h-4 w-4" />}>
+                      {t("projectDetails.keyDates")}
+                    </Heading>
+                    <div className="mt-3">{projectDates}</div>
+                  </section>
+                </div>
 
-                      {projectInfo}
-                    </section>
-
-                    <section className="min-w-0">
-                      <Heading icon={<CalendarDays className="h-4 w-4" />}>
-                        {t("projectDetails.keyDates")}
-                      </Heading>
-
-                      {projectDates}
-                    </section>
-                  </div>
-
-                  {projectStatusEditor ||
-                    (!projectLocked && (
+                {(projectStatusEditor || !projectLocked) && (
+                  <section className="rounded-[28px] bg-white/75 p-5 sm:p-6">
+                    {projectStatusEditor || (
                       <p className="text-label text-slate-500">
                         {t("projectDetails.noStatusEdit")}
                       </p>
-                    ))}
+                    )}
+                  </section>
+                )}
 
-                  {description}
+                {description}
 
-                  <button
-                    type="button"
-                    className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-blue-600 px-3 text-label font-semibold text-white hover:bg-blue-700"
-                    onClick={() =>
-                      chooseSection("execution", activeStages?.[0])
-                    }
-                  >
-                    {projectLocked || allStagesCompleted
-                      ? t("projectDetails.viewExec") : t("projectDetails.manageExec")}
-
-                    <ChevronRight className="rtl:rotate-180 h-4 w-4" />
-                  </button>
-                </div>
-              </PortalCard>
+                <button
+                  type="button"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white transition hover:bg-primary/90"
+                  onClick={() => chooseSection("execution", activeStages?.[0])}
+                >
+                  {projectLocked || allStagesCompleted
+                    ? t("projectDetails.viewExec")
+                    : t("projectDetails.manageExec")}
+                  <ChevronRight className="h-4 w-4 rtl:rotate-180" />
+                </button>
+              </div>
             )}
 
             {/* ==========================================
@@ -2110,48 +2108,50 @@ export default function ProjectDetails() {
             ========================================== */}
 
             {section === "schedule" && (
-              <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
-                <div className="space-y-4 p-3 sm:p-4">
+              <div className="space-y-4">
+                <section className="rounded-[28px] bg-white/75 p-5 sm:p-6">
                   <Heading icon={<CalendarDays className="h-4 w-4" />}>
                     {t("projectDetails.schedule")}
                   </Heading>
+                  <div className="mt-3">{projectDates}</div>
+                </section>
 
-                  {projectDates}
+                <section className="rounded-[28px] bg-white/75 p-5 sm:p-6">
+                  <Heading icon={<Flag className="h-4 w-4" />}>
+                    {t("projectDetails.stageSchedule")}
+                  </Heading>
 
-                  <div className="space-y-2">
-                    <Heading icon={<Flag className="h-4 w-4" />}>
-                      {t("projectDetails.stageSchedule")}
-                    </Heading>
+                  {stages === null ? (
+                    <p className="mt-3 text-label text-amber-700">
+                      {t("projectDetails.stageUnavailable")}
+                    </p>
+                  ) : !stages.length ? (
+                    <p className="mt-3 text-label text-slate-500">
+                      {t("projectDetails.noStages")}
+                    </p>
+                  ) : (
+                    <div className="mt-4 space-y-2">
+                      {[...stages]
+                        .sort(
+                          (a, b) =>
+                            Number(isStageOverdue(b)) - Number(isStageOverdue(a)) ||
+                            a.order - b.order,
+                        )
+                        .map((s) => {
+                          const late = isStageOverdue(s);
 
-                    {stages === null ? (
-                      <p className="text-label text-amber-700">
-                        {t("projectDetails.stageUnavailable")}
-                      </p>
-                    ) : !stages.length ? (
-                      <p className="text-label text-slate-500">
-                        {t("projectDetails.noStages")}
-                      </p>
-                    ) : (
-                      <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
-                        {[...stages]
-                          .sort(
-                            (a, b) =>
-                              Number(isStageOverdue(b)) -
-                                Number(isStageOverdue(a)) || a.order - b.order,
-                          )
-                          .map((s) => (
+                          return (
                             <button
                               key={s._id}
                               type="button"
                               onClick={() => select(s)}
-                              className="flex w-full min-w-0 flex-wrap items-center gap-2 px-3 py-2.5 text-start hover:bg-blue-50/40 focus-visible:ring-2 focus-visible:ring-blue-300"
+                              className="flex w-full min-w-0 flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-white p-4 text-start transition hover:shadow-[0_8px_24px_rgba(15,23,42,0.07)] focus-visible:ring-2 focus-visible:ring-blue-300"
                             >
-                              <div className="min-w-0 flex-[1_1_160px]">
-                                <p className="text-label font-semibold text-slate-800 [overflow-wrap:anywhere]">
+                              <div className="min-w-0 flex-[1_1_180px]">
+                                <p className="text-body font-semibold text-foreground [overflow-wrap:anywhere]">
                                   {s.name}
                                 </p>
-
-                                <p className="mt-1 text-caption text-slate-500">
+                                <p className="mt-1 text-label text-slate-500">
                                   {stageDate(s.startDate, locale)} –{" "}
                                   {stageDate(s.dueDate, locale)}
                                 </p>
@@ -2160,24 +2160,25 @@ export default function ProjectDetails() {
                               <StageBadge status={s.status} tr={tr} />
 
                               <span
-                                className={`text-caption ${
-                                  isStageOverdue(s)
-                                    ? "font-medium text-rose-600"
-                                    : "text-slate-500"
+                                className={`text-label font-semibold ${
+                                  late ? "text-red-600" : "text-slate-500"
                                 }`}
                               >
-                                {isStageOverdue(s)
-                                  ? t("projectDetails.overdueWord") : !s.dueDate ? t("projectDetails.noDeadline") : duration(s.expectedDuration)}
+                                {late
+                                  ? t("projectDetails.overdueWord")
+                                  : !s.dueDate
+                                    ? t("projectDetails.noDeadline")
+                                    : duration(s.expectedDuration)}
                               </span>
 
-                              <ChevronRight className="rtl:rotate-180 h-4 w-4 shrink-0 text-slate-400" />
+                              <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 rtl:rotate-180" />
                             </button>
-                          ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </PortalCard>
+                          );
+                        })}
+                    </div>
+                  )}
+                </section>
+              </div>
             )}
           </>
         )}
