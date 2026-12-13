@@ -124,19 +124,41 @@ const StageTasks = ({
 
   const chip = (active: boolean) =>
     cn(
-      "h-10 rounded-full px-4 text-label font-semibold transition",
+      "h-9 rounded-full px-4 text-label font-semibold transition",
       active ? "bg-primary text-white" : "bg-white text-slate-600 hover:bg-slate-100",
     );
 
   return (
-    <section className="min-w-0 rounded-[28px] bg-white/75 p-5 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-section font-semibold text-foreground">
+    <section className="min-w-0 rounded-[28px] bg-white/75 p-4 sm:p-5">
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="me-auto text-section font-semibold text-foreground">
           {t("projectDetails.stageTasks")}
           <span className="ms-2 text-body font-medium text-slate-400" dir="ltr">
             {visible.length}
           </span>
         </h3>
+
+        <label className="relative min-w-[140px] flex-1 sm:max-w-[220px] sm:flex-none">
+          <Search className="pointer-events-none absolute top-2.5 h-4 w-4 text-slate-400 ltr:left-3 rtl:right-3" />
+          <input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={t("tasks.search")}
+            className="h-9 w-full rounded-full border border-slate-200 bg-white ps-9 pe-3 text-label text-slate-700 focus:border-primary focus:outline-none"
+          />
+        </label>
+
+        <button type="button" aria-pressed={showCancelled} onClick={() => setShowCancelled((v) => !v)} className={chip(showCancelled)}>
+          {t("tasks.showCancelled")}
+        </button>
+
+        <div className="flex gap-1 rounded-full bg-white p-1">
+          {(["list", "cards"] as const).map((key) => (
+            <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)} className={chip(view === key) + " !h-7 !px-3"}>
+              {t(`tasks.views.${key}`)}
+            </button>
+          ))}
+        </div>
 
         {perms.canCreateTask && (
           <button
@@ -145,7 +167,7 @@ const StageTasks = ({
               setSubTaskParent(null);
               setAdding(true);
             }}
-            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary px-4 text-label font-semibold text-white hover:bg-primary/90"
+            className="inline-flex h-9 items-center gap-2 rounded-full bg-primary px-4 text-label font-semibold text-white hover:bg-primary/90"
           >
             <Plus className="h-4 w-4" />
             {t("tasks.newTask")}
@@ -159,30 +181,6 @@ const StageTasks = ({
           {t("projectDetails.stageTasksLocked")}
         </p>
       )}
-
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <div className="flex gap-1 rounded-full bg-white p-1">
-          {(["list", "cards"] as const).map((key) => (
-            <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)} className={chip(view === key)}>
-              {t(`tasks.views.${key}`)}
-            </button>
-          ))}
-        </div>
-
-        <label className="relative min-w-[160px] flex-1 sm:max-w-xs">
-          <Search className="pointer-events-none absolute top-3 h-4 w-4 text-slate-400 ltr:left-3 rtl:right-3" />
-          <input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={t("tasks.search")}
-            className="h-10 w-full rounded-full border border-slate-200 bg-white ps-9 pe-3 text-label text-slate-700 focus:border-primary focus:outline-none"
-          />
-        </label>
-
-        <button type="button" aria-pressed={showCancelled} onClick={() => setShowCancelled((v) => !v)} className={chip(showCancelled)}>
-          {t("tasks.showCancelled")}
-        </button>
-      </div>
 
       <div className="mt-4">
         {query.isError ? (

@@ -320,11 +320,11 @@ function StageTrack({
               : t("projectDetails.noDeadline");
 
           return (
-            <li key={stage._id} className="relative flex w-32 shrink-0 flex-col items-center sm:w-36">
+            <li key={stage._id} className="relative flex min-w-[104px] flex-1 flex-col items-center">
               {!last && (
                 <span
                   aria-hidden="true"
-                  className={`absolute top-5 h-1 w-full rounded-full ltr:left-1/2 rtl:right-1/2 ${
+                  className={`absolute top-4 h-0.5 w-full rounded-full ltr:left-1/2 rtl:right-1/2 ${
                     done ? "bg-emerald-400" : "bg-slate-200"
                   }`}
                 />
@@ -335,10 +335,10 @@ function StageTrack({
                 disabled={disabled}
                 onClick={() => onSelect(stage)}
                 aria-current={picked ? "step" : undefined}
-                className="group relative z-10 flex w-full flex-col items-center gap-2 px-1 text-center focus-visible:outline-none"
+                className="group relative z-10 flex w-full flex-col items-center gap-0.5 px-1 text-center focus-visible:outline-none"
               >
                 <span
-                  className={`flex h-10 w-10 items-center justify-center rounded-full text-label font-semibold transition ${
+                  className={`flex h-8 w-8 items-center justify-center rounded-full text-label font-semibold transition ${
                     done
                       ? "bg-emerald-500 text-white"
                       : late
@@ -348,13 +348,13 @@ function StageTrack({
                           : skipped
                             ? "bg-amber-100 text-amber-700"
                             : "bg-white text-slate-400"
-                  } ${picked ? "ring-4 ring-blue-200" : "group-hover:ring-4 group-hover:ring-slate-200"}`}
+                  } ${picked ? "ring-[3px] ring-blue-200" : "group-hover:ring-[3px] group-hover:ring-slate-200"}`}
                 >
-                  {done ? <Check className="h-5 w-5" /> : <bdi>{index + 1}</bdi>}
+                  {done ? <Check className="h-4 w-4" /> : <bdi>{index + 1}</bdi>}
                 </span>
 
                 <span
-                  className={`line-clamp-2 text-label [overflow-wrap:anywhere] ${
+                  className={`mt-1 line-clamp-1 text-label [overflow-wrap:anywhere] ${
                     picked ? "font-semibold text-foreground" : "font-medium text-slate-600"
                   }`}
                 >
@@ -1633,7 +1633,7 @@ export default function ProjectDetails() {
               {/* ---------- MAIN: stages, then the work ---------- */}
               <div className="min-w-0 space-y-4">
                 {stages && stages.length > 0 && selected && (
-                  <section className="rounded-[28px] bg-white/75 px-3 py-5">
+                  <section className="rounded-[28px] bg-white/75 px-3 py-3">
                     <StageTrack
                       stages={stages}
                       selectedId={selected._id}
@@ -1681,7 +1681,7 @@ export default function ProjectDetails() {
                 {section === "execution" &&
                   (selected ? (
                     <>
-                      <section className="min-w-0 rounded-[28px] bg-white/75 p-5 sm:p-6">
+                      <section className="min-w-0 rounded-[28px] bg-white/75 p-4 sm:p-5">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="min-w-0 flex-1">
                             <h2

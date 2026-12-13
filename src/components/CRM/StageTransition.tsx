@@ -809,234 +809,115 @@ export default function StageTransition({
   // RENDER
   // ================================================
 
-  return (
-    <div className="space-y-3 border-b border-slate-100 py-3">
-      {/* ============================================ */}
-      {/* HEADER                                       */}
-      {/* ============================================ */}
+  const meter = (label: string, done: number, total: number, empty100 = false) => (
+    <div className="min-w-[110px]">
+      <div className="flex items-baseline justify-between gap-3 text-caption text-slate-500">
+        <span>{label}</span>
+        <span dir="ltr" className="text-label font-semibold tabular-nums text-slate-800">
+          {done}
+          <span className="font-normal text-slate-400">/{total}</span>
+        </span>
+      </div>
+      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-200">
+        <div
+          className="h-full rounded-full bg-emerald-500 transition-all"
+          style={{ width: `${total ? (done / total) * 100 : empty100 ? 100 : 0}%` }}
+        />
+      </div>
+    </div>
+  );
 
-      <div className="flex items-center justify-between gap-2">
-        <h4 className="text-label font-semibold text-slate-800">
-          {isResume ? t("stageTransition.activation") : t("stageTransition.completion")}
-        </h4>
+  return (
+    <div className="rounded-2xl bg-white p-4">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        {requiresTasks && counts && (
+          <>
+            {meter(t("stageTransition.tasks"), counts.done, counts.total)}
+            {meter(t("stageTransition.subtasks"), counts.subDone, counts.subTotal, true)}
+          </>
+        )}
+
+        {!isResume && plan.next && (
+          <p className="flex min-w-0 items-center gap-1.5 text-label text-slate-500">
+            <ArrowRight className="h-3.5 w-3.5 shrink-0 rtl:rotate-180" />
+            {t("stageTransition.next")}:
+            <bdi className="truncate font-semibold text-slate-700">{plan.next.name}</bdi>
+          </p>
+        )}
 
         <button
           type="button"
           disabled={fetching || refreshing || disabled || submitting}
           onClick={() => void refresh()}
           aria-label={t("stageTransition.refresh")}
-          className="
-            inline-flex h-7 w-7
-            items-center justify-center
-            rounded-md text-slate-500
-            hover:bg-slate-100
-            disabled:opacity-50
-          "
+          className="ms-auto inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 disabled:opacity-50"
         >
-          <RefreshCw
-            className={`
-              h-3.5 w-3.5
-              ${fetching || refreshing ? "animate-spin" : ""}
-            `}
-          />
+          <RefreshCw className={`h-4 w-4 ${fetching || refreshing ? "animate-spin" : ""}`} />
         </button>
       </div>
 
-      {/* ============================================ */}
-      {/* RESUME INFORMATION                           */}
-      {/* ============================================ */}
-
       {isResume && (
-        <div className="rounded-lg border border-blue-100 bg-blue-50 px-3 py-2">
-          <p className="text-label leading-5 text-blue-700">
-            {t("stageTransition.resumeInfo")}
-          </p>
-        </div>
+        <p className="mt-3 rounded-xl bg-blue-50 px-3 py-2 text-label leading-5 text-blue-700">
+          {t("stageTransition.resumeInfo")}
+        </p>
       )}
 
-      {/* ============================================ */}
-      {/* TASK COUNTERS                                */}
-      {/* ============================================ */}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <p
+          role="status"
+          className={`flex min-w-0 flex-1 items-start gap-2 text-label leading-5 ${
+            ready ? "text-emerald-700" : refreshError || failed ? "text-rose-600" : "text-slate-500"
+          }`}
+        >
+          {submitting || refreshing || fetching ? (
+            <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" />
+          ) : ready ? (
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+          ) : (
+            <Lock className="mt-0.5 h-4 w-4 shrink-0" />
+          )}
+          <span className="min-w-0 break-words">{statusMessage}</span>
+        </p>
 
-      {requiresTasks && counts && (
-        <div className="grid grid-cols-2 gap-2">
-          <div className="min-w-0 rounded-lg border border-slate-200 p-2.5">
-            <span className="text-caption text-slate-500">{t("stageTransition.tasks")}</span>
-
-            <div
-              dir="ltr"
-              className="mt-1 text-body font-semibold tabular-nums text-slate-800"
-            >
-              {counts.done}
-              <span className="font-normal text-slate-400">
-                /{counts.total}
-              </span>
-            </div>
-
-            <div className="mt-2 h-1 overflow-hidden rounded-full bg-slate-100">
-              <div
-                className="h-full rounded-full bg-emerald-500 transition-all"
-                style={{
-                  width: `${
-                    counts.total ? (counts.done / counts.total) * 100 : 0
-                  }%`,
-                }}
-              />
-            </div>
-          </div>
-
-          <div className="min-w-0 rounded-lg border border-slate-200 p-2.5">
-            <span className="text-caption text-slate-500">{t("stageTransition.subtasks")}</span>
-
-            <div
-              dir="ltr"
-              className="mt-1 text-body font-semibold tabular-nums text-slate-800"
-            >
-              {counts.subDone}
-              <span className="font-normal text-slate-400">
-                /{counts.subTotal}
-              </span>
-            </div>
-
-            <div className="mt-2 h-1 overflow-hidden rounded-full bg-slate-100">
-              <div
-                className="h-full rounded-full bg-emerald-500 transition-all"
-                style={{
-                  width: `${
-                    counts.subTotal
-                      ? (counts.subDone / counts.subTotal) * 100
-                      : 100
-                  }%`,
-                }}
-              />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ============================================ */}
-      {/* NEXT STAGE                                   */}
-      {/* ============================================ */}
-
-      {!isResume && plan.next && (
-        <div className="flex min-w-0 items-center gap-2 rounded-lg bg-slate-50 px-2.5 py-2">
-          <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-
-          <div className="min-w-0 flex-1">
-            <div className="text-caption text-slate-500">{t("stageTransition.next")}</div>
-
-            <div className="break-words text-label font-semibold text-slate-700">
-              <bdi>{plan.next.name}</bdi>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ============================================ */}
-      {/* VALIDATION STATUS                            */}
-      {/* ============================================ */}
-
-      <p
-        role="status"
-        className={`
-          flex items-start gap-1.5
-          text-label leading-5
-          ${
-            ready
-              ? "text-emerald-700"
-              : refreshError || failed
-                ? "text-rose-600"
-                : "text-slate-500"
-          }
-        `}
-      >
-        {submitting || refreshing || fetching ? (
-          <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" />
-        ) : ready ? (
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-        ) : (
-          <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-        )}
-
-        <span className="min-w-0 break-words">{statusMessage}</span>
-      </p>
-
-      {/* ============================================ */}
-      {/* CONFIRMATION                                 */}
-      {/* ============================================ */}
-
-      {confirm ? (
-        <div className="space-y-3 rounded-lg border border-slate-200 p-3">
-          <p className="text-label leading-5 text-slate-700">
-            {isResume
-              ? t("stageTransition.c.start")
-              : plan.next
-                ? t("stageTransition.c.advance")
-                : t("stageTransition.c.final")}
-          </p>
-
-          <div className="flex flex-wrap justify-end gap-2">
+        {confirm ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-label text-slate-700">
+              {isResume
+                ? t("stageTransition.c.start")
+                : plan.next
+                  ? t("stageTransition.c.advance")
+                  : t("stageTransition.c.final")}
+            </span>
             <button
               type="button"
               disabled={submitting}
               onClick={() => setConfirm(false)}
-              className="
-                rounded-md border
-                border-slate-200
-                px-3 py-1.5 text-label
-                text-slate-600
-                hover:bg-slate-50
-                disabled:opacity-50
-              "
+              className="min-h-10 rounded-full bg-slate-100 px-4 text-label font-semibold text-slate-600 hover:bg-slate-200 disabled:opacity-50"
             >
               {t("stageTransition.cancel")}
             </button>
-
             <button
               type="button"
               disabled={!ready}
               onClick={() => void execute()}
-              className="
-                inline-flex items-center gap-1.5
-                rounded-md bg-blue-600
-                px-3 py-1.5 text-label
-                font-semibold text-white
-                hover:bg-blue-700
-                disabled:cursor-not-allowed
-                disabled:opacity-50
-              "
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-primary px-5 text-label font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
               {t("stageTransition.confirm")}
             </button>
           </div>
-        </div>
-      ) : (
-        /* ========================================== */
-        /* PRIMARY ACTION                             */
-        /* ========================================== */
-
-        <button
-          type="button"
-          disabled={!ready}
-          onClick={() => setConfirm(true)}
-          className="
-            inline-flex min-h-9 w-full
-            items-center justify-center
-            gap-2 rounded-lg
-            bg-blue-600 px-3 py-2
-            text-label font-semibold text-white
-            transition-colors
-            hover:bg-blue-700
-            disabled:cursor-not-allowed
-            disabled:opacity-50
-          "
-        >
-          <span>{label}</span>
-
-          <ArrowRight className="h-4 w-4 shrink-0" />
-        </button>
-      )}
+        ) : (
+          <button
+            type="button"
+            disabled={!ready}
+            onClick={() => setConfirm(true)}
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <span>{label}</span>
+            <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" />
+          </button>
+        )}
+      </div>
     </div>
   );
 }
