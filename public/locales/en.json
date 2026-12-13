@@ -878,7 +878,7 @@
     "statusMismatch": "The server accepted the change, but the project now shows a different status. Refresh and try again.",
     "tabs": {
       "overview": "Overview",
-      "execution": "Execution",
+      "execution": "Work",
       "schedule": "Schedule",
       "monitoring": "Monitoring"
     },

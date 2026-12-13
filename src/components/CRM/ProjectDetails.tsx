@@ -303,7 +303,7 @@ function StageTrack({
   const { t } = useTranslation();
 
   return (
-    <div className="-mx-1 mt-8 overflow-x-auto px-1 pb-2">
+    <div className="-mx-1 overflow-x-auto px-1 pb-1">
       <ol className="flex min-w-max">
         {stages.map((stage, index) => {
           const done = stage.status === "completed";
@@ -377,9 +377,9 @@ function StageTrack({
 // PROJECT SECTIONS
 // ======================================================
 
-type Section = "execution" | "schedule" | "monitoring";
+type Section = "execution" | "monitoring";
 
-const sections: Section[] = ["execution", "schedule", "monitoring"];
+const sections: Section[] = ["execution", "monitoring"];
 
 // ======================================================
 // CLIENT STATUS LABELS
@@ -969,9 +969,7 @@ export default function ProjectDetails() {
 
     q.set("section", next);
 
-    if (next !== "schedule") {
-      q.delete("date");
-    }
+    q.delete("date");
 
     if (stage) {
       q.set("stageId", stage._id);
@@ -1227,11 +1225,6 @@ export default function ProjectDetails() {
       label: t("projectDetails.tabs.execution"),
     },
     {
-      id: "schedule" as const,
-      icon: CalendarDays,
-      label: t("projectDetails.tabs.schedule"),
-    },
-    {
       id: "monitoring" as const,
       icon: Clock,
       label: t("projectDetails.tabs.monitoring"),
@@ -1382,11 +1375,6 @@ export default function ProjectDetails() {
               {t("projectDetails.back")}
             </Link>
 
-            <ChevronRight className="rtl:rotate-180 h-3.5 w-3.5 shrink-0 text-slate-300" />
-
-            <span className="min-w-0 truncate text-label font-medium text-slate-500">
-              {project?.number || t("projectDetails.detailsFallback")}
-            </span>
           </div>
 
           <button
@@ -1475,116 +1463,8 @@ export default function ProjectDetails() {
           </PortalCard>
         ) : (
           <>
-            {/* ==========================================
-                TOP: who and what, one actions row
-            ========================================== */}
-
-            <section className="px-1">
-              <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span dir="ltr" className="text-label font-semibold text-slate-500">
-                      {project.number || "—"}
-                    </span>
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-semibold ring-1 ${statusColor(
-                        project.status,
-                      )}`}
-                    >
-                      {projectStatusLabel(project.status, tr)}
-                    </span>
-                  </div>
-
-                  <h1
-                    dir={isArabic ? "rtl" : "ltr"}
-                    className="mt-3 text-start text-[1.875rem] font-semibold leading-tight text-foreground [overflow-wrap:anywhere] sm:text-[2.25rem]"
-                  >
-                    {project.title || "—"}
-                  </h1>
-                </div>
-
-                <div className="flex min-w-0 flex-col gap-4">
-                  <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-slate-500">
-                        <Building2 className="h-5 w-5" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-caption text-slate-500">{t("projectDetails.client")}</p>
-                        <p className="truncate text-body font-semibold text-foreground">
-                          <bdi>{projectClient(project) || "—"}</bdi>
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex min-w-0 items-center gap-3">
-                      <PersonAvatar
-                        name={relationName(project.managerId)}
-                        image={(project.managerId as any)?.profileImage}
-                        className="h-11 w-11"
-                      />
-                      <div className="min-w-0">
-                        <p className="text-caption text-slate-500">{t("projectDetails.manager")}</p>
-                        <p className="truncate text-body font-semibold text-foreground">
-                          <bdi>{relationName(project.managerId) || "—"}</bdi>
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    {canDeliverProject && (
-                      <button
-                        type="button"
-                        disabled={deliveryBusy}
-                        onClick={() => void markAsDelivered()}
-                        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-emerald-500 px-5 text-label font-semibold text-white transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        {isUpdatingProjectStatus ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <PackageCheck className="h-4 w-4" />
-                        )}
-                        {t("projectDetails.markDelivered")}
-                      </button>
-                    )}
-                    {projectStatusEditor}
-                    {folderLink && (
-                      <Link
-                        to={folderLink}
-                        className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-label font-semibold text-foreground transition hover:bg-slate-100"
-                      >
-                        <FolderKanban className="h-4 w-4" />
-                        {t("projectDetails.folder")}
-                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 rtl:-scale-x-100" />
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* THE STAGES, ONE LINE */}
-              {stages && stages.length > 0 && selected && (
-                <StageTrack
-                  stages={stages}
-                  selectedId={selected._id}
-                  disabled={savingStatus}
-                  locale={locale}
-                  onSelect={(stage) => {
-                    if (!savingStatus) select(stage);
-                  }}
-                />
-              )}
-              {stages === null && (
-                <p className="mt-6 text-label text-amber-700">{t("projectDetails.stageUnavailable")}</p>
-              )}
-              {stages && stages.length === 0 && (
-                <p className="mt-6 text-label text-slate-500">{t("projectDetails.noStages")}</p>
-              )}
-            </section>
-
             {(allStagesCompleted || project.status === "delivered") && (
-              <div role="status" className="flex items-start gap-3 rounded-2xl bg-emerald-50 p-4 text-emerald-800">
+              <div role="status" className="mb-4 flex items-start gap-3 rounded-2xl bg-emerald-50 p-4 text-emerald-800">
                 {project.status === "delivered" ? (
                   <PackageCheck className="mt-0.5 h-5 w-5 shrink-0" />
                 ) : (
@@ -1614,88 +1494,164 @@ export default function ProjectDetails() {
             )}
 
             {projectLocked && (
-              <p className="flex items-center gap-2 text-label text-slate-500">
+              <p className="mb-4 flex items-center gap-2 text-label text-slate-500">
                 <Lock className="h-4 w-4" />
                 {t("projectDetails.readOnlyProject")}
               </p>
             )}
 
-            {/* ==========================================
-                MAIN: facts on the left, work on the right
-            ========================================== */}
-
-            <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:items-start">
+            <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:items-start">
+              {/* ---------- SIDEBAR: everything about the project, once ---------- */}
               <aside className="min-w-0 space-y-4">
-                <section className="rounded-[28px] bg-primary p-6 text-white">
-                  <h2 className="text-section font-semibold">{t("projectDetails.general")}</h2>
-
-                  <p className="mt-4 text-caption text-white/70">{t("projectDetails.m.progress")}</p>
-                  <p dir="ltr" className="text-start text-display font-semibold tabular-nums">
-                    {progress === null ? "—" : `${progress}%`}
+                <section className="rounded-[28px] bg-white/75 p-5">
+                  <p dir="ltr" className="text-start text-caption font-semibold text-slate-500">
+                    {project.number || "—"}
                   </p>
-                  <div
-                    role="progressbar"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={progress ?? 0}
-                    className="mt-2 h-2 overflow-hidden rounded-full bg-white/25"
+                  <h1
+                    dir={isArabic ? "rtl" : "ltr"}
+                    className="mt-1 text-start text-section font-semibold leading-snug text-foreground [overflow-wrap:anywhere]"
                   >
-                    <div className="h-full rounded-full bg-white" style={{ width: `${progress ?? 0}%` }} />
+                    {project.title || "—"}
+                  </h1>
+
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-semibold ring-1 ${statusColor(
+                        project.status,
+                      )}`}
+                    >
+                      {projectStatusLabel(project.status, tr)}
+                    </span>
+                    {projectStatusEditor}
                   </div>
 
-                  {(() => {
-                    const deadline = deadlineOf(project as any, today, t);
-                    const late = deadline.tone.includes("red");
-                    return (
-                      <div className="mt-5 flex flex-wrap gap-2">
-                        <span
-                          className={`inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-label font-semibold ${
-                            late ? "bg-red-500" : "bg-white/15"
-                          }`}
-                        >
+                  <div className="mt-5">
+                    <div className="flex items-end justify-between gap-3">
+                      <p className="text-caption text-slate-500">{t("projectDetails.m.progress")}</p>
+                      <p dir="ltr" className="text-title font-semibold tabular-nums text-foreground">
+                        {progress === null ? "—" : `${progress}%`}
+                      </p>
+                    </div>
+                    <div
+                      role="progressbar"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={progress ?? 0}
+                      className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-200"
+                    >
+                      <div className="h-full rounded-full bg-primary" style={{ width: `${progress ?? 0}%` }} />
+                    </div>
+                    {(() => {
+                      const deadline = deadlineOf(project as any, today, t);
+                      const late = deadline.tone.includes("red");
+                      return (
+                        <p className={`mt-2 flex items-center gap-2 text-label font-medium ${late ? "text-red-600" : "text-slate-600"}`}>
                           <CalendarDays className="h-4 w-4 shrink-0" />
                           {deadline.text}
-                        </span>
-                        {currentStageName(project) && (
-                          <span className="inline-flex min-w-0 items-center gap-2 rounded-full bg-white/15 px-3.5 py-2 text-label font-semibold">
-                            <Layers3 className="h-4 w-4 shrink-0" />
-                            <bdi className="truncate">{currentStageName(project)}</bdi>
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })()}
-                </section>
+                        </p>
+                      );
+                    })()}
+                  </div>
 
-                <section className="rounded-[28px] bg-primary p-6 text-white">
-                  <h2 className="text-section font-semibold">{t("projectDetails.details")}</h2>
-
-                  <dl className="mt-4 space-y-2">
+                  <dl className="mt-5 space-y-3 border-t border-slate-200/70 pt-4">
                     {[
-                      [t("projectDetails.f.contract"), typeof project.contractId === "object" ? project.contractId?.number || project.contractId?.title : ""],
-                      [t("projectDetails.f.pipeline"), relationName(project.pipelineId)],
-                      [t("projectDetails.f.owner"), relationName(project.ownerId)],
-                      [t("projectDetails.f.start"), project.startDate ? stageDate(project.startDate, locale) : ""],
-                      [t("projectDetails.f.deadline"), project.dueDate ? stageDate(project.dueDate, locale) : ""],
-                      [t("projectDetails.f.delivery"), project.actualDeliveryDate ? stageDate(project.actualDeliveryDate, locale) : ""],
-                      [t("projectDetails.f.closed"), project.closedAt ? stageDate(project.closedAt, locale) : ""],
+                      [t("projectDetails.client"), <bdi key="c">{projectClient(project)}</bdi>],
+                      [
+                        t("projectDetails.manager"),
+                        relationName(project.managerId) ? (
+                          <span key="m" className="inline-flex min-w-0 items-center gap-2">
+                            <PersonAvatar
+                              name={relationName(project.managerId)}
+                              image={(project.managerId as any)?.profileImage}
+                              className="h-6 w-6"
+                            />
+                            <bdi className="truncate">{relationName(project.managerId)}</bdi>
+                          </span>
+                        ) : null,
+                      ],
+                      [
+                        t("projectDetails.f.owner"),
+                        relationName(project.ownerId) && relationName(project.ownerId) !== relationName(project.managerId) ? (
+                          <bdi key="o">{relationName(project.ownerId)}</bdi>
+                        ) : null,
+                      ],
+                      [
+                        t("projectDetails.f.contract"),
+                        typeof project.contractId === "object" && (project.contractId?.number || project.contractId?.title) ? (
+                          <bdi key="k">{project.contractId?.number || project.contractId?.title}</bdi>
+                        ) : null,
+                      ],
+                      [t("projectDetails.f.pipeline"), relationName(project.pipelineId) ? <bdi key="p">{relationName(project.pipelineId)}</bdi> : null],
+                      [t("projectDetails.f.start"), project.startDate ? stageDate(project.startDate, locale) : null],
+                      [t("projectDetails.f.deadline"), project.dueDate ? stageDate(project.dueDate, locale) : null],
+                      [t("projectDetails.f.delivery"), project.actualDeliveryDate ? stageDate(project.actualDeliveryDate, locale) : null],
+                      [t("projectDetails.f.closed"), project.closedAt ? stageDate(project.closedAt, locale) : null],
                     ]
                       .filter(([, value]) => Boolean(value))
                       .map(([label, value]) => (
-                        <div key={String(label)} className="rounded-2xl bg-white/10 px-4 py-2.5">
-                          <dt className="text-caption text-white/70">{label}</dt>
-                          <dd className="text-body font-semibold [overflow-wrap:anywhere]">
-                            <bdi>{value}</bdi>
-                          </dd>
+                        <div key={String(label)} className="flex min-w-0 items-center justify-between gap-3 text-label">
+                          <dt className="shrink-0 text-slate-500">{label}</dt>
+                          <dd className="min-w-0 text-end font-semibold text-foreground [overflow-wrap:anywhere]">{value}</dd>
                         </div>
                       ))}
                   </dl>
+
+                  {(canDeliverProject || folderLink) && (
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {canDeliverProject && (
+                        <button
+                          type="button"
+                          disabled={deliveryBusy}
+                          onClick={() => void markAsDelivered()}
+                          className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-emerald-500 px-5 text-label font-semibold text-white transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {isUpdatingProjectStatus ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <PackageCheck className="h-4 w-4" />
+                          )}
+                          {t("projectDetails.markDelivered")}
+                        </button>
+                      )}
+                      {folderLink && (
+                        <Link
+                          to={folderLink}
+                          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-label font-semibold text-foreground transition hover:bg-slate-100"
+                        >
+                          <FolderKanban className="h-4 w-4" />
+                          {t("projectDetails.folder")}
+                          <ArrowUpRight className="h-3.5 w-3.5 shrink-0 rtl:-scale-x-100" />
+                        </Link>
+                      )}
+                    </div>
+                  )}
                 </section>
 
                 {description}
               </aside>
 
+              {/* ---------- MAIN: stages, then the work ---------- */}
               <div className="min-w-0 space-y-4">
+                {stages && stages.length > 0 && selected && (
+                  <section className="rounded-[28px] bg-white/75 px-3 py-5">
+                    <StageTrack
+                      stages={stages}
+                      selectedId={selected._id}
+                      disabled={savingStatus}
+                      locale={locale}
+                      onSelect={(stage) => {
+                        if (!savingStatus) select(stage);
+                      }}
+                    />
+                  </section>
+                )}
+                {stages === null && (
+                  <p className="text-label text-amber-700">{t("projectDetails.stageUnavailable")}</p>
+                )}
+                {stages && stages.length === 0 && (
+                  <p className="text-label text-slate-500">{t("projectDetails.noStages")}</p>
+                )}
+
                 <nav
                   aria-label={t("projectDetails.ariaSections")}
                   className="flex gap-1 overflow-x-auto rounded-full bg-white/75 p-1.5"
@@ -1722,44 +1678,33 @@ export default function ProjectDetails() {
                   })}
                 </nav>
 
-                {/* ---------- EXECUTION: the stage you picked, then its tasks ---------- */}
                 {section === "execution" &&
                   (selected ? (
                     <>
                       <section className="min-w-0 rounded-[28px] bg-white/75 p-5 sm:p-6">
-                        <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="min-w-0 flex-1">
-                            <p className="text-label font-semibold text-slate-500">
-                              {t("projectDetails.selectedStage")} ·{" "}
-                              <bdi dir="ltr" className="tabular-nums">
-                                {selectedIndex + 1}/{stages?.length}
-                              </bdi>
-                            </p>
                             <h2
                               dir={isArabic ? "rtl" : "ltr"}
-                              className="mt-1 text-start text-title font-semibold text-foreground [overflow-wrap:anywhere]"
+                              className="text-start text-section font-semibold text-foreground [overflow-wrap:anywhere]"
                             >
                               {selected.name}
+                              <bdi dir="ltr" className="ms-2 text-label font-medium tabular-nums text-slate-400">
+                                {selectedIndex + 1}/{stages?.length}
+                              </bdi>
                             </h2>
+                            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-label text-slate-500">
+                              <span>
+                                {stageDate(selected.startDate, locale)} – {stageDate(selected.dueDate, locale)}
+                              </span>
+                              {isStageOverdue(selected) && (
+                                <span className="font-semibold text-red-600">{t("projectDetails.overdueWord")}</span>
+                              )}
+                              {selected.expectedDuration != null && <span>· {duration(selected.expectedDuration)}</span>}
+                            </p>
                           </div>
                           <StageBadge status={selected.status} tr={tr} />
                         </div>
-
-                        <dl className="mt-4 grid gap-3 sm:grid-cols-3">
-                          {[
-                            { label: t("projectDetails.startDate"), value: stageDate(selected.startDate, locale), late: false },
-                            { label: t("projectDetails.dueDate"), value: stageDate(selected.dueDate, locale), late: isStageOverdue(selected) },
-                            { label: t("projectDetails.expected"), value: duration(selected.expectedDuration), late: false },
-                          ].map(({ label, value, late }) => (
-                            <div key={label} className="rounded-2xl bg-white p-3.5">
-                              <dt className="text-caption text-slate-500">{label}</dt>
-                              <dd className={`text-body font-semibold ${late ? "text-red-600" : "text-foreground"}`}>
-                                {value}
-                                {late && <span className="ms-2 text-caption">{t("projectDetails.overdueWord")}</span>}
-                              </dd>
-                            </div>
-                          ))}
-                        </dl>
 
                         {!selected.dueDate && ["not_started", "in_progress"].includes(selected.status) && (
                           <p className="mt-3 flex items-center gap-2 text-label text-amber-700">
@@ -1866,53 +1811,6 @@ export default function ProjectDetails() {
                       {t("projectDetails.noStageManage")}
                     </section>
                   ))}
-
-                {/* ---------- SCHEDULE ---------- */}
-                {section === "schedule" && (
-                  <section className="rounded-[28px] bg-white/75 p-5 sm:p-6">
-                    <Heading icon={<Flag className="h-4 w-4" />}>{t("projectDetails.stageSchedule")}</Heading>
-
-                    {!stages?.length ? (
-                      <p className="mt-3 text-label text-slate-500">{t("projectDetails.noStages")}</p>
-                    ) : (
-                      <div className="mt-4 space-y-2">
-                        {[...stages]
-                          .sort(
-                            (a, b) =>
-                              Number(isStageOverdue(b)) - Number(isStageOverdue(a)) || a.order - b.order,
-                          )
-                          .map((s) => {
-                            const late = isStageOverdue(s);
-
-                            return (
-                              <button
-                                key={s._id}
-                                type="button"
-                                onClick={() => select(s)}
-                                className="flex w-full min-w-0 flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-white p-4 text-start transition hover:shadow-[0_8px_24px_rgba(15,23,42,0.07)] focus-visible:ring-2 focus-visible:ring-blue-300"
-                              >
-                                <div className="min-w-0 flex-[1_1_180px]">
-                                  <p className="text-body font-semibold text-foreground [overflow-wrap:anywhere]">{s.name}</p>
-                                  <p className="mt-1 text-label text-slate-500">
-                                    {stageDate(s.startDate, locale)} – {stageDate(s.dueDate, locale)}
-                                  </p>
-                                </div>
-                                <StageBadge status={s.status} tr={tr} />
-                                <span className={`text-label font-semibold ${late ? "text-red-600" : "text-slate-500"}`}>
-                                  {late
-                                    ? t("projectDetails.overdueWord")
-                                    : !s.dueDate
-                                      ? t("projectDetails.noDeadline")
-                                      : duration(s.expectedDuration)}
-                                </span>
-                                <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 rtl:rotate-180" />
-                              </button>
-                            );
-                          })}
-                      </div>
-                    )}
-                  </section>
-                )}
 
                 {/* ---------- MONITORING ---------- */}
                 {section === "monitoring" && (
