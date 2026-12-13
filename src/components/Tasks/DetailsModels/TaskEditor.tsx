@@ -222,7 +222,7 @@ const TitleEditor = memo(
           type="button"
           disabled={isSaving}
           onClick={onSave}
-          className={`flex items-center justify-center rounded-xl bg-blue-600 text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 ${isMobile ? "h-10 w-10" : "h-11 w-11"}`}
+          className={`flex items-center justify-center rounded-xl bg-primary text-white transition hover:bg-portal-hover disabled:cursor-not-allowed disabled:opacity-60 ${isMobile ? "h-10 w-10" : "h-11 w-11"}`}
         >
           <Check className="h-5 w-5" />
         </button>

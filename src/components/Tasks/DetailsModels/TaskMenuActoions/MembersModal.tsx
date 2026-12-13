@@ -278,8 +278,8 @@ const UpdateTaskMembersModal = ({
           disabled={isSaving || staffLoading || Boolean(staffError)}
           onClick={handleSave}
           className={`
-            rounded-md bg-blue-600 font-medium text-white
-            transition hover:bg-blue-700 active:scale-[0.98]
+            rounded-md bg-primary font-medium text-white
+            transition hover:bg-portal-hover active:scale-[0.98]
             disabled:cursor-not-allowed disabled:opacity-60
             ${isMobile ? "py-3 text-sm" : "flex-1 py-2 text-xs"}
           `}

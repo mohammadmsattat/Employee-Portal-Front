@@ -354,7 +354,7 @@ const getStageVisual = (stage: ProjectStage) => {
     // Timeline node
 
     node: active
-      ? "border-blue-600 bg-blue-600 text-white"
+      ? "border-primary bg-primary text-white"
       : done
         ? "border-emerald-500 bg-emerald-500 text-white"
         : skipped
@@ -906,7 +906,7 @@ function DetailedStageFlow({
               {/* Selected Accent */}
 
               {selected && (
-                <span className="absolute bottom-2 start-0 top-2 w-[3px] rounded-e-full bg-blue-600" />
+                <span className="absolute bottom-2 start-0 top-2 w-[3px] rounded-e-full bg-primary" />
               )}
 
               {/* Stage Identity */}
@@ -995,7 +995,7 @@ function StageFlowHeader({
       {/* Section Identity */}
 
       <div className="flex min-w-0 flex-1 items-center gap-2.5">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 ring-1 ring-blue-100">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-foreground ring-1 ring-blue-100">
           <Layers3 className="h-4 w-4" />
         </span>
 

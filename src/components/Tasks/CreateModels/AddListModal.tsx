@@ -63,7 +63,7 @@ export const AddListModal = ({
           <Button
             variant="outline"
             onClick={onClose}
-            className="h-10 w-full rounded-2xl border-slate-200 font-medium text-slate-700 hover:bg-slate-50 sm:h-11 sm:w-auto sm:rounded-lg"
+            className="h-10 w-full rounded-2xl border-slate-200 font-medium text-slate-700 hover:bg-slate-50 sm:h-11 sm:w-auto"
           >
             {t("taskForms.cancel")}
           </Button>
@@ -71,7 +71,7 @@ export const AddListModal = ({
           <Button
             onClick={submit}
             disabled={isLoading || !name.trim()}
-            className="h-10 w-full rounded-2xl bg-blue-600 px-4 font-medium text-white hover:bg-blue-700 disabled:opacity-60 sm:h-11 sm:w-auto sm:rounded-lg sm:px-6"
+            className="h-10 w-full rounded-full bg-primary px-4 font-medium text-white hover:bg-portal-hover disabled:opacity-60 sm:h-11 sm:w-auto sm:px-6 shadow-pill"
           >
             {isLoading ? (
               <span className="flex items-center gap-2">
@@ -105,7 +105,7 @@ export const AddListModal = ({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={t("taskForms.listName")}
-            className="h-10 w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:h-11 sm:rounded-lg sm:px-4"
+            className="h-10 w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 sm:h-11 sm:px-4"
           />
         </div>
 
@@ -121,7 +121,7 @@ export const AddListModal = ({
                 key={v}
                 type="button"
                 onClick={() => setVisibility(v as Visibility)}
-                className={`flex items-center justify-center gap-2 rounded-2xl border-2 px-3 py-2.5 text-sm font-medium transition sm:rounded-lg sm:px-4 ${
+                className={`flex items-center justify-center gap-2 rounded-2xl border-2 px-3 py-2.5 text-sm font-medium transition sm:px-4 ${
                   visibility === v
                     ? "border-blue-500 bg-blue-50 text-blue-700 ring-2 ring-blue-200/50"
                     : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"
@@ -167,7 +167,7 @@ export const AddListModal = ({
                   <select
                     value={role}
                     onChange={(e) => setRole(e.target.value as Role)}
-                    className="h-10 flex-1 rounded-2xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-900 transition focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:h-11 sm:flex-none sm:rounded-lg sm:px-3 sm:text-sm"
+                    className="h-10 flex-1 rounded-2xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-900 transition focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 sm:h-11 sm:flex-none sm:px-3 sm:text-sm"
                   >
                     <option value="viewer">{t("taskForms.viewer")}</option>
                     <option value="member">{t("taskForms.member")}</option>
@@ -176,7 +176,7 @@ export const AddListModal = ({
 
                   <Button
                     onClick={addMember}
-                    className="h-10 w-10 shrink-0 rounded-2xl bg-blue-600 text-white hover:bg-blue-700 sm:h-11 sm:w-11 sm:rounded-lg"
+                    className="h-10 w-10 shrink-0 rounded-full bg-primary text-white hover:bg-portal-hover sm:h-11 sm:w-11 shadow-pill"
                   >
                     <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </Button>
@@ -192,7 +192,7 @@ export const AddListModal = ({
 
               <div className="max-h-[36vh] space-y-2 overflow-y-auto overscroll-contain sm:max-h-[38vh] md:max-h-[40vh]">
                 {members?.length === 0 ? (
-                  <div className="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 p-6 text-center sm:p-8 sm:rounded-lg">
+                  <div className="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 p-6 text-center sm:p-8">
                     <UserPlus className="mx-auto h-7 w-7 text-slate-300 sm:h-8 sm:w-8" />
                     <p className="mt-1.5 text-sm font-medium text-slate-500 sm:mt-2">
                       {t("taskForms.noMembersAdded")}
@@ -214,11 +214,11 @@ export const AddListModal = ({
                     return (
                       <div
                         key={id}
-                        className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-3 transition hover:border-blue-200 active:bg-slate-50/50 sm:gap-3 sm:p-4 sm:rounded-lg sm:flex-row sm:items-center sm:justify-between"
+                        className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-3 transition hover:border-blue-200 active:bg-slate-50/50 sm:gap-3 sm:p-4 sm:flex-row sm:items-center sm:justify-between"
                       >
                         {/* LEFT */}
                         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-sm font-bold text-blue-700 sm:h-10 sm:w-10 sm:rounded-lg">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-accent text-sm font-bold text-foreground sm:h-10 sm:w-10">
                             {initial}
                           </div>
 
@@ -244,7 +244,7 @@ export const AddListModal = ({
                                   notificationEnabled: !isNotif,
                                 })
                               }
-                              className="data-[state=checked]:bg-blue-600 [&>span]:h-3 [&>span]:w-3 sm:[&>span]:h-3.5 sm:[&>span]:w-3.5"
+                              className="data-[state=checked]:bg-primary [&>span]:h-3 [&>span]:w-3 sm:[&>span]:h-3.5 sm:[&>span]:w-3.5"
                             />
                           </div>
 
@@ -256,7 +256,7 @@ export const AddListModal = ({
                                 role: e.target.value as Role,
                               })
                             }
-                            className="h-8 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1 text-caption font-medium text-slate-700 transition hover:bg-white focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:h-9 sm:rounded-lg sm:px-2.5 sm:text-xs"
+                            className="h-8 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1 text-caption font-medium text-slate-700 transition hover:bg-white focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 sm:h-9 sm:px-2.5 sm:text-xs"
                           >
                             <option value="viewer">{t("taskForms.viewer")}</option>
                             <option value="member">{t("taskForms.member")}</option>
@@ -266,7 +266,7 @@ export const AddListModal = ({
                           {/* Delete */}
                           <button
                             onClick={() => removeMember(id)}
-                            className="flex h-8 w-8 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-500 transition hover:bg-red-100 hover:text-red-600 sm:h-9 sm:w-9 sm:rounded-lg"
+                            className="flex h-8 w-8 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-500 transition hover:bg-red-100 hover:text-red-600 sm:h-9 sm:w-9"
                           >
                             <Trash2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                           </button>

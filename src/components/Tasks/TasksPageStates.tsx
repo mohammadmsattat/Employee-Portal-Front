@@ -130,7 +130,7 @@ export const ErrorState = ({ text, onRetry }) => {
     {onRetry && (
       <Button
         onClick={onRetry}
-        className="mt-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-sm sm:text-base"
+        className="mt-5 rounded-full bg-primary hover:bg-portal-hover text-sm sm:text-base shadow-pill"
       >
         <RefreshCw className="mr-2 h-4 w-4" />
         {t("taskForms.retry")}

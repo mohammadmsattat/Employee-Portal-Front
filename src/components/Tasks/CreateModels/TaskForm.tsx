@@ -158,14 +158,14 @@ const TaskForm = ({
                 errors.list
                   ? "border-red-300 focus:border-red-400 focus:ring-red-100"
                   : "border-slate-200"
-              } bg-white text-slate-900 focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:rounded-lg`}
+              } bg-white text-slate-900 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10`}
             >
               <SelectValue
                 placeholder={t("tasks.selectList") || "Select a list..."}
               />
             </SelectTrigger>
 
-            <SelectContent className="z-[9999] rounded-2xl border-slate-200 bg-white sm:rounded-lg max-h-[300px]">
+            <SelectContent className="z-[9999] rounded-2xl border-slate-200 bg-white max-h-[300px]">
               {lists.length === 0 ? (
                 <div className="px-4 py-8 text-center text-sm text-slate-500">
                   {t("tasks.noListsFound") || "No lists found"}
@@ -208,7 +208,7 @@ const TaskForm = ({
             errors.title
               ? "border-red-300 focus:border-red-400 focus:ring-red-100"
               : "border-slate-200"
-          } bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:rounded-lg`}
+          } bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10`}
           placeholder={t("tasks.titlePlaceholder") || "Enter task title..."}
           value={formData.title}
           onChange={(e) => onFieldChange("title", e.target.value)}
@@ -239,12 +239,12 @@ const TaskForm = ({
                 errors.status
                   ? "border-red-300 focus:border-red-400 focus:ring-red-100"
                   : "border-slate-200"
-              } bg-white text-slate-900 focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:rounded-lg`}
+              } bg-white text-slate-900 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10`}
             >
               <SelectValue />
             </SelectTrigger>
 
-            <SelectContent className="z-[9999] rounded-2xl border-slate-200 bg-white sm:rounded-lg">
+            <SelectContent className="z-[9999] rounded-2xl border-slate-200 bg-white">
               {[
                 "todo",
                 "in_progress",
@@ -303,12 +303,12 @@ const TaskForm = ({
                 errors.priority
                   ? "border-red-300 focus:border-red-400 focus:ring-red-100"
                   : "border-slate-200"
-              } bg-white text-slate-900 focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:rounded-lg`}
+              } bg-white text-slate-900 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10`}
             >
               <SelectValue />
             </SelectTrigger>
 
-            <SelectContent className="z-[9999] rounded-2xl border-slate-200 bg-white sm:rounded-lg">
+            <SelectContent className="z-[9999] rounded-2xl border-slate-200 bg-white">
               {["low", "medium", "high", "urgent"].map((priority) => (
                 <SelectItem
                   key={priority}
@@ -360,7 +360,7 @@ const TaskForm = ({
                   errors.startDate
                     ? "border-red-300 focus:border-red-400 focus:ring-red-100"
                     : "border-slate-200"
-                } bg-white text-slate-900 hover:bg-slate-50 focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:rounded-lg`}
+                } bg-white text-slate-900 hover:bg-slate-50 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10`}
               >
                 <CalendarIcon className="mr-2 h-4 w-4 text-blue-600" />
                 {formData.startDate ? (
@@ -371,7 +371,7 @@ const TaskForm = ({
               </Button>
             </PopoverTrigger>
 
-            <PopoverContent className="z-[9999] w-auto rounded-2xl border-slate-200 bg-white p-2 shadow-lg sm:rounded-lg">
+            <PopoverContent className="z-[9999] w-auto rounded-2xl border-slate-200 bg-white p-2 shadow-lg">
               <Calendar
                 mode="single"
                 selected={formData.startDate}
@@ -403,7 +403,7 @@ const TaskForm = ({
                   errors.dueDate
                     ? "border-red-300 focus:border-red-400 focus:ring-red-100"
                     : "border-slate-200"
-                } bg-white text-slate-900 hover:bg-slate-50 focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:rounded-lg`}
+                } bg-white text-slate-900 hover:bg-slate-50 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10`}
               >
                 <CalendarIcon className="mr-2 h-4 w-4 text-blue-600" />
                 {formData.dueDate ? (
@@ -414,7 +414,7 @@ const TaskForm = ({
               </Button>
             </PopoverTrigger>
 
-            <PopoverContent className="z-[9999] w-auto rounded-2xl border-slate-200 bg-white p-2 shadow-lg sm:rounded-lg">
+            <PopoverContent className="z-[9999] w-auto rounded-2xl border-slate-200 bg-white p-2 shadow-lg">
               <Calendar
                 mode="single"
                 selected={formData.dueDate}
@@ -470,7 +470,7 @@ const TaskForm = ({
               rounded-2xl border border-red-300
               focus-within:ring-4
               focus-within:ring-red-100
-              sm:rounded-lg
+             
             `
                 : ""
             }
@@ -487,7 +487,7 @@ const TaskForm = ({
             />
           </div>
         ) : (
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3 text-xs text-slate-500 sm:rounded-lg">
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3 text-xs text-slate-500">
             {staffList.length === 0
               ? t("tasks.noMembers")
               : t("tasks.allMembersAssigned")}
@@ -576,7 +576,7 @@ const TaskForm = ({
 
         <Textarea
           rows={4}
-          className="min-h-[100px] resize-none rounded-2xl border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:rounded-lg"
+          className="min-h-[100px] resize-none rounded-2xl border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10"
           placeholder={
             t("tasks.descriptionPlaceholder") || "Enter task description..."
           }
@@ -630,7 +630,7 @@ const TaskForm = ({
             variant="outline"
             onClick={onClose}
             disabled={isLoading}
-            className="h-11 w-full rounded-2xl border border-slate-200 font-medium text-slate-700 hover:bg-slate-50 focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:rounded-lg"
+            className="h-11 w-full rounded-2xl border border-slate-200 font-medium text-slate-700 hover:bg-slate-50 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             {t("buttons.cancel") || t("taskForms.cancel")}
           </Button>
@@ -639,7 +639,7 @@ const TaskForm = ({
         <Button
           onClick={onSubmit}
           disabled={isLoading}
-          className="h-11 w-full rounded-2xl bg-blue-600 px-6 font-medium text-white hover:bg-blue-700 disabled:opacity-60 sm:w-auto sm:rounded-lg"
+          className="h-11 w-full rounded-full bg-primary px-6 font-medium text-white hover:bg-portal-hover disabled:opacity-60 sm:w-auto shadow-pill"
         >
           {isLoading ? (
             <span className="flex items-center gap-2">

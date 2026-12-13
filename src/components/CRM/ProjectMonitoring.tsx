@@ -128,47 +128,47 @@ const TIME_STATUS: Record<
 > = {
   within_deadline: {
     label: "monitoring.withinDeadline",
-    classes: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    classes: "border-transparent bg-emerald-50 text-emerald-700",
   },
 
   due_today: {
     label: "monitoring.dueToday",
-    classes: "border-amber-200 bg-amber-50 text-amber-700",
+    classes: "border-transparent bg-amber-50 text-amber-700",
   },
 
   overdue: {
     label: "monitoring.overdue",
-    classes: "border-rose-200 bg-rose-50 text-rose-700",
+    classes: "border-transparent bg-rose-50 text-rose-700",
   },
 
   completed_on_time: {
     label: "monitoring.completedOnTime",
-    classes: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    classes: "border-transparent bg-emerald-50 text-emerald-700",
   },
 
   completed_late: {
     label: "monitoring.completedLate",
-    classes: "border-amber-200 bg-amber-50 text-amber-700",
+    classes: "border-transparent bg-amber-50 text-amber-700",
   },
 
   completed_unknown: {
     label: "monitoring.completionDateUnknown",
-    classes: "border-slate-200 bg-slate-50 text-slate-600",
+    classes: "border-transparent bg-slate-50 text-slate-600",
   },
 
   unscheduled: {
     label: "monitoring.unscheduled",
-    classes: "border-slate-200 bg-slate-50 text-slate-600",
+    classes: "border-transparent bg-slate-50 text-slate-600",
   },
 
   unknown: {
     label: "monitoring.unknown",
-    classes: "border-slate-200 bg-slate-50 text-slate-600",
+    classes: "border-transparent bg-slate-50 text-slate-600",
   },
 
   excluded: {
     label: "monitoring.excluded",
-    classes: "border-slate-200 bg-slate-50 text-slate-500",
+    classes: "border-transparent bg-slate-50 text-slate-500",
   },
 };
 
@@ -251,7 +251,7 @@ function LoadingState() {
 
 function EmptyState({ message }: { message: string }) {
   return (
-    <div className="flex min-h-24 items-center justify-center rounded-lg border border-dashed border-slate-200 p-4 text-center text-label text-slate-500">
+    <div className="flex min-h-24 items-center justify-center rounded-2xl border border-dashed border-white/90 bg-white/40 p-4 text-center text-label text-slate-500">
       {message}
     </div>
   );
@@ -294,7 +294,7 @@ function ScopeInfo({ scope }: { scope: ExecutionScope }) {
   }
 
   return (
-    <div className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-label leading-5 text-slate-600">
+    <div className="flex items-start gap-2 rounded-2xl bg-white/70 p-3 text-label leading-5 text-slate-600">
       <Layers3 className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
 
       <span>
@@ -562,10 +562,10 @@ function TaskRow({
   const { t } = useTranslation();
   return (
     <details
-      className={`group min-w-0 rounded-lg border ${
+      className={`group min-w-0 rounded-2xl ${
         isSubTask
-          ? "border-slate-100 bg-slate-50/60"
-          : "border-slate-200 bg-white"
+          ? "bg-white/50"
+          : "bg-white"
       }`}
     >
       <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3 p-3 [&::-webkit-details-marker]:hidden">
@@ -639,9 +639,9 @@ function TaskRow({
               {task.assignedEmployees.map((employee) => (
                 <span
                   key={employee._id}
-                  className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-2 py-1 text-label text-slate-700"
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-label text-slate-700"
                 >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-50 text-caption font-semibold text-blue-600">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-caption font-semibold text-foreground">
                     {employee.fullName?.slice(0, 1).toUpperCase() || "?"}
                   </span>
 
@@ -876,12 +876,12 @@ function EmployeesMonitoring({ projectId }: { projectId: string }) {
             {data.employees.data.map((item) => (
               <details
                 key={item.employee._id}
-                className="group min-w-0 rounded-lg border border-slate-200"
+                className="group min-w-0 rounded-2xl bg-white"
               >
                 <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3 p-3 [&::-webkit-details-marker]:hidden">
                   <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-90" />
 
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-body font-semibold text-blue-600">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-body font-semibold text-foreground">
                     {item.employee.fullName?.slice(0, 1).toUpperCase() || "?"}
                   </span>
 
@@ -942,7 +942,7 @@ function EmployeesMonitoring({ projectId }: { projectId: string }) {
                     {item.stages.map((stage) => (
                       <span
                         key={stage._id}
-                        className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-label text-slate-600"
+                        className="rounded-full bg-white px-3 py-1 text-label text-slate-600"
                       >
                         {stage.name || t("monitoring.unnamedStage")}
                       </span>
@@ -999,7 +999,7 @@ function StagesTable({
               disabled={!stage.taskAccess}
               onClick={() => onSelect(stage._id)}
               className={`flex w-full min-w-0 flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl p-3.5 text-start transition disabled:cursor-default ${
-                selectedId === stage._id ? "bg-white ring-2 ring-blue-200" : "bg-white hover:bg-slate-50"
+                selectedId === stage._id ? "bg-white ring-2 ring-brand" : "bg-white/60 hover:bg-white"
               }`}
             >
               <span className="min-w-0 flex-[1_1_180px]">
@@ -1166,7 +1166,7 @@ function ProjectStats({ projectId }: { projectId: string }) {
               {
                 label: t("monitoring.projectProgress"),
                 value: project.progress,
-                color: "bg-blue-600",
+                color: "bg-primary",
               },
               {
                 label: t("monitoring.timeConsumption"),

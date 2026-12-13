@@ -79,7 +79,7 @@ import { useUpdateMyProjectStatusMutation } from "@/rtk/CRM/projectApi";
 // ======================================================
 
 const outline =
-  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-label font-semibold text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full bg-white px-4 py-2 text-label font-semibold text-slate-600 hover:bg-white/70 hover:text-primary disabled:cursor-not-allowed disabled:opacity-50";
 
 const operational = [
   "new",
@@ -754,7 +754,7 @@ function StageSidebarFlow({
                       className={`
                         h-1.5 w-1.5 rounded-full
 
-                        ${active ? "bg-white" : "bg-blue-600"}
+                        ${active ? "bg-white" : "bg-primary"}
                       `}
                     />
                   </span>

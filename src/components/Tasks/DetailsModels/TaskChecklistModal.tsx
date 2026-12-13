@@ -432,7 +432,7 @@ const TaskChecklistModal = ({
                   !newItem.trim() ||
                   Boolean(configurationError)
                 }
-                className="h-12 w-12 rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-200 transition hover:scale-105 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="h-12 w-12 rounded-full bg-primary text-white shadow-lg shadow-slate-300 transition hover:scale-105 hover:bg-portal-hover disabled:cursor-not-allowed disabled:opacity-60 shadow-pill"
               >
                 {isAdding ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -530,7 +530,7 @@ const TaskChecklistModal = ({
                         onClick={() => handleToggle(item._id)}
                         className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-all duration-200 disabled:cursor-default ${
                           item.isDone
-                            ? "border-blue-600 bg-blue-600 shadow-md shadow-blue-200"
+                            ? "border-primary bg-primary shadow-md shadow-slate-300"
                             : "border-slate-300 bg-white hover:border-blue-400 hover:bg-blue-50"
                         }`}
                         aria-label={

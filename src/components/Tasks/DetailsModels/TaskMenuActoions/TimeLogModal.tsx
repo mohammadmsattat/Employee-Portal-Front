@@ -440,10 +440,10 @@ const UpdateTaskTimeLogModal = ({
                     className="
                       flex h-10 flex-1
                       items-center justify-center gap-2
-                      rounded-xl bg-blue-600
+                      rounded-xl bg-primary
                       text-sm font-medium text-white
                       transition
-                      hover:bg-blue-700
+                      hover:bg-portal-hover
                       active:scale-[0.98]
                       disabled:cursor-not-allowed
                       disabled:opacity-60
@@ -761,10 +761,10 @@ const UpdateTaskTimeLogModal = ({
             className="
               flex h-10 w-full
               items-center justify-center gap-2
-              rounded-xl bg-blue-600
+              rounded-xl bg-primary
               text-sm font-medium text-white
               transition
-              hover:bg-blue-700
+              hover:bg-portal-hover
               active:scale-[0.98]
               disabled:cursor-not-allowed
               disabled:opacity-50
