@@ -690,5 +690,57 @@
     "public": "Public",
     "privateTitle": "Private list",
     "publicTitle": "Public list"
+  },
+  "profile": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "since": "Since {{date}}",
+    "signingOut": "Signing out...",
+    "sections": {
+      "personal": "Personal information",
+      "job": "Job information",
+      "bank": "Bank details",
+      "emergency": "Emergency contact",
+      "education": "Education"
+    },
+    "email": "Email",
+    "phone": "Phone number",
+    "secondaryPhone": "Secondary phone",
+    "nationality": "Nationality",
+    "dateOfBirth": "Date of birth",
+    "gender": "Gender",
+    "maritalStatus": "Marital status",
+    "genders": {
+      "male": "Male",
+      "female": "Female"
+    },
+    "maritalStatuses": {
+      "single": "Single",
+      "married": "Married"
+    },
+    "hireDate": "Hire date",
+    "contract": "Contract period",
+    "group": "Group",
+    "role": "Role",
+    "salary": "Salary",
+    "payTypes": {
+      "hourly": "hour",
+      "daily": "day",
+      "weekly": "week",
+      "monthly": "month"
+    },
+    "bankName": "Bank name",
+    "accountName": "Account name",
+    "accountNumber": "Account number",
+    "iban": "IBAN",
+    "swift": "SWIFT / BIC",
+    "contactName": "Name",
+    "contactPhone": "Phone number",
+    "highestLevel": "Highest level",
+    "degreeMajor": "Degree / major",
+    "institution": "Institution",
+    "graduationYear": "Graduation year",
+    "licenseNumbers": "License numbers",
+    "complete": "Profile complete"
   }
 }

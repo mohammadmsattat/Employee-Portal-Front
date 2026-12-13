@@ -703,5 +703,57 @@
     "public": "عامة",
     "privateTitle": "قائمة خاصة",
     "publicTitle": "قائمة عامة"
+  },
+  "profile": {
+    "active": "نشط",
+    "inactive": "غير نشط",
+    "since": "منذ {{date}}",
+    "signingOut": "جارٍ تسجيل الخروج...",
+    "sections": {
+      "personal": "المعلومات الشخصية",
+      "job": "معلومات العمل",
+      "bank": "البيانات البنكية",
+      "emergency": "جهة اتصال للطوارئ",
+      "education": "التعليم"
+    },
+    "email": "البريد الإلكتروني",
+    "phone": "رقم الهاتف",
+    "secondaryPhone": "رقم هاتف آخر",
+    "nationality": "الجنسية",
+    "dateOfBirth": "تاريخ الميلاد",
+    "gender": "الجنس",
+    "maritalStatus": "الحالة الاجتماعية",
+    "genders": {
+      "male": "ذكر",
+      "female": "أنثى"
+    },
+    "maritalStatuses": {
+      "single": "غير متزوج",
+      "married": "متزوج"
+    },
+    "hireDate": "تاريخ التعيين",
+    "contract": "فترة العقد",
+    "group": "المجموعة",
+    "role": "الدور",
+    "salary": "الراتب",
+    "payTypes": {
+      "hourly": "ساعة",
+      "daily": "يوم",
+      "weekly": "أسبوع",
+      "monthly": "شهر"
+    },
+    "bankName": "اسم البنك",
+    "accountName": "اسم صاحب الحساب",
+    "accountNumber": "رقم الحساب",
+    "iban": "رقم الآيبان (IBAN)",
+    "swift": "رمز SWIFT / BIC",
+    "contactName": "الاسم",
+    "contactPhone": "رقم الهاتف",
+    "highestLevel": "أعلى مؤهل",
+    "degreeMajor": "الدرجة / التخصص",
+    "institution": "الجهة التعليمية",
+    "graduationYear": "سنة التخرج",
+    "licenseNumbers": "أرقام التراخيص",
+    "complete": "اكتمال الملف"
   }
 }
