@@ -78,7 +78,7 @@ const TimelineView = (props: TaskViewProps) => {
               {days.map((day, index) => (
                 <div
                   key={index}
-                  className={cn("py-2 text-center text-[11px] text-slate-400", index === todayIndex && "font-bold text-primary")}
+                  className={cn("py-2 text-center text-caption text-slate-400", index === todayIndex && "font-bold text-primary")}
                 >
                   <div>{day.toLocaleDateString(locale, { weekday: "narrow" })}</div>
                   <div className="text-xs">{day.getDate()}</div>

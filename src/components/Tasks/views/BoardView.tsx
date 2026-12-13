@@ -104,7 +104,7 @@ const BoardView = ({ showCancelled, ...props }: TaskViewProps & { showCancelled:
                     <div className="flex flex-wrap items-center gap-1.5">
                       <PriorityBadge priority={task.priority} />
                       {task.isArchived && (
-                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-caption font-semibold text-amber-700">
                           {t("tasks.archived")}
                         </span>
                       )}

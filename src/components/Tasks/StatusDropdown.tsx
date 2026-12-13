@@ -214,7 +214,7 @@ const StatusDropdown = ({
   };
 
   const sizeClasses =
-    size === "md" ? "px-3 py-1.5 text-xs" : "px-2.5 py-1 text-[11px]";
+    size === "md" ? "px-3 py-1.5 text-xs" : "px-2.5 py-1 text-caption";
 
   return (
     <>

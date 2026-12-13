@@ -26,7 +26,7 @@ export const People = ({ people = [], max = 3 }: { people?: any[]; max?: number 
           <PersonAvatar
             name={person.fullName}
             image={person.profileImage}
-            className="h-7 w-7 border-2 border-white text-[10px]"
+            className="h-7 w-7 border-2 border-white text-caption"
           />
         </span>
       ))}
@@ -54,7 +54,7 @@ export const DueDate = ({ task }: { task: any }) => {
       <CalendarDays className="h-3.5 w-3.5" />
       {formatDate(task.dueDate)}
       {late && (
-        <span className="rounded-full bg-red-100 px-1.5 py-0.5 text-[10px]">
+        <span className="rounded-full bg-red-100 px-1.5 py-0.5 text-caption">
           {t("tasks.overdue")}
         </span>
       )}

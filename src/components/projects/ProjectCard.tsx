@@ -48,7 +48,7 @@ const ProjectCard = ({ project, today }: { project: Project; today: Date }) => {
       </div>
 
       <h2 className="mt-3 line-clamp-2 text-section font-semibold text-foreground">
-        <bdi>{project.title || "—"}</bdi>
+        {project.title || "—"}
       </h2>
       {client && (
         <p className="mt-0.5 truncate text-label text-muted-foreground">

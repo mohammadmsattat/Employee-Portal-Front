@@ -182,7 +182,7 @@ const DetailItem = memo(
   }: DetailItemProps) => {
     return (
       <div className="rounded-2xl border border-slate-200/70 bg-white p-3 shadow-sm">
-        <div className="mb-1.5 flex items-center gap-2 text-[11px] font-medium text-slate-400">
+        <div className="mb-1.5 flex items-center gap-2 text-caption font-medium text-slate-400">
           <Icon className={`h-3.5 w-3.5 ${iconClassName}`} />
           {label}
         </div>
@@ -353,7 +353,7 @@ function TaskEditor({
           className={`border-b border-slate-200/60 ${isMobile ? "bg-white px-4 py-4" : "px-6 py-5"}`}
         >
           <div className="mb-2 flex items-center gap-2">
-            <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-blue-700">
+            <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-caption font-semibold uppercase tracking-wide text-blue-700">
               {entityType === "subtask" ? "Subtask" : "Task"}
             </span>
             <span className="text-xs text-slate-400">
@@ -527,7 +527,7 @@ function TaskEditor({
             <span className="text-xs font-medium text-slate-500">
               Description
             </span>
-            <span className="ml-auto text-[10px] text-slate-400">
+            <span className="ml-auto text-caption text-slate-400">
               {(form?.description || "").length} characters
             </span>
           </div>

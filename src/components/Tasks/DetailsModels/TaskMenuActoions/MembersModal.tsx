@@ -123,7 +123,7 @@ const UpdateTaskMembersModal = ({
             </h2>
           </div>
 
-          <p className="mt-1 truncate text-[11px] text-slate-400">
+          <p className="mt-1 truncate text-caption text-slate-400">
             {task.title || "Untitled"}
           </p>
         </div>
@@ -208,7 +208,7 @@ const UpdateTaskMembersModal = ({
                 Current Members
               </p>
 
-              <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-600">
+              <span className="rounded-full bg-blue-50 px-2 py-0.5 text-caption font-semibold text-blue-600">
                 {selectedStaff.length}
               </span>
             </div>

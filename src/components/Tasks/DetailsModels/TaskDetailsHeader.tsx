@@ -157,7 +157,7 @@ export const MobileHeader = memo(
             <span
               className={`
               inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full 
-              text-[10px] font-semibold transition-all duration-200
+              text-caption font-semibold transition-all duration-200
               ${statusConfig.bg} ${statusConfig.text}
               hover:scale-105 hover:shadow-sm cursor-default
             `}
@@ -168,8 +168,8 @@ export const MobileHeader = memo(
               />
               {statusConfig.label}
             </span>
-            <span className="text-[10px] text-slate-300 select-none">•</span>
-            <span className="text-[10px] text-slate-500 truncate max-w-[120px] font-medium hover:text-slate-700 transition-colors duration-200">
+            <span className="text-caption text-slate-300 select-none">•</span>
+            <span className="text-caption text-slate-500 truncate max-w-[120px] font-medium hover:text-slate-700 transition-colors duration-200">
               {listName?.name || "No List"}
             </span>
           </div>
@@ -241,7 +241,7 @@ export const DesktopHeader = memo(
         <span
           className={`
           inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full 
-          text-[10px] font-medium transition-all duration-200
+          text-caption font-medium transition-all duration-200
           ${statusConfig.bg} ${statusConfig.text}
           hover:scale-105 hover:shadow-sm cursor-default
         `}

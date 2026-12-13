@@ -17,12 +17,14 @@ export default {
         sans: ['Manrope', 'Cairo', 'system-ui', 'sans-serif'],
       },
       fontSize: {
-        display: ['2.5rem', { lineHeight: '2.75rem' }],    // 40
-        title: ['1.375rem', { lineHeight: '1.75rem' }],   // 22
-        section: ['1.0625rem', { lineHeight: '1.5rem' }], // 17
-        body: ['0.9375rem', { lineHeight: '1.375rem' }],  // 15
-        label: ['0.8125rem', { lineHeight: '1.125rem' }], // 13
-        caption: ['0.75rem', { lineHeight: '1rem' }],     // 12 (smallest)
+        xs: ['0.8125rem', { lineHeight: '1.125rem' }],
+        sm: ['0.9375rem', { lineHeight: '1.375rem' }],
+        display: ['2.75rem', { lineHeight: '3rem' }],     // 44
+        title: ['1.5rem', { lineHeight: '2rem' }],        // 24
+        section: ['1.1875rem', { lineHeight: '1.625rem' }], // 19
+        body: ['1rem', { lineHeight: '1.5rem' }],          // 16
+        label: ['0.90625rem', { lineHeight: '1.25rem' }], // 14.5
+        caption: ['0.8125rem', { lineHeight: '1.125rem' }],  // 13 (smallest)
       },
       colors: {
         border: "hsl(var(--border))",

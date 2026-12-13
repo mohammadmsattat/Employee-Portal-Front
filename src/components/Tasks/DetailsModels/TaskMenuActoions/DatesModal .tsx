@@ -59,7 +59,7 @@ const UpdateTaskDatesModal = ({
           </div>
 
           {data.title && (
-            <p className="mt-1 max-w-[220px] truncate text-[11px] text-slate-400">
+            <p className="mt-1 max-w-[220px] truncate text-caption text-slate-400">
               {data.title}
             </p>
           )}

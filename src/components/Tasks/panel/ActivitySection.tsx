@@ -74,7 +74,7 @@ const ActivitySection = ({
             </p>
           ) : (
             <div key={item._id} className="flex items-start gap-2">
-              <PersonAvatar name={item.person?.fullName} image={item.person?.profileImage} className="h-8 w-8 text-[11px]" />
+              <PersonAvatar name={item.person?.fullName} image={item.person?.profileImage} className="h-8 w-8 text-caption" />
               <div className="min-w-0 flex-1 rounded-2xl bg-slate-50 px-3 py-2">
                 <p className="text-xs text-slate-400">
                   <span className="font-semibold text-slate-700">{item.person?.fullName}</span> ·{" "}

@@ -60,7 +60,7 @@ type EntitySelection = {
   mode: "view" | "edit" | "checklist";
 };
 const button =
-  "inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:opacity-50 disabled:cursor-not-allowed";
+  "inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-label font-medium text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:opacity-50 disabled:cursor-not-allowed";
 const iconButton =
   "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-500 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 disabled:opacity-50";
 const statusOptions: Record<string, [string, string]> = {
@@ -407,7 +407,7 @@ export default function ProjectStageTasks({
   };
 
   const control =
-    "h-9 w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 text-xs text-slate-700 outline-none focus-visible:border-blue-400 focus-visible:ring-2 focus-visible:ring-blue-100";
+    "h-9 w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 text-label text-slate-700 outline-none focus-visible:border-blue-400 focus-visible:ring-2 focus-visible:ring-blue-100";
   const statusTone: Record<string, string> = {
     todo: "bg-slate-100 text-slate-700",
     in_progress: "bg-blue-50 text-blue-700",
@@ -579,7 +579,7 @@ export default function ProjectStageTasks({
       >
         <span
           aria-hidden="true"
-          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${members.length ? "bg-blue-100/80 text-blue-700" : "bg-slate-100 text-slate-400"}`}
+          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-caption font-semibold ${members.length ? "bg-blue-100/80 text-blue-700" : "bg-slate-100 text-slate-400"}`}
         >
           {names[0] ? (
             names[0]
@@ -593,13 +593,13 @@ export default function ProjectStageTasks({
             <Users className="h-3 w-3" />
           )}
         </span>
-        <span className="min-w-0 truncate text-xs" dir="auto">
+        <span className="min-w-0 truncate text-label" dir="auto">
           {names.length && names.length === members.length
             ? names[0]
             : memberLabel}
         </span>
         {names.length === members.length && names.length > 1 && (
-          <span className="shrink-0 text-[10px] font-medium text-slate-500">
+          <span className="shrink-0 text-caption font-medium text-slate-500">
             +{names.length - 1}
           </span>
         )}
@@ -669,11 +669,11 @@ export default function ProjectStageTasks({
                 type="button"
                 title={task.title}
                 onClick={() => action(task, parentId, "view")}
-                className={`block max-w-full text-start text-sm leading-5 [overflow-wrap:anywhere] hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 ${sub ? "font-medium text-slate-700" : "font-semibold text-slate-900"}`}
+                className={`block max-w-full text-start text-body leading-5 [overflow-wrap:anywhere] hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 ${sub ? "font-medium text-slate-700" : "font-semibold text-slate-900"}`}
               >
                 {task.title || "—"}
               </button>
-              <div className="stage-task-meta mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] leading-4 text-slate-500">
+              <div className="stage-task-meta mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-caption leading-4 text-slate-500">
                 <span
                   className="stage-task-inline-person inline-flex min-w-0 max-w-full items-center gap-1 text-slate-500"
                   title={memberLabel}
@@ -744,7 +744,7 @@ export default function ProjectStageTasks({
                         }).unwrap(),
                       );
                   }}
-                  className="stage-task-status-select h-8 w-full min-w-0 appearance-none truncate rounded-md bg-transparent ps-5 pe-6 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:opacity-60"
+                  className="stage-task-status-select h-8 w-full min-w-0 appearance-none truncate rounded-md bg-transparent ps-5 pe-6 text-label font-medium outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:opacity-60"
                 >
                   {Object.keys(statusOptions).map((value) => (
                     <option
@@ -764,7 +764,7 @@ export default function ProjectStageTasks({
               </div>
             ) : (
               <span
-                className={`inline-flex max-w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium ${tone}`}
+                className={`inline-flex max-w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-label font-medium ${tone}`}
               >
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
                 {labelStatus(task.status || "—")}
@@ -775,7 +775,7 @@ export default function ProjectStageTasks({
           {/* Due date: show the actual date, with a visible overdue indicator. */}
           <div className="stage-task-due min-w-0">
             <div
-              className={`flex min-w-0 items-center gap-1.5 text-xs leading-5 ${late ? "font-medium text-rose-600" : "text-slate-600"}`}
+              className={`flex min-w-0 items-center gap-1.5 text-label leading-5 ${late ? "font-medium text-rose-600" : "text-slate-600"}`}
               aria-label={`${tr("projects.fields.deadline", "Due date", "موعد الانتهاء")}: ${stageDate(task.dueDate, locale)}`}
             >
               {late ? (
@@ -788,7 +788,7 @@ export default function ProjectStageTasks({
               </span>
             </div>
             {late && (
-              <span className="block ps-5 text-[10px] leading-4 text-rose-600">
+              <span className="block ps-5 text-caption leading-4 text-rose-600">
                 {tr("projects.stats.overdue", "Overdue", "متأخرة")}
               </span>
             )}
@@ -842,7 +842,7 @@ export default function ProjectStageTasks({
                   setOpenActions(null);
                   item.run();
                 }}
-                className={`inline-flex min-h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium focus-visible:ring-2 focus-visible:ring-blue-300 disabled:opacity-50 ${"danger" in item && item.danger ? "text-rose-600 hover:bg-rose-100" : "text-slate-700 hover:bg-white hover:text-blue-700"}`}
+                className={`inline-flex min-h-8 items-center gap-1.5 rounded-md px-2 text-label font-medium focus-visible:ring-2 focus-visible:ring-blue-300 disabled:opacity-50 ${"danger" in item && item.danger ? "text-rose-600 hover:bg-rose-100" : "text-slate-700 hover:bg-white hover:text-blue-700"}`}
               >
                 <item.Icon className="h-3.5 w-3.5 shrink-0" />
                 {item.label}
@@ -913,15 +913,15 @@ export default function ProjectStageTasks({
               <ClipboardList className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-900">
+              <h3 className="flex flex-wrap items-center gap-2 text-body font-semibold text-slate-900">
                 {tr("projects.stageTasks", "Stage tasks", "مهام المرحلة")}
                 {canShowTasks && (
-                  <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600">
+                  <span className="rounded bg-slate-100 px-1.5 py-0.5 text-caption font-medium tabular-nums text-slate-600">
                     {tasks.length}
                   </span>
                 )}
               </h3>
-              <p className="mt-0.5 text-[11px] leading-4 text-slate-500 [overflow-wrap:anywhere]">
+              <p className="mt-0.5 text-caption leading-4 text-slate-500 [overflow-wrap:anywhere]">
                 {list.name}
               </p>
             </div>
@@ -959,7 +959,7 @@ export default function ProjectStageTasks({
               <button
                 type="button"
                 onClick={() => setCreate({})}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-300"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-blue-600 px-3 text-label font-semibold text-white hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-300"
               >
                 <Plus className="h-4 w-4 shrink-0" />
                 {tr("tasks.newTask", "New task", "مهمة جديدة")}
@@ -969,7 +969,7 @@ export default function ProjectStageTasks({
         </div>
         <div className="space-y-2 border-y border-slate-100 bg-slate-50/40 px-3 py-2.5 sm:px-4">
           {(locked || !permissions.canUpdateTask) && (
-            <p className="flex items-center gap-1.5 text-xs text-slate-500">
+            <p className="flex items-center gap-1.5 text-label text-slate-500">
               <Lock className="h-3.5 w-3.5 shrink-0" />
               {locked
                 ? tr(
@@ -1036,7 +1036,7 @@ export default function ProjectStageTasks({
               <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
               {tr("tasks.filters", "Filters", "الفلاتر")}
               {advancedCount > 0 && (
-                <span className="rounded bg-blue-100 px-1.5 text-[10px] tabular-nums">
+                <span className="rounded bg-blue-100 px-1.5 text-caption tabular-nums">
                   {advancedCount}
                 </span>
               )}
@@ -1061,7 +1061,7 @@ export default function ProjectStageTasks({
           </div>
           {showFilters && (
             <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,135px),1fr))] gap-2 rounded-md border border-slate-100 bg-slate-50 p-2.5">
-              <label className="min-w-0 space-y-1 text-[11px] text-slate-500">
+              <label className="min-w-0 space-y-1 text-caption text-slate-500">
                 <span>{tr("tasks.status", "Status", "الحالة")}</span>
                 <select
                   value={status}
@@ -1090,7 +1090,7 @@ export default function ProjectStageTasks({
                   ))}
                 </select>
               </label>
-              <label className="min-w-0 space-y-1 text-[11px] text-slate-500">
+              <label className="min-w-0 space-y-1 text-caption text-slate-500">
                 <span>{tr("tasks.priority", "Priority", "الأولوية")}</span>
                 <select
                   value={priority}
@@ -1111,7 +1111,7 @@ export default function ProjectStageTasks({
                   ))}
                 </select>
               </label>
-              <label className="min-w-0 space-y-1 text-[11px] text-slate-500">
+              <label className="min-w-0 space-y-1 text-caption text-slate-500">
                 <span>{tr("tasks.assignees", "Assignees", "المكلفون")}</span>
                 <select
                   value={assignee}
@@ -1128,7 +1128,7 @@ export default function ProjectStageTasks({
                   ))}
                 </select>
               </label>
-              <label className="min-w-0 space-y-1 text-[11px] text-slate-500">
+              <label className="min-w-0 space-y-1 text-caption text-slate-500">
                 <span>{tr("projects.sort", "Sort", "الترتيب")}</span>
                 <select
                   value={sort}
@@ -1154,7 +1154,7 @@ export default function ProjectStageTasks({
           )}
 
           {canShowTasks && (
-            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-caption text-slate-500">
               <span aria-live="polite">
                 <bdi
                   dir="ltr"
@@ -1239,7 +1239,7 @@ export default function ProjectStageTasks({
           {query.isError ? (
             <div
               role="alert"
-              className="mx-3 mb-3 flex flex-wrap items-center gap-2 rounded-md border border-rose-100 bg-rose-50 p-3 text-xs text-rose-700 sm:mx-4"
+              className="mx-3 mb-3 flex flex-wrap items-center gap-2 rounded-md border border-rose-100 bg-rose-50 p-3 text-label text-rose-700 sm:mx-4"
             >
               <AlertCircle className="h-4 w-4 shrink-0" />
               {tr(
@@ -1258,7 +1258,7 @@ export default function ProjectStageTasks({
           ) : raw === null ? (
             <div
               role="status"
-              className="flex min-h-28 items-center justify-center gap-2 text-xs text-slate-500"
+              className="flex min-h-28 items-center justify-center gap-2 text-label text-slate-500"
             >
               {query.isFetching || query.isLoading ? (
                 <>
@@ -1276,7 +1276,7 @@ export default function ProjectStageTasks({
           ) : (
             <>
               {!filtered.length ? (
-                <div className="flex flex-col items-center gap-2 border-t border-slate-100 px-4 py-10 text-center text-xs text-slate-500">
+                <div className="flex flex-col items-center gap-2 border-t border-slate-100 px-4 py-10 text-center text-label text-slate-500">
                   <ClipboardList className="h-6 w-6 text-slate-400" />
                   <span className="font-medium text-slate-600">
                     {hasFilters
@@ -1322,7 +1322,7 @@ export default function ProjectStageTasks({
                 </div>
               ) : (
                 <div className="stage-task-table min-w-0">
-                  <div className="stage-task-heading hidden border-b border-slate-200 bg-slate-50/80 px-3 py-2 text-[11px] font-medium text-slate-500">
+                  <div className="stage-task-heading hidden border-b border-slate-200 bg-slate-50/80 px-3 py-2 text-caption font-medium text-slate-500">
                     <span className="stage-task-name ps-[30px]">
                       {tr("tasks.task", "Task", "المهمة")}
                     </span>
@@ -1362,7 +1362,7 @@ export default function ProjectStageTasks({
               {query.isFetching && (
                 <div
                   role="status"
-                  className="flex items-center gap-2 border-t border-slate-100 px-3 py-2 text-[11px] text-slate-500"
+                  className="flex items-center gap-2 border-t border-slate-100 px-3 py-2 text-caption text-slate-500"
                 >
                   <RefreshCw className="h-3 w-3 animate-spin" />
                   {tr("common.refreshing", "Refreshing…", "جار التحديث…")}
@@ -1457,10 +1457,10 @@ export default function ProjectStageTasks({
           className="fixed inset-0 z-[1001] flex items-center justify-center bg-slate-950/50 p-4"
         >
           <div className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-5 shadow-xl">
-            <h3 className="text-sm font-semibold text-slate-900">
+            <h3 className="text-body font-semibold text-slate-900">
               {tr("tasks.confirmDelete", "Delete task?", "حذف المهمة؟")}
             </h3>
-            <p className="break-words text-xs text-slate-600">
+            <p className="break-words text-label text-slate-600">
               {confirm.task.title}
             </p>
             <div className="flex justify-end gap-2">
@@ -1475,7 +1475,7 @@ export default function ProjectStageTasks({
               <button
                 type="button"
                 disabled={Boolean(busy)}
-                className="rounded-lg bg-rose-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                className="rounded-lg bg-rose-600 px-3 py-2 text-label font-semibold text-white disabled:opacity-50"
                 onClick={() =>
                   void mutate(confirm.task._id, async () => {
                     if (confirm.parentId)

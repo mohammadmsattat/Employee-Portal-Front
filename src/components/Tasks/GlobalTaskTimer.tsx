@@ -125,7 +125,7 @@ const GlobalTaskTimer = ({ tasksMap }) => {
           <Pause className="h-3.5 w-3.5" />
         </button>
         {/* <div className="flex flex-col items-start leading-tight">
-          <span className="text-[11px] font-medium text-slate-400">
+          <span className="text-caption font-medium text-slate-400">
             {t("taskForms.activeTimer")}
           </span>
 
@@ -183,7 +183,7 @@ const TimerRow = ({ taskId, taskTitle }) => {
           <div className="mt-1 flex items-center gap-2">
             <div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
 
-            <span className="text-[11px] font-medium text-emerald-600">
+            <span className="text-caption font-medium text-emerald-600">
               {t("taskForms.running")}
             </span>
           </div>
@@ -198,7 +198,7 @@ const TimerRow = ({ taskId, taskTitle }) => {
       </div>
 
       <div className="mt-3 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5">
-        <div className="text-[10px] uppercase tracking-wide text-slate-400">
+        <div className="text-caption uppercase tracking-wide text-slate-400">
           {t("taskForms.elapsed")}
         </div>
 

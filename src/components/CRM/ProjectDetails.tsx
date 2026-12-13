@@ -74,7 +74,7 @@ import { useUpdateMyProjectStatusMutation } from "@/rtk/CRM/projectApi";
 // ======================================================
 
 const outline =
-  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-label font-semibold text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50";
 
 const operational = [
   "new",
@@ -155,11 +155,11 @@ function Field({ label, value }: { label: string; value: ReactNode }) {
   const { t } = useTranslation();
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,42%)_minmax(0,1fr)] gap-3 border-b border-slate-100 px-1 py-2.5 last:border-b-0">
-      <dt className="text-xs leading-5 text-slate-500 [overflow-wrap:anywhere]">
+      <dt className="text-label leading-5 text-slate-500 [overflow-wrap:anywhere]">
         {label}
       </dt>
 
-      <dd className="min-w-0 text-start text-xs font-medium leading-5 text-slate-800 [overflow-wrap:anywhere]">
+      <dd className="min-w-0 text-start text-label font-medium leading-5 text-slate-800 [overflow-wrap:anywhere]">
         {value ?? "—"}
       </dd>
     </div>
@@ -196,14 +196,14 @@ function StatusEditor({
 
   return (
     <div className="flex min-w-0 flex-wrap items-end gap-2">
-      <label className="block w-full max-w-[220px] min-w-0 text-xs text-slate-500">
+      <label className="block w-full max-w-[220px] min-w-0 text-label text-slate-500">
         {label}
 
         <select
           value={next}
           disabled={disabled || saving}
           onChange={(event) => setNext(event.target.value)}
-          className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700"
+          className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-label text-slate-700"
         >
           {options.map((option) => (
             <option key={option.value} value={option.value}>
@@ -285,7 +285,7 @@ const groupClass =
 
 function Heading({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <h3 className="flex min-w-0 items-center gap-2 border-b border-slate-200 pb-2 text-sm font-semibold text-slate-800">
+    <h3 className="flex min-w-0 items-center gap-2 border-b border-slate-200 pb-2 text-body font-semibold text-slate-800">
       <span className="shrink-0 text-blue-600">{icon}</span>
 
       {children}
@@ -325,13 +325,13 @@ function StageSidebarFlow({
 
       <div className="mb-3 px-1">
         <div className="mb-1.5 flex items-center justify-between gap-2">
-          <span className="text-[10px] font-medium text-slate-500">
+          <span className="text-caption font-medium text-slate-500">
             {"Completed stages"}
           </span>
 
           <span
             dir="ltr"
-            className="text-[11px] font-semibold tabular-nums text-emerald-600"
+            className="text-caption font-semibold tabular-nums text-emerald-600"
           >
             {completedCount}/{stages.length}
           </span>
@@ -560,7 +560,7 @@ function StageSidebarFlow({
                     dir="auto"
                     className={`
                       line-clamp-2 min-w-0
-                      text-start text-xs
+                      text-start text-label
                       font-semibold leading-[15px]
                       [overflow-wrap:anywhere]
 
@@ -572,7 +572,7 @@ function StageSidebarFlow({
 
                   <span
                     className={`
-                      truncate text-[10px]
+                      truncate text-caption
                       font-medium leading-[14px]
 
                       ${statusColor}
@@ -585,7 +585,7 @@ function StageSidebarFlow({
                     <span
                       className={`
                         flex min-w-0 items-center gap-1
-                        text-[10px] font-semibold leading-3
+                        text-caption font-semibold leading-3
 
                         ${active ? "text-rose-100" : "text-rose-600"}
                       `}
@@ -629,7 +629,7 @@ function StageSidebarFlow({
                 className={`
                   absolute bottom-[11px] start-1/2
                   -translate-x-1/2
-                  text-[10px] font-semibold
+                  text-caption font-semibold
                   leading-none tabular-nums
 
                   ${
@@ -1220,7 +1220,7 @@ export default function ProjectDetails() {
 
       <p
         dir="auto"
-        className="mt-2 whitespace-pre-wrap text-xs leading-6 text-slate-600 [overflow-wrap:anywhere]"
+        className="mt-2 whitespace-pre-wrap text-label leading-6 text-slate-600 [overflow-wrap:anywhere]"
       >
         {project.description}
       </p>
@@ -1251,7 +1251,7 @@ export default function ProjectDetails() {
 
             <ChevronRight className="rtl:rotate-180 h-3.5 w-3.5 shrink-0 text-slate-300" />
 
-            <span className="min-w-0 truncate text-xs font-medium text-slate-500">
+            <span className="min-w-0 truncate text-label font-medium text-slate-500">
               {project?.number || t("projectDetails.detailsFallback")}
             </span>
           </div>
@@ -1277,7 +1277,7 @@ export default function ProjectDetails() {
         {updateError && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs leading-5 text-rose-700"
+            className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-label leading-5 text-rose-700"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
 
@@ -1307,7 +1307,7 @@ export default function ProjectDetails() {
           <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
             <div
               role="alert"
-              className="flex min-h-40 flex-col items-center justify-center gap-3 p-4 text-center text-sm text-rose-700"
+              className="flex min-h-40 flex-col items-center justify-center gap-3 p-4 text-center text-body text-rose-700"
             >
               <AlertCircle className="h-6 w-6" />
 
@@ -1327,7 +1327,7 @@ export default function ProjectDetails() {
           <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
             <div
               role="status"
-              className="flex items-center justify-center gap-2 py-16 text-sm text-slate-500"
+              className="flex items-center justify-center gap-2 py-16 text-body text-slate-500"
             >
               <Loader2 className="h-5 w-5 animate-spin" />
 
@@ -1336,7 +1336,7 @@ export default function ProjectDetails() {
           </PortalCard>
         ) : !project ? (
           <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
-            <div className="p-8 text-center text-sm text-slate-600">
+            <div className="p-8 text-center text-body text-slate-600">
               {t("projectDetails.notFound")}
             </div>
           </PortalCard>
@@ -1372,8 +1372,8 @@ export default function ProjectDetails() {
                   </div>
 
                   <h1
-                    dir="auto"
-                    className="mt-2 text-title font-semibold text-foreground [overflow-wrap:anywhere]"
+                    dir={isArabic ? "rtl" : "ltr"}
+                    className="mt-3 text-start text-[1.625rem] font-semibold leading-snug sm:text-[1.875rem] text-foreground [overflow-wrap:anywhere]"
                   >
                     {project.title || "—"}
                   </h1>
@@ -1639,12 +1639,12 @@ export default function ProjectDetails() {
                       </span>
 
                       <div className="min-w-0 flex-1">
-                        <h2 className="text-sm font-semibold leading-5 text-slate-900">
+                        <h2 className="text-body font-semibold leading-5 text-slate-900">
                           {t("projectDetails.stagesTitle")}
                         </h2>
 
                         {stages && stages.length > 0 && (
-                          <p className="text-[11px] leading-4 text-slate-500">
+                          <p className="text-caption leading-4 text-slate-500">
                             <bdi
                               dir="ltr"
                               className="font-semibold tabular-nums text-emerald-700"
@@ -1675,7 +1675,7 @@ export default function ProjectDetails() {
                                 select(stage);
                               }
                             }}
-                            className="h-10 min-w-0 flex-[1_1_160px] rounded-lg border border-blue-200 bg-blue-50/50 px-2.5 text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-blue-300 disabled:opacity-60"
+                            className="h-10 min-w-0 flex-[1_1_160px] rounded-lg border border-blue-200 bg-blue-50/50 px-2.5 text-label font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-blue-300 disabled:opacity-60"
                           >
                             {stages.map((stage, index) => (
                               <option key={stage._id} value={stage._id}>
@@ -1722,7 +1722,7 @@ export default function ProjectDetails() {
                         </div>
                       </>
                     ) : (
-                      <p className="px-1 py-3 text-xs leading-5 text-slate-500">
+                      <p className="px-1 py-3 text-label leading-5 text-slate-500">
                         {stages === null
                           ? t("projectDetails.stageUnavailable") : t("projectDetails.noStages")}
                       </p>
@@ -1737,10 +1737,10 @@ export default function ProjectDetails() {
                     {selected ? (
                       <>
                         <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
-                          <div className="min-w-0 px-3.5 py-3 sm:px-4">
+                          <div className="min-w-0 p-5 sm:p-6">
                             <div className="flex min-w-0 flex-wrap items-start justify-between gap-2.5">
                               <div className="min-w-0 flex-[1_1_180px]">
-                                <p className="text-[10px] font-medium leading-4 text-slate-500">
+                                <p className="text-caption font-medium leading-4 text-slate-500">
                                   {t("projectDetails.selectedStage")}
 
                                   {" · "}
@@ -1751,8 +1751,8 @@ export default function ProjectDetails() {
                                 </p>
 
                                 <h2
-                                  dir="auto"
-                                  className="mt-0.5 text-start text-base font-semibold leading-6 text-slate-900 [overflow-wrap:anywhere] sm:text-lg"
+                                  dir={isArabic ? "rtl" : "ltr"}
+                                  className="mt-0.5 text-start text-section font-semibold leading-6 text-slate-900 [overflow-wrap:anywhere] sm:text-title"
                                 >
                                   {selected.name}
                                 </h2>
@@ -1763,7 +1763,7 @@ export default function ProjectDetails() {
 
                             {/* STAGE MAIN DATES */}
 
-                            <dl className="mt-3 grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,135px),1fr))] gap-x-4 gap-y-2 border-t border-slate-100 pt-3">
+                            <dl className="mt-3 grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,135px),1fr))] gap-3 pt-4">
                               {[
                                 {
                                   label: t("projectDetails.startDate"),
@@ -1797,7 +1797,7 @@ export default function ProjectDetails() {
                               ].map(({ label, value, Icon, late }) => (
                                 <div
                                   key={label}
-                                  className="flex min-w-0 items-start gap-2"
+                                  className="flex min-w-0 items-start gap-2.5 rounded-2xl bg-white p-3.5"
                                 >
                                   <Icon
                                     className={`mt-0.5 h-4 w-4 shrink-0 ${
@@ -1806,12 +1806,12 @@ export default function ProjectDetails() {
                                   />
 
                                   <div className="min-w-0 flex-1">
-                                    <dt className="text-[11px] leading-4 text-slate-500">
+                                    <dt className="text-caption leading-4 text-slate-500">
                                       {label}
                                     </dt>
 
                                     <dd
-                                      className={`mt-0.5 text-xs font-semibold leading-5 [overflow-wrap:anywhere] ${
+                                      className={`mt-0.5 text-label font-semibold leading-5 [overflow-wrap:anywhere] ${
                                         late
                                           ? "text-rose-700"
                                           : "text-slate-800"
@@ -1821,7 +1821,7 @@ export default function ProjectDetails() {
                                     </dd>
 
                                     {late && (
-                                      <p className="text-[10px] font-medium text-rose-700">
+                                      <p className="text-caption font-medium text-rose-700">
                                         {t("projectDetails.overdueWord")}
                                       </p>
                                     )}
@@ -1834,7 +1834,7 @@ export default function ProjectDetails() {
                               ["not_started", "in_progress"].includes(
                                 selected.status,
                               ) && (
-                                <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-5 text-amber-700">
+                                <p className="mt-2 flex items-start gap-1.5 text-caption leading-5 text-amber-700">
                                   <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
 
                                   {t("projectDetails.noStageDeadline")}
@@ -1855,11 +1855,11 @@ export default function ProjectDetails() {
                                 <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
 
                                 <div className="min-w-0">
-                                  <p className="text-xs font-semibold text-emerald-700">
+                                  <p className="text-label font-semibold text-emerald-700">
                                     {t("projectDetails.stageCompleted")}
                                   </p>
 
-                                  <p className="text-[11px] leading-4 text-slate-500">
+                                  <p className="text-caption leading-4 text-slate-500">
                                     {selected.completedAt
                                       ? t("projectDetails.completedOn", { date: stageDate(selected.completedAt, locale) })
                                       : t("projectDetails.stageComplete")}
@@ -1871,7 +1871,7 @@ export default function ProjectDetails() {
                             ) : selected.status === "skipped" ? (
                               <p
                                 role="status"
-                                className="flex items-center gap-2 border-b border-slate-100 py-3 text-xs text-slate-500"
+                                className="flex items-center gap-2 border-b border-slate-100 py-3 text-label text-slate-500"
                               >
                                 <Lock className="h-3.5 w-3.5 shrink-0" />
                                 {t("projectDetails.stageSkipped")}
@@ -1900,7 +1900,7 @@ export default function ProjectDetails() {
                               <div className="space-y-2 border-b border-slate-100 py-3">
                                 <p
                                   role="status"
-                                  className="flex items-start gap-1.5 text-xs leading-5 text-slate-500"
+                                  className="flex items-start gap-1.5 text-label leading-5 text-slate-500"
                                 >
                                   <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
 
@@ -1911,7 +1911,7 @@ export default function ProjectDetails() {
                                 <button
                                   type="button"
                                   disabled
-                                  className="inline-flex min-h-9 w-auto max-w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white opacity-50"
+                                  className="inline-flex min-h-9 w-auto max-w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-label font-semibold text-white opacity-50"
                                 >
                                   <span>
                                     {plan?.mode === "resume"
@@ -1933,7 +1933,7 @@ export default function ProjectDetails() {
                               key={`details-${selected._id}`}
                               className="group min-w-0"
                             >
-                              <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 text-xs font-medium text-slate-600 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 [&::-webkit-details-marker]:hidden">
+                              <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 text-label font-medium text-slate-600 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 [&::-webkit-details-marker]:hidden">
                                 <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform group-open:rotate-90" />
 
                                 {t("projectDetails.moreDetails")}
@@ -1991,7 +1991,7 @@ export default function ProjectDetails() {
                             />
                           ) : (
                             <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
-                              <div className="flex flex-wrap items-center gap-2 p-4 text-xs text-slate-600">
+                              <div className="flex flex-wrap items-center gap-2 p-4 text-label text-slate-600">
                                 {treeQuery.isLoading || treeQuery.isFetching ? (
                                   <>
                                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -2026,7 +2026,7 @@ export default function ProjectDetails() {
                       </>
                     ) : (
                       <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
-                        <div className="flex min-h-32 items-center justify-center gap-2 p-4 text-center text-xs text-slate-500">
+                        <div className="flex min-h-32 items-center justify-center gap-2 p-4 text-center text-label text-slate-500">
                           <Layers3 className="h-5 w-5 shrink-0 text-slate-400" />
 
                           {t("projectDetails.noStageManage")}
@@ -2082,7 +2082,7 @@ export default function ProjectDetails() {
 
                   {projectStatusEditor ||
                     (!projectLocked && (
-                      <p className="text-xs text-slate-500">
+                      <p className="text-label text-slate-500">
                         {t("projectDetails.noStatusEdit")}
                       </p>
                     ))}
@@ -2091,7 +2091,7 @@ export default function ProjectDetails() {
 
                   <button
                     type="button"
-                    className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-700"
+                    className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-blue-600 px-3 text-label font-semibold text-white hover:bg-blue-700"
                     onClick={() =>
                       chooseSection("execution", activeStages?.[0])
                     }
@@ -2124,11 +2124,11 @@ export default function ProjectDetails() {
                     </Heading>
 
                     {stages === null ? (
-                      <p className="text-xs text-amber-700">
+                      <p className="text-label text-amber-700">
                         {t("projectDetails.stageUnavailable")}
                       </p>
                     ) : !stages.length ? (
-                      <p className="text-xs text-slate-500">
+                      <p className="text-label text-slate-500">
                         {t("projectDetails.noStages")}
                       </p>
                     ) : (
@@ -2147,11 +2147,11 @@ export default function ProjectDetails() {
                               className="flex w-full min-w-0 flex-wrap items-center gap-2 px-3 py-2.5 text-start hover:bg-blue-50/40 focus-visible:ring-2 focus-visible:ring-blue-300"
                             >
                               <div className="min-w-0 flex-[1_1_160px]">
-                                <p className="text-xs font-semibold text-slate-800 [overflow-wrap:anywhere]">
+                                <p className="text-label font-semibold text-slate-800 [overflow-wrap:anywhere]">
                                   {s.name}
                                 </p>
 
-                                <p className="mt-1 text-[11px] text-slate-500">
+                                <p className="mt-1 text-caption text-slate-500">
                                   {stageDate(s.startDate, locale)} –{" "}
                                   {stageDate(s.dueDate, locale)}
                                 </p>
@@ -2160,7 +2160,7 @@ export default function ProjectDetails() {
                               <StageBadge status={s.status} tr={tr} />
 
                               <span
-                                className={`text-[11px] ${
+                                className={`text-caption ${
                                   isStageOverdue(s)
                                     ? "font-medium text-rose-600"
                                     : "text-slate-500"

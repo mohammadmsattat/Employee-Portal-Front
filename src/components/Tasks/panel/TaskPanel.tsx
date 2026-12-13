@@ -119,7 +119,7 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
 
   const fact = (label: string, value: React.ReactNode, className?: string) => (
     <div className={cn("min-w-0 rounded-2xl bg-slate-50 px-3 py-2", className)}>
-      <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{label}</p>
+      <p className="mb-1 text-caption font-semibold uppercase tracking-wide text-slate-400">{label}</p>
       {value}
     </div>
   );
@@ -264,7 +264,7 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
                 >
                   {label}
                   {count > 0 && (
-                    <span className={cn("rounded-full px-1.5 text-[11px]", tab === key ? "bg-blue-50" : "bg-slate-100")}>{count}</span>
+                    <span className={cn("rounded-full px-1.5 text-caption", tab === key ? "bg-blue-50" : "bg-slate-100")}>{count}</span>
                   )}
                 </button>
               ))}

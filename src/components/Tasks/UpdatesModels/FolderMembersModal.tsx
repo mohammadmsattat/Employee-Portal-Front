@@ -278,7 +278,7 @@ export const FolderMembersModal = ({ isOpen, onClose, folder, workspace }) => {
                         <div className="truncate text-sm font-semibold text-slate-800">
                           {memberUser?.fullName || t("taskForms.unknownUser")}
                         </div>
-                        <div className="truncate text-[11px] text-slate-500 sm:text-xs">
+                        <div className="truncate text-caption text-slate-500 sm:text-xs">
                           {memberUser?.email}
                         </div>
                       </div>
@@ -359,7 +359,7 @@ export const FolderMembersModal = ({ isOpen, onClose, folder, workspace }) => {
                             onChange={(e) =>
                               handleRoleChange(memberUser, e.target.value)
                             }
-                            className="h-8 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1 pr-7 text-[11px] font-medium text-slate-700 transition hover:bg-white focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 disabled:opacity-60 sm:h-9 sm:rounded-lg sm:px-2.5 sm:pr-8 sm:text-xs"
+                            className="h-8 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1 pr-7 text-caption font-medium text-slate-700 transition hover:bg-white focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 disabled:opacity-60 sm:h-9 sm:rounded-lg sm:px-2.5 sm:pr-8 sm:text-xs"
                           >
                             <option value="viewer">{t("taskForms.viewer")}</option>
                             <option value="member">{t("taskForms.member")}</option>

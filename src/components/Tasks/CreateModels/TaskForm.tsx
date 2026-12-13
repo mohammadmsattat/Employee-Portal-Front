@@ -455,7 +455,7 @@ const TaskForm = ({
           )}
 
           {assignedMemberIds.length > 0 && (
-            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-600">
+            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-caption font-semibold text-blue-600">
               {assignedMemberIds.length}
             </span>
           )}
@@ -600,7 +600,7 @@ const TaskForm = ({
             </Label>
 
             {pendingFiles.length > 0 && (
-              <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-600">
+              <span className="rounded-full bg-blue-50 px-2 py-0.5 text-caption font-semibold text-blue-600">
                 {pendingFiles.length}
               </span>
             )}

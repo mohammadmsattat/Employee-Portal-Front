@@ -226,7 +226,7 @@ export const AddListModal = ({
                             <div className="truncate text-sm font-semibold text-slate-800">
                               {displayName}
                             </div>
-                            <div className="truncate text-[11px] text-slate-500 sm:text-xs">
+                            <div className="truncate text-caption text-slate-500 sm:text-xs">
                               {user?.email || t("taskForms.noEmail")}
                             </div>
                           </div>
@@ -256,7 +256,7 @@ export const AddListModal = ({
                                 role: e.target.value as Role,
                               })
                             }
-                            className="h-8 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-white focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:h-9 sm:rounded-lg sm:px-2.5 sm:text-xs"
+                            className="h-8 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1 text-caption font-medium text-slate-700 transition hover:bg-white focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:h-9 sm:rounded-lg sm:px-2.5 sm:text-xs"
                           >
                             <option value="viewer">{t("taskForms.viewer")}</option>
                             <option value="member">{t("taskForms.member")}</option>

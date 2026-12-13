@@ -36,7 +36,7 @@ const Assignees = ({
     <div className="flex flex-wrap items-center gap-2">
       {people.map((person) => (
         <span key={person._id} className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 py-0.5 pe-2.5 ps-0.5">
-          <PersonAvatar name={person.fullName} image={person.profileImage} className="h-6 w-6 text-[10px]" />
+          <PersonAvatar name={person.fullName} image={person.profileImage} className="h-6 w-6 text-caption" />
           <span className="text-xs font-medium text-slate-700">{person.fullName}</span>
         </span>
       ))}
@@ -61,7 +61,7 @@ const Assignees = ({
                 onClick={() => toggle(person._id)}
                 className="flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-start hover:bg-slate-100"
               >
-                <PersonAvatar name={person.fullName} image={person.profileImage} className="h-7 w-7 text-[10px]" />
+                <PersonAvatar name={person.fullName} image={person.profileImage} className="h-7 w-7 text-caption" />
                 <span className="min-w-0 flex-1 truncate text-sm text-slate-700">{person.fullName}</span>
                 <Check className={cn("h-4 w-4 text-primary", !selected.includes(person._id) && "invisible")} />
               </button>

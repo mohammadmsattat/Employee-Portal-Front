@@ -258,7 +258,7 @@ const MentionInput = ({
                       {user.fullName}
                     </p>
                     {user.email && (
-                      <p className="text-[10px] text-slate-400 truncate">
+                      <p className="text-caption text-slate-400 truncate">
                         {user.email}
                       </p>
                     )}

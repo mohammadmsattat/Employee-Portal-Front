@@ -46,9 +46,9 @@ import type {
 const tr = (_key: string, en: string, _ar: string) => en;
 
 const button =
-  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-label font-semibold text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50";
 
-const tableClass = "w-full border-collapse text-start text-xs";
+const tableClass = "w-full border-collapse text-start text-label";
 
 const thClass =
   "whitespace-nowrap border-b border-slate-200 bg-slate-50 px-3 py-3 text-start font-semibold text-slate-500";
@@ -181,7 +181,7 @@ function TimeBadge({ status }: { status: ExecutionStatus }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[10px] font-medium leading-5 ${config.classes}`}
+      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-caption font-medium leading-5 ${config.classes}`}
     >
       <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
 
@@ -192,7 +192,7 @@ function TimeBadge({ status }: { status: ExecutionStatus }) {
 
 function Heading({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-800">
+    <h3 className="flex min-w-0 items-center gap-2 text-body font-semibold text-slate-800">
       <span className="shrink-0 text-blue-600">{icon}</span>
 
       {children}
@@ -211,10 +211,10 @@ function Metric({
 }) {
   return (
     <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-3">
-      <div className="text-[11px] leading-5 text-slate-500">{label}</div>
+      <div className="text-caption leading-5 text-slate-500">{label}</div>
 
       <div
-        className={`mt-1 break-words text-base font-semibold tabular-nums ${
+        className={`mt-1 break-words text-section font-semibold tabular-nums ${
           danger ? "text-rose-600" : "text-slate-800"
         }`}
       >
@@ -227,9 +227,9 @@ function Metric({
 function Field({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-3 border-b border-slate-100 py-2 last:border-b-0">
-      <dt className="text-xs text-slate-500">{label}</dt>
+      <dt className="text-label text-slate-500">{label}</dt>
 
-      <dd className="min-w-0 break-words text-end text-xs font-medium text-slate-800">
+      <dd className="min-w-0 break-words text-end text-label font-medium text-slate-800">
         {value ?? "—"}
       </dd>
     </div>
@@ -240,7 +240,7 @@ function LoadingState() {
   const { t } = useTranslation();
   return (
     <PortalCard>
-      <div className="flex min-h-32 items-center justify-center gap-2 p-4 text-xs text-slate-500">
+      <div className="flex min-h-32 items-center justify-center gap-2 p-4 text-label text-slate-500">
         <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
         {t("monitoring.loadingMonitoringData")}
       </div>
@@ -250,7 +250,7 @@ function LoadingState() {
 
 function EmptyState({ message }: { message: string }) {
   return (
-    <div className="flex min-h-24 items-center justify-center rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
+    <div className="flex min-h-24 items-center justify-center rounded-lg border border-dashed border-slate-200 p-4 text-center text-label text-slate-500">
       {message}
     </div>
   );
@@ -264,11 +264,11 @@ function ErrorState({ error, retry }: { error: unknown; retry: () => void }) {
         <AlertCircle className="h-5 w-5 shrink-0 text-rose-500" />
 
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-semibold text-slate-800">
+          <div className="text-label font-semibold text-slate-800">
             {t("monitoring.unableToLoadMonitoring")}
           </div>
 
-          <p className="mt-1 break-words text-xs text-slate-500">
+          <p className="mt-1 break-words text-label text-slate-500">
             {getApiErrorMessage(error)}
           </p>
         </div>
@@ -293,7 +293,7 @@ function ScopeInfo({ scope }: { scope: ExecutionScope }) {
   }
 
   return (
-    <div className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-5 text-slate-600">
+    <div className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-label leading-5 text-slate-600">
       <Layers3 className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
 
       <span>
@@ -323,7 +323,7 @@ function Pagination({
   const { t } = useTranslation();
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-      <span className="text-xs text-slate-500">{t("monitoring.results", { count: totalItems })}</span>
+      <span className="text-label text-slate-500">{t("monitoring.results", { count: totalItems })}</span>
 
       {totalPages > 1 && (
         <div className="flex items-center gap-2">
@@ -337,7 +337,7 @@ function Pagination({
             <ChevronLeft className="h-4 w-4" />
           </button>
 
-          <span className="text-xs tabular-nums text-slate-600">
+          <span className="text-label tabular-nums text-slate-600">
             {page} / {totalPages}
           </span>
 
@@ -546,11 +546,11 @@ function TaskHistory({ task }: { task: ExecutionTask }) {
             >
               <span className="absolute -start-[21px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-blue-500" />
 
-              <div className="text-xs font-medium capitalize text-slate-700">
+              <div className="text-label font-medium capitalize text-slate-700">
                 {event.status.replace(/_/g, " ")}
               </div>
 
-              <div className="text-[10px] text-slate-400">
+              <div className="text-caption text-slate-400">
                 {timestamp(event.timestamp)} UTC
               </div>
             </div>
@@ -585,11 +585,11 @@ function TaskRow({
         <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-90" />
 
         <div className="min-w-0 flex-[1_1_170px]">
-          <div className="break-words text-xs font-semibold text-slate-800">
+          <div className="break-words text-label font-semibold text-slate-800">
             {task.title}
           </div>
 
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] capitalize text-slate-500">
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-caption capitalize text-slate-500">
             <span>{isSubTask ? t("monitoring.subtask") : t("monitoring.task")}</span>
 
             <span>·</span>
@@ -602,26 +602,26 @@ function TaskRow({
 
         <div className="grid min-w-0 flex-[1_1_230px] grid-cols-3 gap-3">
           <div>
-            <div className="text-[10px] text-slate-400">Planned</div>
+            <div className="text-caption text-slate-400">Planned</div>
 
-            <div className="mt-1 text-xs font-semibold tabular-nums text-slate-700">
+            <div className="mt-1 text-label font-semibold tabular-nums text-slate-700">
               {days(task.time.plannedDurationDays)}
             </div>
           </div>
 
           <div>
-            <div className="text-[10px] text-slate-400">{t("monitoring.elapsed")}</div>
+            <div className="text-caption text-slate-400">{t("monitoring.elapsed")}</div>
 
-            <div className="mt-1 text-xs font-semibold tabular-nums text-slate-700">
+            <div className="mt-1 text-label font-semibold tabular-nums text-slate-700">
               {days(task.time.elapsedDurationDays)}
             </div>
           </div>
 
           <div>
-            <div className="text-[10px] text-slate-400">{t("monitoring.overdue")}</div>
+            <div className="text-caption text-slate-400">{t("monitoring.overdue")}</div>
 
             <div
-              className={`mt-1 text-xs font-semibold tabular-nums ${
+              className={`mt-1 text-label font-semibold tabular-nums ${
                 (task.time.overdueDays ?? 0) > 0
                   ? "text-rose-600"
                   : "text-slate-700"
@@ -644,7 +644,7 @@ function TaskRow({
           </Heading>
 
           {!task.assignedEmployees.length ? (
-            <span className="text-xs text-slate-500">
+            <span className="text-label text-slate-500">
               {t("monitoring.noAvailableAssigneeRecords")}
             </span>
           ) : (
@@ -652,9 +652,9 @@ function TaskRow({
               {task.assignedEmployees.map((employee) => (
                 <span
                   key={employee._id}
-                  className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700"
+                  className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-2 py-1 text-label text-slate-700"
                 >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-50 text-[10px] font-semibold text-blue-600">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-50 text-caption font-semibold text-blue-600">
                     {employee.fullName?.slice(0, 1).toUpperCase() || "?"}
                   </span>
 
@@ -878,7 +878,7 @@ function EmployeesMonitoring({ projectId }: { projectId: string }) {
 
         <ScopeInfo scope={data.scope} />
 
-        <p className="text-xs leading-5 text-slate-500">
+        <p className="text-label leading-5 text-slate-500">
           {t("monitoring.basis")}
         </p>
 
@@ -894,38 +894,38 @@ function EmployeesMonitoring({ projectId }: { projectId: string }) {
                 <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3 p-3 [&::-webkit-details-marker]:hidden">
                   <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-90" />
 
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-sm font-semibold text-blue-600">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-body font-semibold text-blue-600">
                     {item.employee.fullName?.slice(0, 1).toUpperCase() || "?"}
                   </span>
 
                   <div className="min-w-0 flex-[1_1_170px]">
-                    <div className="break-words text-xs font-semibold text-slate-800">
+                    <div className="break-words text-label font-semibold text-slate-800">
                       {item.employee.fullName || t("monitoring.unknownEmployee")}
                     </div>
 
-                    <div className="mt-1 text-[10px] text-slate-500">
+                    <div className="mt-1 text-caption text-slate-500">
                       {item.assignedStagesCount} stages
                     </div>
                   </div>
 
                   <div className="grid flex-[1_1_200px] grid-cols-2 gap-3">
                     <div>
-                      <div className="text-[10px] text-slate-500">
+                      <div className="text-caption text-slate-500">
                         {t("monitoring.assignedTasks")}
                       </div>
 
-                      <div className="text-sm font-semibold text-slate-700">
+                      <div className="text-body font-semibold text-slate-700">
                         {item.tasks.totalCount}
                       </div>
                     </div>
 
                     <div>
-                      <div className="text-[10px] text-slate-500">
+                      <div className="text-caption text-slate-500">
                         {t("monitoring.overdueTasks")}
                       </div>
 
                       <div
-                        className={`text-sm font-semibold ${
+                        className={`text-body font-semibold ${
                           item.tasks.overdueCount > 0
                             ? "text-rose-600"
                             : "text-slate-700"
@@ -955,7 +955,7 @@ function EmployeesMonitoring({ projectId }: { projectId: string }) {
                     {item.stages.map((stage) => (
                       <span
                         key={stage._id}
-                        className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-600"
+                        className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-label text-slate-600"
                       >
                         {stage.name || t("monitoring.unnamedStage")}
                       </span>
@@ -1037,7 +1037,7 @@ function StagesTable({
                   {stage.name}
                 </span>
 
-                <div className="mt-1 text-[10px] text-slate-500">
+                <div className="mt-1 text-caption text-slate-500">
                   {date(stage.time.effectiveDueDate)}
 
                   {stage.time.dateSources.effectiveDueDate === "estimated"
@@ -1163,7 +1163,7 @@ export default function ProjectMonitoring({
                 {t("monitoring.projectExecutionMonitoring")}
               </Heading>
 
-              <p className="text-[11px] text-slate-500">
+              <p className="text-caption text-slate-500">
                 {t("monitoring.calculated", { time: timestamp(data.calculatedAt) })}
               </p>
             </div>
@@ -1242,9 +1242,9 @@ export default function ProjectMonitoring({
             ].map((item) => (
               <div key={item.label} className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-slate-500">{item.label}</span>
+                  <span className="text-label text-slate-500">{item.label}</span>
 
-                  <span className="text-xs font-semibold tabular-nums text-slate-800">
+                  <span className="text-label font-semibold tabular-nums text-slate-800">
                     {percent(item.value)}
                   </span>
                 </div>
@@ -1271,7 +1271,7 @@ export default function ProjectMonitoring({
               }
             />
 
-            <p className="text-[10px] leading-5 text-slate-400">
+            <p className="text-caption leading-5 text-slate-400">
               {t("monitoring.calendarNote")}
             </p>
           </div>
@@ -1281,7 +1281,7 @@ export default function ProjectMonitoring({
           ============================================= */}
 
           <details className="group rounded-lg border border-slate-200 p-3">
-            <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-semibold text-slate-700 [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center gap-2 text-label font-semibold text-slate-700 [&::-webkit-details-marker]:hidden">
               <ChevronRight className="h-4 w-4 text-slate-400 transition-transform group-open:rotate-90" />
               <CalendarDays className="h-4 w-4 text-blue-600" />
               {t("monitoring.projectTimeDetails")}
@@ -1348,7 +1348,7 @@ export default function ProjectMonitoring({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSection(item.id)}
-                className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-xs transition-colors ${
+                className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-label transition-colors ${
                   active
                     ? "bg-blue-50 font-semibold text-blue-700"
                     : "font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800"

@@ -331,7 +331,7 @@ const UpdateTaskTimeLogModal = ({
                 : "Task Time Tracker"}
             </h2>
 
-            <p className="truncate text-[11px] text-slate-400">
+            <p className="truncate text-caption text-slate-400">
               {data.title || "Track working time"}
             </p>
           </div>
@@ -409,7 +409,7 @@ const UpdateTaskTimeLogModal = ({
               <div className="text-center">
                 <p
                   className="
-                    text-[10px] font-medium uppercase
+                    text-caption font-medium uppercase
                     tracking-[0.16em] text-slate-400
                   "
                 >
@@ -426,7 +426,7 @@ const UpdateTaskTimeLogModal = ({
                   {formattedTime}
                 </div>
 
-                <div className="mt-1 text-[11px] text-slate-400">
+                <div className="mt-1 text-caption text-slate-400">
                   Unsaved total: {totalTrackedFormatted}
                 </div>
               </div>
@@ -513,7 +513,7 @@ const UpdateTaskTimeLogModal = ({
                 className="
                   rounded-full bg-blue-50
                   px-2 py-0.5
-                  text-[10px] font-semibold
+                  text-caption font-semibold
                   text-blue-600
                 "
               >
@@ -554,7 +554,7 @@ const UpdateTaskTimeLogModal = ({
                             {formatDuration(session.duration)}
                           </div>
 
-                          <div className="mt-1 space-y-0.5 text-[10px] text-slate-400">
+                          <div className="mt-1 space-y-0.5 text-caption text-slate-400">
                             <p>From: {formatDate(session.from)}</p>
 
                             <p>To: {formatDate(session.to)}</p>
@@ -613,7 +613,7 @@ const UpdateTaskTimeLogModal = ({
                         <div className="mb-1.5 flex items-center gap-1.5">
                           <StickyNote className="h-3.5 w-3.5 text-slate-400" />
 
-                          <span className="text-[11px] text-slate-400">
+                          <span className="text-caption text-slate-400">
                             Session note
                           </span>
                         </div>

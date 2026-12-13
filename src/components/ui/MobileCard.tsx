@@ -277,7 +277,7 @@ interface MobileCardLabelProps extends React.HTMLAttributes<HTMLParagraphElement
 const MobileCardLabel = React.forwardRef<HTMLParagraphElement, MobileCardLabelProps>(
   ({ className, size = "sm", ...props }, ref) => {
     const sizeClass = {
-      sm: "text-[11px] sm:text-xs",
+      sm: "text-caption sm:text-xs",
       md: "text-xs sm:text-sm"
     }[size];
 

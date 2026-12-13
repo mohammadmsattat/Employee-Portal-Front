@@ -21,7 +21,7 @@ const PRIORITY = {
 
 const Pill = ({ label, pill, dot }: { label: string; pill: string; dot: string }) => (
   <span
-    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold ${pill}`}
+    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-caption font-semibold ${pill}`}
   >
     <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
     {label}

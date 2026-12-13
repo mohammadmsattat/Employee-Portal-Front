@@ -93,7 +93,7 @@ const TimeSection = ({
     >
       {summary?.people?.map((row) => (
         <div key={row.user?._id || "unknown"} className="flex items-center gap-2 py-1">
-          <PersonAvatar name={row.user?.fullName} image={row.user?.profileImage} className="h-7 w-7 text-[10px]" />
+          <PersonAvatar name={row.user?.fullName} image={row.user?.profileImage} className="h-7 w-7 text-caption" />
           <span className="min-w-0 flex-1 truncate text-sm text-slate-700">{row.user?.fullName}</span>
           <span className="text-sm font-semibold text-slate-800">{spent(row.seconds)}</span>
         </div>

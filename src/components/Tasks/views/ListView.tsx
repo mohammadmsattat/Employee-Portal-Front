@@ -55,7 +55,7 @@ const ListView = (props: TaskViewProps) => {
                   <p className="truncate text-sm font-semibold text-slate-800">
                     {task.title}
                     {task.isArchived && (
-                      <span className="ms-2 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] text-amber-700">
+                      <span className="ms-2 rounded-full bg-amber-100 px-2 py-0.5 text-caption text-amber-700">
                         {t("tasks.archived")}
                       </span>
                     )}

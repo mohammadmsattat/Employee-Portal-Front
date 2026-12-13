@@ -224,7 +224,7 @@ const Overview = ({
 
         <section className="h-[340px] overflow-auto rounded-3xl border border-slate-200 bg-white px-3 pb-3">
           <div className={status ? "" : "min-w-[460px]"}>
-            <div className={cn(columns, "sticky top-0 z-10 bg-white px-2 pb-2 pt-4 text-[11px] font-semibold uppercase text-slate-400")}>
+            <div className={cn(columns, "sticky top-0 z-10 bg-white px-2 pb-2 pt-4 text-caption font-semibold uppercase text-slate-400")}>
               <span>{t("tasks.overview.person")}</span>
               {[...keys, "time"].map((key) => (
                 <span key={key} className={cn("text-center", active(key))}>
@@ -241,7 +241,7 @@ const Overview = ({
                 className={cn(columns, "w-full rounded-2xl px-2 py-2 text-start text-sm", isPicked("person", row.user._id) ? "bg-blue-50" : "hover:bg-slate-50")}
               >
                 <span className="flex min-w-0 items-center gap-2">
-                  <PersonAvatar name={row.user.fullName} image={row.user.profileImage} className="h-8 w-8 text-[11px]" />
+                  <PersonAvatar name={row.user.fullName} image={row.user.profileImage} className="h-8 w-8 text-caption" />
                   <span className="truncate font-medium text-slate-700">
                     <bdi>{row.user.fullName}</bdi>
                   </span>
