@@ -3,6 +3,7 @@ import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { useTopbar } from "@/hooks/Topbar/useTopbar";
 import { Link } from "react-router-dom";
 import NotificationsDropdown from "@/components/NotificationsDropdown";
+import ThemeToggle from "@/components/ThemeToggle";
 
 
 const MobileHeader = () => {
@@ -31,7 +32,10 @@ const MobileHeader = () => {
           </div>
         </Link>
 
-        <NotificationsDropdown open={notificationOpen} onOpenChange={setNotificationOpen} />
+        <div className="flex items-center gap-2">
+          <ThemeToggle className="border-0 bg-white" />
+          <NotificationsDropdown open={notificationOpen} onOpenChange={setNotificationOpen} />
+        </div>
       </div>
     </header>
   );

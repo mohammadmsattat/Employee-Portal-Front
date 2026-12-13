@@ -72,7 +72,7 @@ const Bottombar = ({ openModal, onAttendanceAction, attendanceLabel }: Bottombar
     <div className="md:hidden">
       {sheet && (
         <>
-          <div className="fixed inset-0 z-40 bg-slate-950/30 backdrop-blur-[2px]" onClick={() => setSheet(null)} />
+          <div className="fixed inset-0 z-40 bg-[#020617]/30 backdrop-blur-[2px]" onClick={() => setSheet(null)} />
 
           <div className="fixed inset-x-3 bottom-28 z-50 rounded-3xl bg-white p-4 shadow-[0_20px_50px_rgba(15,23,42,0.18)] animate-rise">
             <div className="mb-3 flex items-center justify-between">

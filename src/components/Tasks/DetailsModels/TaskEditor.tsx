@@ -589,7 +589,7 @@ function TaskEditor({
               type="button"
               disabled={isSaving}
               onClick={saveTask}
-              className={`flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-blue-700 text-sm font-medium text-white shadow-md transition hover:from-blue-700 hover:to-blue-800 hover:shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 ${isMobile ? "w-full rounded-xl px-4 py-3" : "rounded-2xl px-8 py-2.5"}`}
+              className={`flex items-center justify-center gap-2 bg-primary text-sm font-medium text-white shadow-md transition hover:bg-portal-hover hover:shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 ${isMobile ? "w-full rounded-xl px-4 py-3" : "rounded-2xl px-8 py-2.5"}`}
             >
               <Save className="h-4 w-4" />
               {isSaving ? "Saving..." : isMobile ? "Save" : "Save Changes"}

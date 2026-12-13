@@ -9,6 +9,7 @@ import logo from "../../../../public/logo.png";
 import { SignOutIcon } from "@/components/icons";
 import { isPathActive, NAV_ITEMS } from "@/config/navigation";
 import LanguageToggle from "@/components/LanguageToggle";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const DesktopHeader = () => {
   const {
@@ -44,7 +45,7 @@ const DesktopHeader = () => {
 
   return (
     <>
-      <header ref={headerRef} className="fixed inset-x-0 top-0 z-50 hidden bg-[#e4e7ee]/55 px-4 py-4 backdrop-blur-2xl sm:px-6 md:flex md:px-8 xl:px-10">
+      <header ref={headerRef} className="fixed inset-x-0 top-0 z-50 hidden bg-background/55 px-4 py-4 backdrop-blur-2xl sm:px-6 md:flex md:px-8 xl:px-10">
         <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-3">
           {/* BRAND */}
           <Link to="/" className="flex h-14 shrink-0 items-center gap-3 lg:pe-4">
@@ -75,6 +76,7 @@ const DesktopHeader = () => {
 
           {/* ACTIONS */}
           <div className="flex items-center gap-2">
+            <ThemeToggle className="h-[52px] w-[52px]" />
             <LanguageToggle
               className="icon-btn h-[52px] w-[52px] justify-center border-slate-300/70 bg-transparent lg:w-auto lg:px-6 hover:bg-white"
               labelClassName="hidden lg:inline"

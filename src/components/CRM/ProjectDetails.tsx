@@ -1664,7 +1664,7 @@ export default function ProjectDetails() {
                         disabled={savingStatus}
                         onClick={() => chooseSection(item.id)}
                         className={`relative flex min-h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-label font-semibold transition disabled:opacity-50 ${
-                          isActive ? "text-white" : "text-slate-600 hover:bg-white"
+                          isActive ? "text-primary-foreground" : "text-slate-600 hover:bg-white"
                         }`}
                       >
                         <Icon className="h-4 w-4 shrink-0" />

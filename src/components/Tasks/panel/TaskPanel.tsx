@@ -144,7 +144,7 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
 
   return (
     <div className="fixed inset-0 z-[60]">
-      <div className="absolute inset-0 bg-slate-950/40" onClick={props.onClose} />
+      <div className="absolute inset-0 bg-[#020617]/40" onClick={props.onClose} />
       <aside
         role="dialog"
         aria-label={entity?.title || t("tasks.title")}

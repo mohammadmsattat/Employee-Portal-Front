@@ -8,7 +8,7 @@ const PARTS = [
   {
     status: "rejected",
     className:
-      "border border-destructive/40 text-destructive bg-[repeating-linear-gradient(135deg,#fff,#fff_6px,#fde2e2_6px,#fde2e2_9px)]",
+      "border border-destructive/40 text-destructive bg-[repeating-linear-gradient(135deg,rgb(var(--c-white-line)),rgb(var(--c-white-line))_6px,rgb(var(--c-red-100))_6px,rgb(var(--c-red-100))_9px)]",
   },
 ];
 

@@ -249,7 +249,7 @@ const Requests = () => {
           <div className="relative hidden shrink-0 items-center gap-2 pb-3 ps-6 lg:flex">
             <span
               aria-hidden
-              className="absolute bottom-0 start-0 h-6 w-6 bg-[radial-gradient(circle_at_top_right,transparent_23.5px,rgba(255,255,255,0.75)_24px)] rtl:bg-[radial-gradient(circle_at_top_left,transparent_23.5px,rgba(255,255,255,0.75)_24px)]"
+              className="absolute bottom-0 start-0 h-6 w-6 bg-[radial-gradient(circle_at_top_right,transparent_23.5px,rgb(var(--c-surface)/0.6)_24px)] rtl:bg-[radial-gradient(circle_at_top_left,transparent_23.5px,rgb(var(--c-surface)/0.6)_24px)]"
             />
             <button
               type="button"

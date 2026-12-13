@@ -120,7 +120,7 @@ const Profile = () => {
       <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
         {/* Photo card: the person first, the rest of the page is their details */}
         <section className="flex shrink-0 flex-col overflow-hidden surface sm:flex-row xl:w-[320px] xl:flex-col">
-          <div className="relative aspect-[4/3] bg-gradient-to-br from-blue-400 to-primary sm:aspect-auto sm:w-1/2 xl:aspect-[4/4.2] xl:w-full">
+          <div className="relative aspect-[4/3] bg-gradient-to-br from-blue-400 to-primary dark:from-[#3a3d46] dark:to-[#0f1013] sm:aspect-auto sm:w-1/2 xl:aspect-[4/4.2] xl:w-full">
             {photo ? (
               <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
             ) : (

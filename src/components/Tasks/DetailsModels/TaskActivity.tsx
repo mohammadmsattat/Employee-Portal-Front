@@ -98,7 +98,7 @@ const ActivityItem = memo(({ item, isOwn, isMobile }) => {
         <div
           className={`rounded-2xl p-3 shadow-sm ${
             isOwn
-              ? "bg-gradient-to-br from-blue-600 to-blue-700 text-white"
+              ? "bg-primary text-white"
               : "bg-white border border-slate-200/60"
           }`}
         >
@@ -397,7 +397,7 @@ function TaskActivity({
             <button
               onClick={() => handleSendComment(commentText, [])}
               disabled={!commentText.trim()}
-              className="h-11 w-11 flex items-center justify-center rounded-2xl bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 transition shadow-md hover:shadow-lg active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="h-11 w-11 flex items-center justify-center rounded-2xl bg-primary text-white hover:bg-portal-hover transition shadow-md hover:shadow-lg active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
               title="Send"
             >
               <Send className={isMobile ? "w-4.5 h-4.5" : "w-5 h-5"} />

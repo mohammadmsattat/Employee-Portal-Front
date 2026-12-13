@@ -23,6 +23,8 @@ export const useSlidingPill = (activeKey: string | undefined) => {
     (document as any).fonts?.ready?.then(measure);
     const observer = typeof ResizeObserver !== "undefined" && box.current ? new ResizeObserver(measure) : null;
     if (observer && box.current) observer.observe(box.current);
+    // each tab too: a tab that is measured before its text is laid out reports a width of 0
+    if (observer) Object.values(items.current).forEach((el) => el && observer.observe(el));
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", measure);

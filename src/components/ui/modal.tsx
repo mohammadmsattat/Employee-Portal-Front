@@ -55,7 +55,7 @@ export const Modal = ({
       <Dialog.Portal>
         <Dialog.Overlay
           className={cn(
-            "fixed inset-0 z-[999] flex items-end justify-center bg-slate-900/30 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 sm:items-center sm:p-6",
+            "fixed inset-0 z-[999] flex items-end justify-center bg-[#0f172a]/30 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 sm:items-center sm:p-6",
             overlayClassName,
           )}
         >

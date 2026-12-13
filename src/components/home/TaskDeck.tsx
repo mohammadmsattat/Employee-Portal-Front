@@ -45,7 +45,7 @@ export default function TaskDeck({ tasks, approvals, approvalsCount, className }
       <div aria-hidden className="mx-4 h-3 rounded-t-3xl bg-primary/30" />
 
       <section
-        className="flex min-h-[360px] flex-1 touch-pan-y flex-col rounded-[28px] bg-gradient-to-br from-primary to-portal-hover p-5 text-white sm:p-6"
+        className="flex min-h-[360px] flex-1 touch-pan-y flex-col rounded-[28px] bg-gradient-to-br from-primary to-portal-hover p-5 text-white dark:from-[#2b2b30] dark:to-[#151517] dark:ring-1 dark:ring-white/10 sm:p-6"
         onTouchStart={(e) => (swipeFrom.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
           const moved = e.changedTouches[0].clientX - (swipeFrom.current ?? 0);

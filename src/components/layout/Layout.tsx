@@ -55,7 +55,7 @@ const Layout = () => {
   } = attendance;
 
   return (
-    <div className="min-h-screen bg-[linear-gradient(135deg,#e5e7ed_0%,#dde3f0_48%,#b9c9e6_100%)] text-slate-950">
+    <div className="min-h-screen bg-[image:var(--page-gradient)] text-foreground">
       <AppHeader />
 
       <main className="relative min-h-screen w-full px-4 pb-28 pt-5 sm:px-6 md:px-8 md:pb-10 md:pt-8 xl:px-10">

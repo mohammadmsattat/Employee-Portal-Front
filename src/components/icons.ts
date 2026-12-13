@@ -17,6 +17,8 @@ export {
   Globe as LanguageIcon,
   LogOut as SignOutIcon,
   Menu as MoreIcon,
+  Moon as MoonIcon,
+  Sun as SunIcon,
 } from "lucide-react";
 
 // General icons

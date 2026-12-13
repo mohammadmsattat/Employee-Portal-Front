@@ -166,7 +166,7 @@ function TaskDetailsModal({
   const activityCount = activity?.length || 0;
 
   return (
-    <div className="fixed inset-0 z-[999] flex items-end justify-center bg-slate-950/60 backdrop-blur-sm sm:items-center sm:p-4 md:p-6">
+    <div className="fixed inset-0 z-[999] flex items-end justify-center bg-[#020617]/60 backdrop-blur-sm sm:items-center sm:p-4 md:p-6">
       <div
         className={`flex w-full flex-col overflow-hidden bg-white transition-all duration-300 ease-out ${isMobile ? "h-[100dvh] rounded-none animate-slideUp" : `rounded-t-[28px] sm:rounded-2xl shadow-[0_-20px_80px_rgba(15,23,42,0.28)] h-[96vh] sm:h-[92vh] sm:max-w-6xl`}`}
       >
