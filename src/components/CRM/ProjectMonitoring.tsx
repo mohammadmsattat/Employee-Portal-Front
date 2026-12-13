@@ -43,18 +43,19 @@ import type {
 // CONSTANTS
 // ======================================================
 
-const tr = (_key: string, en: string, _ar: string) => en;
+const tr = (key: string, en: string, ar: string) =>
+  i18n.t(key, { defaultValue: i18n.language?.startsWith("ar") ? ar : en });
 
 const button =
-  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-label font-semibold text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full bg-white px-4 py-2 text-label font-semibold text-slate-600 hover:bg-slate-100 hover:text-primary disabled:cursor-not-allowed disabled:opacity-50";
 
 const tableClass = "w-full border-collapse text-start text-label";
 
 const thClass =
-  "whitespace-nowrap border-b border-slate-200 bg-slate-50 px-3 py-3 text-start font-semibold text-slate-500";
+  "whitespace-nowrap border-b border-slate-200/70 px-3 py-2.5 text-start text-caption font-semibold text-slate-500";
 
 const tdClass =
-  "border-b border-slate-100 px-3 py-3 text-start align-middle text-slate-700";
+  "border-b border-slate-200/50 px-3 py-3 text-start align-middle text-slate-700";
 
 const queryOptions = {
   refetchOnMountOrArgChange: true,
@@ -181,7 +182,7 @@ function TimeBadge({ status }: { status: ExecutionStatus }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-caption font-medium leading-5 ${config.classes}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-caption font-medium leading-5 ${config.classes}`}
     >
       <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
 
@@ -210,7 +211,7 @@ function Metric({
   danger?: boolean;
 }) {
   return (
-    <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-3">
+    <div className="min-w-0 rounded-2xl bg-white p-3">
       <div className="text-caption leading-5 text-slate-500">{label}</div>
 
       <div
@@ -239,7 +240,7 @@ function Field({ label, value }: { label: string; value: ReactNode }) {
 function LoadingState() {
   const { t } = useTranslation();
   return (
-    <PortalCard>
+    <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
       <div className="flex min-h-32 items-center justify-center gap-2 p-4 text-label text-slate-500">
         <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
         {t("monitoring.loadingMonitoringData")}
@@ -259,7 +260,7 @@ function EmptyState({ message }: { message: string }) {
 function ErrorState({ error, retry }: { error: unknown; retry: () => void }) {
   const { t } = useTranslation();
   return (
-    <PortalCard>
+    <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
       <div className="flex flex-wrap items-center gap-3 p-4">
         <AlertCircle className="h-5 w-5 shrink-0 text-rose-500" />
 
@@ -439,14 +440,14 @@ function TaskStatistics({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="min-w-0 space-y-3 rounded-lg border border-slate-200 p-3">
+    <div className="min-w-0 space-y-3 rounded-2xl bg-white p-3">
       <Heading icon={<ListChecks className="h-4 w-4" />}>{title}</Heading>
 
       {!stats ? (
         <EmptyState message={t("monitoring.statisticsUnavailable")} />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <Metric label={t("monitoring.total")} value={stats.totalCount} />
 
             <Metric label={t("monitoring.completed")} value={stats.completedCount} />
@@ -458,43 +459,29 @@ function TaskStatistics({
               value={stats.overdueCount}
               danger={stats.overdueCount > 0}
             />
-
-            <Metric
-              label={t("monitoring.completedOnTime")}
-              value={stats.completedOnTimeCount}
-            />
-
-            <Metric
-              label={t("monitoring.completedLate")}
-              value={stats.completedLateCount}
-              danger={stats.completedLateCount > 0}
-            />
           </div>
 
-          <dl>
-            <Field
-              label={t("monitoring.unknownCompletionTiming")}
-              value={stats.completedUnknownCount}
-            />
-
-            <Field
-              label={t("monitoring.onTimeCompletion")}
-              value={percent(stats.onTimeCompletionRate)}
-            />
-
-            <Field
-              label={t("monitoring.averageActualDuration")}
-              value={days(stats.averageActualDurationDays)}
-            />
-
-            <Field label={t("monitoring.averageDelay")} value={days(stats.averageDelayDays)} />
-
-            <Field label={t("monitoring.archived")} value={stats.archivedCount} />
-
-            <Field label={t("monitoring.cancelled")} value={stats.cancelledCount} />
-
-            <Field label={t("monitoring.excluded")} value={stats.excludedCount} />
-          </dl>
+          {(() => {
+            const rows: [string, ReactNode][] = [
+              [t("monitoring.completedOnTime"), stats.completedOnTimeCount],
+              [t("monitoring.completedLate"), stats.completedLateCount],
+              [t("monitoring.unknownCompletionTiming"), stats.completedUnknownCount],
+              [t("monitoring.onTimeCompletion"), stats.onTimeCompletionRate == null ? 0 : percent(stats.onTimeCompletionRate)],
+              [t("monitoring.averageActualDuration"), stats.averageActualDurationDays == null ? 0 : days(stats.averageActualDurationDays)],
+              [t("monitoring.averageDelay"), stats.averageDelayDays == null ? 0 : days(stats.averageDelayDays)],
+              [t("monitoring.archived"), stats.archivedCount],
+              [t("monitoring.cancelled"), stats.cancelledCount],
+              [t("monitoring.excluded"), stats.excludedCount],
+            ];
+            const shown = rows.filter(([, value]) => Boolean(value) && value !== "0 d");
+            return shown.length ? (
+              <dl>
+                {shown.map(([label, value]) => (
+                  <Field key={label} label={label} value={value} />
+                ))}
+              </dl>
+            ) : null;
+          })()}
         </>
       )}
     </div>
@@ -722,7 +709,7 @@ function StageMonitoring({
   const { stage, tasks } = data;
 
   return (
-    <PortalCard>
+    <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
       <div className="min-w-0 space-y-4 p-3 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Heading icon={<Layers3 className="h-4 w-4" />}>{stage.name}</Heading>
@@ -854,7 +841,7 @@ function EmployeesMonitoring({ projectId }: { projectId: string }) {
   }
 
   return (
-    <PortalCard>
+    <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
       <div className="min-w-0 space-y-4 p-3 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Heading icon={<Users className="h-4 w-4" />}>
@@ -998,108 +985,60 @@ function StagesTable({
   }
 
   return (
-    <div className="min-w-0 overflow-x-auto rounded-lg border border-slate-200">
-      <table className={tableClass}>
-        <thead>
-          <tr>
-            {[
-              t("monitoring.stage"),
-              t("monitoring.status"),
-              t("monitoring.expected"),
-              t("monitoring.elapsed"),
-              t("monitoring.overdue"),
-              t("monitoring.gap"),
-              t("monitoring.tasks"),
-              t("monitoring.employees"),
-              "",
-            ].map((label, index) => (
-              <th key={index} scope="col" className={thClass}>
-                {label}
-              </th>
-            ))}
-          </tr>
-        </thead>
+    <ul className="min-w-0 space-y-2">
+      {stages.map((stage) => {
+        const overdue = (stage.time.overdueDays ?? 0) > 0;
+        const counts = stage.taskStatistics
+          ? `${stage.taskStatistics.completedCount}/${stage.taskStatistics.eligibleCount}`
+          : null;
 
-        <tbody>
-          {stages.map((stage) => (
-            <tr
-              key={stage._id}
-              className={
-                selectedId === stage._id
-                  ? "bg-blue-50/60"
-                  : "hover:bg-slate-50/70"
-              }
+        return (
+          <li key={stage._id}>
+            <button
+              type="button"
+              disabled={!stage.taskAccess}
+              onClick={() => onSelect(stage._id)}
+              className={`flex w-full min-w-0 flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl p-3.5 text-start transition disabled:cursor-default ${
+                selectedId === stage._id ? "bg-white ring-2 ring-blue-200" : "bg-white hover:bg-slate-50"
+              }`}
             >
-              <td className={tdClass}>
-                <span className="font-semibold text-slate-800">
-                  {String(stage.order).padStart(2, "0")}
-                  {" — "}
+              <span className="min-w-0 flex-[1_1_180px]">
+                <span className="block text-body font-semibold text-slate-800 [overflow-wrap:anywhere]">
+                  <bdi dir="ltr" className="me-2 text-label font-medium tabular-nums text-slate-400">
+                    {String(stage.order).padStart(2, "0")}
+                  </bdi>
                   {stage.name}
                 </span>
-
-                <div className="mt-1 text-caption text-slate-500">
+                <span className="mt-0.5 block text-caption text-slate-500">
                   {date(stage.time.effectiveDueDate)}
-
-                  {stage.time.dateSources.effectiveDueDate === "estimated"
-                    ? " (" + t("monitoring.estimated") + ")"
-                    : ""}
-                </div>
-              </td>
-
-              <td className={tdClass}>
-                <StageBadge status={stage.status} tr={tr} />
-
-                <div className="mt-1">
-                  <TimeBadge status={stage.time.executionStatus} />
-                </div>
-              </td>
-
-              <td className={tdClass}>
-                {days(stage.time.expectedDurationDays)}
-              </td>
-
-              <td className={tdClass}>
-                {days(stage.time.elapsedDurationDays)}
-              </td>
-
-              <td className={tdClass}>
-                <span
-                  className={
-                    (stage.time.overdueDays ?? 0) > 0
-                      ? "font-semibold text-rose-600"
-                      : ""
-                  }
-                >
-                  {days(stage.time.overdueDays)}
+                  {stage.time.dateSources.effectiveDueDate === "estimated" ? " (" + t("monitoring.estimated") + ")" : ""}
                 </span>
-              </td>
+              </span>
 
-              <td className={tdClass}>{days(stage.transitionGapDays)}</td>
+              <span className="flex flex-wrap items-center gap-1.5">
+                <StageBadge status={stage.status} tr={tr} />
+                {stage.time.executionStatus !== "unscheduled" && <TimeBadge status={stage.time.executionStatus} />}
+              </span>
 
-              <td className={tdClass}>
-                {stage.taskStatistics
-                  ? `${stage.taskStatistics.completedCount}/${stage.taskStatistics.eligibleCount}`
-                  : "—"}
-              </td>
+              <span dir="ltr" className="flex items-center gap-4 text-label tabular-nums text-slate-600">
+                {stage.time.elapsedDurationDays != null && (
+                  <span title={t("monitoring.elapsed")}>
+                    {days(stage.time.elapsedDurationDays)}
+                    {stage.time.expectedDurationDays != null && (
+                      <span className="text-slate-400"> / {days(stage.time.expectedDurationDays)}</span>
+                    )}
+                  </span>
+                )}
+                {overdue && <span className="font-semibold text-rose-600">+{days(stage.time.overdueDays)}</span>}
+                {counts && <span title={t("monitoring.tasks")}>{counts}</span>}
+              </span>
 
-              <td className={tdClass}>{numberText(stage.employeesCount)}</td>
-
-              <td className={tdClass}>
-                <button
-                  type="button"
-                  disabled={!stage.taskAccess}
-                  className={button}
-                  onClick={() => onSelect(stage._id)}
-                >
-                  {t("monitoring.view")}
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+              {stage.taskAccess && <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 rtl:rotate-180" />}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -1155,7 +1094,7 @@ export default function ProjectMonitoring({
           PROJECT TIME SUMMARY
       ================================================= */}
 
-      <PortalCard>
+      <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
         <div className="min-w-0 space-y-4 p-3 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
@@ -1189,41 +1128,28 @@ export default function ProjectMonitoring({
 
           <ScopeInfo scope={scope} />
 
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
-            <Metric
-              label={t("monitoring.plannedDuration")}
-              value={days(time.plannedDurationDays)}
-            />
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+            <Metric label={t("monitoring.plannedDuration")} value={days(time.plannedDurationDays)} />
 
-            <Metric
-              label={t("monitoring.scheduleElapsed")}
-              value={days(time.scheduleElapsedDays)}
-            />
+            <Metric label={t("monitoring.scheduleElapsed")} value={days(time.scheduleElapsedDays)} />
 
             <Metric label={t("monitoring.remaining")} value={days(time.remainingDays)} />
 
-            <Metric
-              label={t("monitoring.overdue")}
-              value={days(time.overdueDays)}
-              danger={(time.overdueDays ?? 0) > 0}
-            />
-
-            <Metric
-              label={t("monitoring.completedStages")}
-              value={`${summary.stages.completedCount}/${summary.stages.eligibleCount}`}
-            />
-
-            <Metric
-              label={t("monitoring.assignedEmployees")}
-              value={numberText(summary.employeesCount)}
-            />
+            {(time.overdueDays ?? 0) > 0 ? (
+              <Metric label={t("monitoring.overdue")} value={days(time.overdueDays)} danger />
+            ) : (
+              <Metric
+                label={t("monitoring.completedStages")}
+                value={`${summary.stages.completedCount}/${summary.stages.eligibleCount}`}
+              />
+            )}
           </div>
 
           {/* =============================================
               PROGRESS VS TIME CONSUMPTION
           ============================================= */}
 
-          <div className="space-y-4 rounded-lg border border-slate-200 p-3">
+          <div className="space-y-3 rounded-2xl bg-white p-4">
             <Heading icon={<TrendingUp className="h-4 w-4" />}>
               {t("monitoring.progressAndTimeConsumption")}
             </Heading>
@@ -1280,7 +1206,7 @@ export default function ProjectMonitoring({
               PROJECT DATES
           ============================================= */}
 
-          <details className="group rounded-lg border border-slate-200 p-3">
+          <details className="group rounded-2xl bg-white p-3.5">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-label font-semibold text-slate-700 [&::-webkit-details-marker]:hidden">
               <ChevronRight className="h-4 w-4 text-slate-400 transition-transform group-open:rotate-90" />
               <CalendarDays className="h-4 w-4 text-blue-600" />
@@ -1307,61 +1233,50 @@ export default function ProjectMonitoring({
           PROJECT TASK STATISTICS
       ================================================= */}
 
-      <PortalCard>
-        <div className="space-y-3 p-3 sm:p-4">
-          <Heading icon={<CheckCircle2 className="h-4 w-4" />}>
+      <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
+        <details className="group p-4" open>
+          <summary className="flex cursor-pointer list-none items-center gap-2 text-body font-semibold text-slate-800 [&::-webkit-details-marker]:hidden">
+            <ChevronRight className="h-4 w-4 text-slate-400 transition-transform group-open:rotate-90 rtl:group-open:rotate-90" />
+            <CheckCircle2 className="h-4 w-4 text-blue-600" />
             {t("monitoring.projectTaskStatistics")}
-          </Heading>
+          </summary>
 
-          <div className="grid min-w-0 gap-3 xl:grid-cols-2">
+          <div className="mt-3 grid min-w-0 gap-3 xl:grid-cols-2">
             <TaskStatistics title={t("monitoring.tasks")} stats={summary.tasks} />
 
             <TaskStatistics title={t("monitoring.subtasks")} stats={summary.subTasks} />
           </div>
-        </div>
+        </details>
       </PortalCard>
 
       {/* =================================================
           MONITORING NAVIGATION
       ================================================= */}
 
-      <PortalCard>
-        <nav className="flex flex-wrap items-center gap-1.5 p-3">
-          {[
-            {
-              id: "stages" as const,
-              icon: Layers3,
-              label: t("monitoring.stagesAndTasks"),
-            },
-            {
-              id: "employees" as const,
-              icon: Users,
-              label: t("monitoring.employees"),
-            },
-          ].map((item) => {
-            const Icon = item.icon;
-            const active = section === item.id;
+      <nav className="flex gap-1 rounded-full bg-white/75 p-1.5">
+        {[
+          { id: "stages" as const, icon: Layers3, label: t("monitoring.stagesAndTasks") },
+          { id: "employees" as const, icon: Users, label: t("monitoring.employees") },
+        ].map((item) => {
+          const Icon = item.icon;
+          const active = section === item.id;
 
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setSection(item.id)}
-                className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-label transition-colors ${
-                  active
-                    ? "bg-blue-50 font-semibold text-blue-700"
-                    : "font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800"
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-
-                {item.label}
-              </button>
-            );
-          })}
-        </nav>
-      </PortalCard>
+          return (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setSection(item.id)}
+              className={`inline-flex min-h-9 flex-1 items-center justify-center gap-2 rounded-full px-4 text-label font-semibold transition ${
+                active ? "bg-primary text-white" : "text-slate-600 hover:bg-white"
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              {item.label}
+            </button>
+          );
+        })}
+      </nav>
 
       {/* =================================================
           STAGES
@@ -1369,7 +1284,7 @@ export default function ProjectMonitoring({
 
       {section === "stages" && (
         <>
-          <PortalCard>
+          <PortalCard className="rounded-[28px] border-0 bg-white/75 shadow-none">
             <div className="min-w-0 space-y-3 p-3 sm:p-4">
               <Heading icon={<Layers3 className="h-4 w-4" />}>
                 {t("monitoring.stageExecutionMonitoring")}
