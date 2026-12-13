@@ -26,6 +26,8 @@ import {
 } from "@/components/icons";
 
 import PortalCard from "@/components/portal/PortalCard";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { STATUS_DOT } from "@/components/projects/projectMeta";
 import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { deadlineOf } from "@/components/projects/ProjectCard";
 
@@ -187,56 +189,95 @@ function StatusEditor({
   onSave: (next: string) => Promise<void>;
 }) {
   const { t } = useTranslation();
-  const [next, setNext] = useState(value);
+  const [open, setOpen] = useState(false);
+  const [next, setNext] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
+  const close = () => {
+    if (saving) return;
+    setOpen(false);
+    setNext(null);
+  };
+
   return (
-    <div className="space-y-3">
-      <p className="text-label font-semibold text-slate-500">{label}</p>
+    <>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => setOpen(true)}
+        className="inline-flex min-h-10 items-center justify-center rounded-full bg-white px-4 text-label font-semibold text-foreground transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {t("projectDetails.changeStatus")}
+      </button>
 
-      <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
-        {options.map((option) => {
-          const picked = next === option.value;
+      <Dialog open={open} onOpenChange={(v) => (v ? setOpen(true) : close())}>
+        <DialogContent className="max-w-sm rounded-[28px] p-6">
+          <DialogHeader>
+            <DialogTitle className="text-section font-semibold">{label}</DialogTitle>
+          </DialogHeader>
 
-          return (
+          <div className="space-y-1.5">
+            {options.map((option) => {
+              const current = option.value === value;
+              const picked = next === option.value;
+
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  disabled={current || saving}
+                  onClick={() => setNext(option.value)}
+                  className={`flex min-h-11 w-full items-center gap-3 rounded-2xl px-4 text-start text-body font-semibold transition ${
+                    picked
+                      ? "bg-primary text-white"
+                      : current
+                        ? "bg-slate-100 text-slate-500"
+                        : "text-foreground hover:bg-slate-100"
+                  }`}
+                >
+                  <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${picked ? "bg-white" : STATUS_DOT[option.value] || "bg-slate-300"}`} />
+                  <span className="min-w-0 flex-1">{option.label}</span>
+                  {current && (
+                    <span className="text-caption font-medium">{t("projectDetails.statusCurrent")}</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
             <button
-              key={option.value}
               type="button"
-              role="radio"
-              aria-checked={picked}
-              disabled={disabled || saving}
-              onClick={() => setNext(option.value)}
-              className={`min-h-10 rounded-full px-4 text-label font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
-                picked
-                  ? "bg-primary text-white"
-                  : "bg-white text-slate-600 hover:bg-slate-100"
-              }`}
+              disabled={saving}
+              onClick={close}
+              className="min-h-10 rounded-full bg-slate-100 px-4 text-label font-semibold text-foreground hover:bg-slate-200 disabled:opacity-50"
             >
-              {option.label}
+              {t("projectDetails.cancel")}
             </button>
-          );
-        })}
-      </div>
 
-      {value !== next && (
-        <button
-          type="button"
-          disabled={disabled || saving}
-          onClick={async () => {
-            setSaving(true);
-            try {
-              await onSave(next);
-            } finally {
-              setSaving(false);
-            }
-          }}
-          className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          {t("projectDetails.save")}
-        </button>
-      )}
-    </div>
+            <button
+              type="button"
+              disabled={!next || saving}
+              onClick={async () => {
+                if (!next) return;
+                setSaving(true);
+                try {
+                  await onSave(next);
+                  setOpen(false);
+                  setNext(null);
+                } finally {
+                  setSaving(false);
+                }
+              }}
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              {t("projectDetails.statusApply")}
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
@@ -1400,7 +1441,7 @@ export default function ProjectDetails() {
                   </div>
                 </div>
 
-                {(canDeliverProject || (canEditProject && section !== "overview") || folderLink) && (
+                {(canDeliverProject || Boolean(projectStatusEditor) || folderLink) && (
                   <div className="flex flex-wrap items-center gap-2">
                     {canDeliverProject && (
                       <button
@@ -1417,17 +1458,8 @@ export default function ProjectDetails() {
                         {t("projectDetails.markDelivered")}
                       </button>
                     )}
-                    {canEditProject && section !== "overview" && (
-                      <button
-                        type="button"
-                        disabled={refreshing || savingStatus}
-                        onClick={() => chooseSection("overview")}
-                        className="inline-flex min-h-10 items-center justify-center rounded-full bg-white px-4 text-label font-semibold text-foreground transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        {t("projectDetails.changeStatus")}
-                      </button>
-                    )}
-                    {folderLink && (
+                    {projectStatusEditor}
+                                        {folderLink && (
                       <Link
                         to={folderLink}
                         className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-label font-semibold text-foreground transition hover:bg-slate-100"
@@ -2077,16 +2109,6 @@ export default function ProjectDetails() {
                     <div className="mt-3">{projectDates}</div>
                   </section>
                 </div>
-
-                {(projectStatusEditor || !projectLocked) && (
-                  <section className="rounded-[28px] bg-white/75 p-5 sm:p-6">
-                    {projectStatusEditor || (
-                      <p className="text-label text-slate-500">
-                        {t("projectDetails.noStatusEdit")}
-                      </p>
-                    )}
-                  </section>
-                )}
 
                 {description}
 

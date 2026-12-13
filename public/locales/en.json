@@ -926,7 +926,13 @@
       "refreshAfter": "The change was saved, but refreshing failed: {{message}}",
       "updateFailed": "Update failed"
     },
-    "deliverConfirm": "Confirm that this project has been delivered to the client?"
+    "deliverConfirm": "Confirm that this project has been delivered to the client?",
+    "statusTitle": "Project status",
+    "statusCurrent": "Current status",
+    "statusChangeTo": "Change the status to",
+    "statusConfirm": "Change the status from {{from}} to {{to}}?",
+    "statusApply": "Change status",
+    "cancel": "Cancel"
   },
   "stageTransition": {
     "start": "Start stage",

@@ -951,7 +951,13 @@
       "refreshAfter": "تم حفظ التغيير لكن فشل التحديث: {{message}}",
       "updateFailed": "فشل التحديث"
     },
-    "deliverConfirm": "هل تؤكد أن المشروع تم تسليمه للعميل؟"
+    "deliverConfirm": "هل تؤكد أن المشروع تم تسليمه للعميل؟",
+    "statusTitle": "حالة المشروع",
+    "statusCurrent": "الحالة الحالية",
+    "statusChangeTo": "تغيير الحالة إلى",
+    "statusConfirm": "هل تريد تغيير الحالة من {{from}} إلى {{to}}؟",
+    "statusApply": "تغيير الحالة",
+    "cancel": "إلغاء"
   },
   "stageTransition": {
     "start": "بدء المرحلة",
