@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { useSlidingPill } from "@/hooks/useSlidingPill";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -1237,6 +1238,8 @@ export default function ProjectDetails() {
     },
   ];
 
+  const tabPill = useSlidingPill(section);
+
   const duration = (days?: number) => (days == null ? "—" : t("projectDetails.days", { count: days }));
 
   // ====================================================
@@ -1644,8 +1647,10 @@ export default function ProjectDetails() {
 
                 <nav
                   aria-label={t("projectDetails.ariaSections")}
-                  className="flex gap-1 overflow-x-auto rounded-full bg-white/60 p-1.5"
+                  ref={tabPill.box as any}
+                  className="relative flex gap-1 overflow-x-auto rounded-full bg-white/60 p-1.5"
                 >
+                  {tabPill.indicator}
                   {nav.map((item) => {
                     const isActive = section === item.id;
                     const Icon = item.icon;
@@ -1654,11 +1659,12 @@ export default function ProjectDetails() {
                       <button
                         key={item.id}
                         type="button"
+                        ref={tabPill.setItem(item.id)}
                         aria-current={isActive ? "page" : undefined}
                         disabled={savingStatus}
                         onClick={() => chooseSection(item.id)}
-                        className={`flex min-h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-label font-semibold transition disabled:opacity-50 ${
-                          isActive ? "bg-foreground text-white" : "text-slate-600 hover:bg-white"
+                        className={`relative flex min-h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-label font-semibold transition disabled:opacity-50 ${
+                          isActive ? "text-white" : "text-slate-600 hover:bg-white"
                         }`}
                       >
                         <Icon className="h-4 w-4 shrink-0" />

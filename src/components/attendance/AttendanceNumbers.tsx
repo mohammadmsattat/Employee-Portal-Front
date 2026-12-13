@@ -28,7 +28,7 @@ export const AttendanceNumbers = ({ summary, today }: { summary: AttendanceSumma
   ];
 
   return (
-    <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <dl className="stagger grid grid-cols-2 gap-2 sm:grid-cols-4">
       {numbers.map(({ label, value, note, color }) => (
         <div key={label} className="flex flex-col items-center rounded-3xl bg-white/60 px-2 py-3 text-center sm:py-4">
           <dt className="text-caption text-muted-foreground">{label}</dt>

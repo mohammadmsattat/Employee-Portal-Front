@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useSlidingPill } from "@/hooks/useSlidingPill";
 import { Link, useLocation } from "react-router-dom";
 import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { useTopbar } from "@/hooks/Topbar/useTopbar";
@@ -18,6 +19,8 @@ const DesktopHeader = () => {
     handleLogout,
   } = useTopbar();
   const { pathname } = useLocation();
+  const activeItem = NAV_ITEMS.find((item) => isPathActive(pathname, item));
+  const pill = useSlidingPill(activeItem?.to);
 
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
@@ -53,7 +56,8 @@ const DesktopHeader = () => {
           </Link>
 
           {/* NAVIGATION */}
-          <nav className="flex items-center gap-0.5 rounded-full bg-white/60 p-1">
+          <nav ref={pill.box as any} className="relative flex items-center gap-0.5 rounded-full bg-white/60 p-1">
+            {pill.indicator}
             {NAV_ITEMS.map((item) => {
               const active = isPathActive(pathname, item);
 
@@ -61,8 +65,9 @@ const DesktopHeader = () => {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`flex h-10 items-center rounded-full px-3 text-label font-medium transition lg:px-6 ${
-                    active ? "bg-primary text-primary-foreground shadow-pill" : "text-foreground hover:bg-white"
+                  ref={pill.setItem(item.to)}
+                  className={`relative flex h-10 items-center rounded-full px-3 text-label font-medium transition lg:px-6 ${
+                    active ? "text-primary-foreground" : "text-foreground hover:bg-white"
                   }`}
                 >
                   {t(item.labelKey)}

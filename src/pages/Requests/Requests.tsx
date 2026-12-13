@@ -269,7 +269,7 @@ const Requests = () => {
 
           {list.length > 0 && (
             <>
-              <ul className="grid gap-2 md:grid-cols-2 lg:hidden">
+              <ul className="stagger grid gap-2 md:grid-cols-2 lg:hidden">
                 {list.slice(0, shown).map((item) => (
                   <RequestCard key={item.id} item={item} approving={approving} onOpen={() => openItem(item)} />
                 ))}

@@ -113,8 +113,8 @@ export default {
           to: { opacity: "1", transform: "translateY(0)" },
         },
         rise: {
-          from: { opacity: "0", transform: "translateY(14px) scale(0.985)" },
-          to: { opacity: "1", transform: "none" },
+          from: { opacity: "0", transform: "translateY(14px) scale(0.985)", filter: "blur(6px)" },
+          to: { opacity: "1", transform: "none", filter: "blur(0)" },
         },
         pop: {
           from: { opacity: "0", transform: "scale(0.94)" },

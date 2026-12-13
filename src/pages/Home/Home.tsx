@@ -60,7 +60,7 @@ const Home = () => {
           </div>
         </div>
 
-        <dl className="grid grid-cols-3 gap-2 md:flex md:gap-8">
+        <dl className="stagger grid grid-cols-3 gap-2 md:flex md:gap-8">
           {numbers.map(({ label, value }) => (
             <div key={label} className="flex flex-col-reverse items-center rounded-3xl bg-white/60 px-2 py-3 text-center md:items-start md:bg-transparent md:p-0 md:text-start">
               <dt className="text-caption text-muted-foreground">{label}</dt>
@@ -71,7 +71,7 @@ const Home = () => {
       </header>
 
       {/* Four columns on a laptop: the card stack takes the last one, the calendar two */}
-      <div className="mt-5 grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="stagger mt-5 grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-4">
         <AttendanceCard attendance={attendance} openAttendanceModal={openAttendanceModal} className="xl:order-3" />
         <TaskDeck
           tasks={myTasks?.tasks ?? []}
