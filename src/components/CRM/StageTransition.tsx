@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import i18n from "i18next";
+import { useTranslation } from "react-i18next";
 
 import {
   ArrowRight,
@@ -26,7 +28,7 @@ export function getApiErrorMessage(error: unknown): string {
   }
 
   if (!error || typeof error !== "object") {
-    return "Unknown request error.";
+    return i18n.t("stageTransition.e.unknown");
   }
 
   const e = error as Record<string, any>;
@@ -39,7 +41,7 @@ export function getApiErrorMessage(error: unknown): string {
     e.message ||
     e.error ||
     (typeof data === "string" ? data : "") ||
-    "Unknown request error.";
+    i18n.t("stageTransition.e.unknown");
 
   const message = (typeof value === "string" ? value : JSON.stringify(value))
     .replace(/<[^>]*>/g, " ")
@@ -335,6 +337,7 @@ export default function StageTransition({
   run,
   onSelect,
 }: Props) {
+  const { t } = useTranslation();
   // ================================================
   // STATE
   // ================================================
@@ -444,10 +447,10 @@ export default function StageTransition({
   // ================================================
 
   const label = isResume
-    ? "Start stage"
+    ? t("stageTransition.start")
     : plan.next
-      ? "Complete and advance"
-      : "Complete final stage";
+      ? t("stageTransition.advance")
+      : t("stageTransition.final");
 
   // ================================================
   // REFRESH
@@ -482,7 +485,7 @@ export default function StageTransition({
         }
 
         if (!inspectStageTasks(a.data, b.data)) {
-          throw new Error("Cannot verify all tasks.");
+          throw new Error(t("stageTransition.e.tasks"));
         }
       }
     } catch (error) {
@@ -501,17 +504,17 @@ export default function StageTransition({
     requireOpen = true,
   ): ProjectStage[] => {
     if (project._id !== projectId) {
-      throw new Error("Project information changed.");
+      throw new Error(t("stageTransition.e.changed"));
     }
 
     if (requireOpen && !isOpenProject(project)) {
-      throw new Error("Project is not open for execution.");
+      throw new Error(t("stageTransition.e.notOpen"));
     }
 
     const stages = projectStages(project);
 
     if (!stages?.length) {
-      throw new Error("Project stages cannot be verified.");
+      throw new Error(t("stageTransition.e.stages"));
     }
 
     return stages;
@@ -532,7 +535,7 @@ export default function StageTransition({
 
     try {
       await run(async () => {
-        let step = "Verify project";
+        let step = t("stageTransition.s.project");
 
         let completionVerified = false;
 
@@ -549,7 +552,7 @@ export default function StageTransition({
 
           if (!samePlan(latestPlan, plan)) {
             throw new Error(
-              "Stage status or order changed. Refresh before continuing.",
+              t("stageTransition.e.order"),
             );
           }
 
@@ -564,7 +567,7 @@ export default function StageTransition({
           // ========================================
 
           if (plan.mode === "advance") {
-            step = "Verify tasks and subtasks";
+            step = t("stageTransition.s.tasks");
 
             const [a, b] = await Promise.all([
               active.refetch(),
@@ -583,7 +586,7 @@ export default function StageTransition({
 
             if (!verifiedCounts?.ready) {
               throw new Error(
-                "All tasks and subtasks must be completed first.",
+                t("stageTransition.e.allDone"),
               );
             }
 
@@ -592,7 +595,7 @@ export default function StageTransition({
             // PUT /projects/:projectId/stages/:id
             // ======================================
 
-            step = "Complete current stage (PUT)";
+            step = t("stageTransition.s.complete");
 
             await updateStageStatus({
               projectId,
@@ -606,7 +609,7 @@ export default function StageTransition({
             // VERIFY COMPLETION
             // ======================================
 
-            step = "Verify completed stage (GET)";
+            step = t("stageTransition.s.verifyComplete");
 
             projectAfterCompletion = await loadProject();
 
@@ -621,7 +624,7 @@ export default function StageTransition({
 
             if (completedStage?.status !== "completed") {
               throw new Error(
-                "The refreshed project does not show the stage as completed.",
+                t("stageTransition.e.notCompleted"),
               );
             }
 
@@ -635,7 +638,7 @@ export default function StageTransition({
               const allResolved = stagesAfterCompletion.every(isResolvedStage);
 
               if (!allResolved) {
-                throw new Error("Project stages changed. Refresh the project.");
+                throw new Error(t("stageTransition.e.stagesChanged"));
               }
 
               // لا نغير حالة المشروع يدوياً هنا.
@@ -653,14 +656,14 @@ export default function StageTransition({
             return;
           }
 
-          step = "Verify next stage";
+          step = t("stageTransition.s.verifyNext");
 
           const refreshedNext = stagesAfterCompletion.find(
             (stage) => stage._id === nextStage?._id,
           );
 
           if (!refreshedNext || !sameStage(refreshedNext, nextStage)) {
-            throw new Error("The next stage information changed.");
+            throw new Error(t("stageTransition.e.nextChanged"));
           }
 
           nextStage = refreshedNext;
@@ -688,21 +691,21 @@ export default function StageTransition({
           // ========================================
 
           if (!isOpenProject(projectAfterCompletion)) {
-            throw new Error("The project is no longer open for execution.");
+            throw new Error(t("stageTransition.e.closed"));
           }
 
           if (
             nextStage.status !== "not_started" ||
             nextPlan?.mode !== "resume"
           ) {
-            throw new Error("The next stage cannot be started.");
+            throw new Error(t("stageTransition.e.cannotStart"));
           }
 
           // ========================================
           // 4. START NEXT STAGE
           // ========================================
 
-          step = "Start stage (PUT)";
+          step = t("stageTransition.s.start");
 
           await updateStageStatus({
             projectId,
@@ -725,7 +728,7 @@ export default function StageTransition({
           // 5. VERIFY START
           // ========================================
 
-          step = "Verify started stage (GET)";
+          step = t("stageTransition.s.verifyStart");
 
           const freshProject = await loadProject();
 
@@ -742,7 +745,7 @@ export default function StageTransition({
             verifiedPlan?.mode !== "advance"
           ) {
             throw new Error(
-              "The refreshed project does not show the stage as active.",
+              t("stageTransition.e.notActive"),
             );
           }
 
@@ -763,7 +766,7 @@ export default function StageTransition({
 
           throw new Error(
             `${step}: ${getApiErrorMessage(error)} ` +
-              "Refresh the project before retrying.",
+              t("stageTransition.e.retry"),
           );
         }
       });
@@ -781,26 +784,26 @@ export default function StageTransition({
   // ================================================
 
   const statusMessage = submitting
-    ? "Saving stage information..."
+    ? t("stageTransition.m.saving")
     : refreshing
-      ? "Refreshing project..."
+      ? t("stageTransition.m.refreshing")
       : refreshError
         ? refreshError
         : fetching
-          ? "Checking tasks..."
+          ? t("stageTransition.m.checking")
           : disabled
-            ? "Finish the current operation first."
+            ? t("stageTransition.m.busy")
             : isResume
-              ? "This stage is ready to start."
+              ? t("stageTransition.m.ready")
               : failed || !counts
                 ? taskError
                   ? getApiErrorMessage(taskError)
-                  : "Cannot verify all tasks. Refresh and retry."
+                  : t("stageTransition.m.cannot")
                 : !counts.total
-                  ? "Add at least one task."
+                  ? t("stageTransition.m.addTask")
                   : !counts.ready
-                    ? "Complete all tasks and subtasks first."
-                    : "All tasks are completed. Ready for approval.";
+                    ? t("stageTransition.m.complete")
+                    : t("stageTransition.m.allDone");
 
   // ================================================
   // RENDER
@@ -814,14 +817,14 @@ export default function StageTransition({
 
       <div className="flex items-center justify-between gap-2">
         <h4 className="text-xs font-semibold text-slate-800">
-          {isResume ? "Stage activation" : "Stage completion"}
+          {isResume ? t("stageTransition.activation") : t("stageTransition.completion")}
         </h4>
 
         <button
           type="button"
           disabled={fetching || refreshing || disabled || submitting}
           onClick={() => void refresh()}
-          aria-label="Refresh stage"
+          aria-label={t("stageTransition.refresh")}
           className="
             inline-flex h-7 w-7
             items-center justify-center
@@ -846,8 +849,7 @@ export default function StageTransition({
       {isResume && (
         <div className="rounded-lg border border-blue-100 bg-blue-50 px-3 py-2">
           <p className="text-xs leading-5 text-blue-700">
-            This stage has not started yet. Start it to continue project
-            execution.
+            {t("stageTransition.resumeInfo")}
           </p>
         </div>
       )}
@@ -859,7 +861,7 @@ export default function StageTransition({
       {requiresTasks && counts && (
         <div className="grid grid-cols-2 gap-2">
           <div className="min-w-0 rounded-lg border border-slate-200 p-2.5">
-            <span className="text-[11px] text-slate-500">Tasks</span>
+            <span className="text-[11px] text-slate-500">{t("stageTransition.tasks")}</span>
 
             <div
               dir="ltr"
@@ -884,7 +886,7 @@ export default function StageTransition({
           </div>
 
           <div className="min-w-0 rounded-lg border border-slate-200 p-2.5">
-            <span className="text-[11px] text-slate-500">Subtasks</span>
+            <span className="text-[11px] text-slate-500">{t("stageTransition.subtasks")}</span>
 
             <div
               dir="ltr"
@@ -921,7 +923,7 @@ export default function StageTransition({
           <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400" />
 
           <div className="min-w-0 flex-1">
-            <div className="text-[10px] text-slate-500">Next stage</div>
+            <div className="text-[10px] text-slate-500">{t("stageTransition.next")}</div>
 
             <div className="break-words text-xs font-semibold text-slate-700">
               <bdi>{plan.next.name}</bdi>
@@ -967,10 +969,10 @@ export default function StageTransition({
         <div className="space-y-3 rounded-lg border border-slate-200 p-3">
           <p className="text-xs leading-5 text-slate-700">
             {isResume
-              ? "Confirm starting this stage?"
+              ? t("stageTransition.c.start")
               : plan.next
-                ? "Complete this stage and start the next stage?"
-                : "Confirm completing the final stage?"}
+                ? t("stageTransition.c.advance")
+                : t("stageTransition.c.final")}
           </p>
 
           <div className="flex flex-wrap justify-end gap-2">
@@ -987,7 +989,7 @@ export default function StageTransition({
                 disabled:opacity-50
               "
             >
-              Cancel
+              {t("stageTransition.cancel")}
             </button>
 
             <button
@@ -1005,7 +1007,7 @@ export default function StageTransition({
               "
             >
               {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              Confirm
+              {t("stageTransition.confirm")}
             </button>
           </div>
         </div>

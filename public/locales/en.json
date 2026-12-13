@@ -927,5 +927,61 @@
       "updateFailed": "Update failed"
     },
     "deliverConfirm": "Confirm that this project has been delivered to the client?"
+  },
+  "stageTransition": {
+    "start": "Start stage",
+    "advance": "Complete and advance",
+    "final": "Complete final stage",
+    "e": {
+      "tasks": "Cannot verify all tasks.",
+      "changed": "Project information changed.",
+      "notOpen": "Project is not open for execution.",
+      "stages": "Project stages cannot be verified.",
+      "order": "Stage status or order changed. Refresh before continuing.",
+      "allDone": "All tasks and subtasks must be completed first.",
+      "notCompleted": "The refreshed project does not show the stage as completed.",
+      "stagesChanged": "Project stages changed. Refresh the project.",
+      "nextChanged": "The next stage information changed.",
+      "closed": "The project is no longer open for execution.",
+      "cannotStart": "The next stage cannot be started.",
+      "notActive": "The refreshed project does not show the stage as active.",
+      "retry": "Refresh the project before retrying.",
+      "unknown": "Unknown request error."
+    },
+    "s": {
+      "project": "Verifying the project",
+      "tasks": "Verifying tasks and subtasks",
+      "complete": "Completing the stage",
+      "verifyComplete": "Verifying the completed stage",
+      "verifyNext": "Verifying the next stage",
+      "start": "Starting the stage",
+      "verifyStart": "Verifying the started stage"
+    },
+    "m": {
+      "saving": "Saving stage information...",
+      "refreshing": "Refreshing project...",
+      "checking": "Checking tasks...",
+      "busy": "Finish the current operation first.",
+      "ready": "This stage is ready to start.",
+      "cannot": "Cannot verify all tasks. Refresh and retry.",
+      "addTask": "Add at least one task.",
+      "complete": "Complete all tasks and subtasks first.",
+      "allDone": "All tasks are completed. Ready to move on."
+    },
+    "c": {
+      "start": "Start this stage?",
+      "advance": "Complete this stage and start the next one?",
+      "final": "Complete the final stage?"
+    },
+    "activation": "Start stage",
+    "completion": "Complete stage",
+    "ar": "Refresh stage",
+    "refresh": "Refresh stage",
+    "tasks": "Tasks",
+    "subtasks": "Subtasks",
+    "next": "Next stage",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "resumeInfo": "This stage has not started yet. Start it to continue the project."
   }
 }
