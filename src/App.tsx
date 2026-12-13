@@ -24,7 +24,7 @@ import PrivateRoute from "./providers/PrivateRoute";
 import TasksPage from "./pages/Tasks/TasksPage";
 import NotificationsPage from "./pages/Notifications/NotificationsPage";
 import { SessionExpiredModal } from "./components/SessionExpiredModal";
-import Projects from "./components/CRM/Projects";
+import Projects from "./pages/Projects/Projects";
 import ProjectDetails from "./components/CRM/ProjectDetails";
 import Layout from "./components/layout/Layout";
 import Requests from "./pages/Requests/Requests";

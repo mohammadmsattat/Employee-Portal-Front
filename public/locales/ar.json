@@ -755,5 +755,65 @@
     "graduationYear": "سنة التخرج",
     "licenseNumbers": "أرقام التراخيص",
     "complete": "اكتمال الملف"
+  },
+  "projects": {
+    "title": "مشاريعي",
+    "refresh": "تحديث",
+    "search": "ابحث بالاسم أو العميل أو المدير",
+    "clearSearch": "مسح البحث",
+    "filters": {
+      "all": "الكل",
+      "active": "النشطة",
+      "attention": "تحتاج متابعة",
+      "overdue": "المتأخرة",
+      "completed": "المكتملة"
+    },
+    "sort": {
+      "label": "ترتيب المشاريع",
+      "priority": "الأكثر إلحاحاً أولاً",
+      "deadline": "حسب موعد التسليم",
+      "name": "حسب الاسم"
+    },
+    "status": {
+      "new": "جديد",
+      "planning": "التخطيط",
+      "in_progress": "قيد التنفيذ",
+      "waiting_client": "بانتظار العميل",
+      "waiting_external": "بانتظار جهة خارجية",
+      "final_review": "المراجعة النهائية",
+      "delivered": "تم التسليم",
+      "closed": "مغلق",
+      "cancelled": "ملغى",
+      "unknown": "غير محدد"
+    },
+    "deadline": {
+      "completed": "مكتمل",
+      "cancelled": "ملغى",
+      "none": "دون موعد تسليم",
+      "today": "التسليم اليوم",
+      "tomorrow": "التسليم غداً",
+      "late_zero": "متأخر {{count}} يوم",
+      "late_one": "متأخر يوم واحد",
+      "late_two": "متأخر يومان",
+      "late_few": "متأخر {{count}} أيام",
+      "late_many": "متأخر {{count}} يوماً",
+      "late_other": "متأخر {{count}} يوم",
+      "left_zero": "{{count}} يوم متبقٍ",
+      "left_one": "يوم واحد متبقٍ",
+      "left_two": "يومان متبقيان",
+      "left_few": "{{count}} أيام متبقية",
+      "left_many": "{{count}} يوماً متبقياً",
+      "left_other": "{{count}} يوم متبقٍ"
+    },
+    "currentStage": "المرحلة الحالية",
+    "progress": "الإنجاز",
+    "manager": "مدير المشروع",
+    "errorTitle": "تعذر تحميل المشاريع",
+    "retry": "إعادة المحاولة",
+    "emptyTitle": "لا توجد مشاريع بعد",
+    "emptyText": "ستظهر هنا المشاريع التي تديرها.",
+    "noMatch": "لا توجد مشاريع مطابقة",
+    "clearFilters": "عرض كل المشاريع",
+    "showMore": "عرض المزيد"
   }
 }

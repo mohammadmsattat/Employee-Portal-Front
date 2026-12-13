@@ -742,5 +742,57 @@
     "graduationYear": "Graduation year",
     "licenseNumbers": "License numbers",
     "complete": "Profile complete"
+  },
+  "projects": {
+    "title": "My projects",
+    "refresh": "Refresh",
+    "search": "Search by name, client or manager",
+    "clearSearch": "Clear search",
+    "filters": {
+      "all": "All",
+      "active": "Active",
+      "attention": "Needs attention",
+      "overdue": "Late",
+      "completed": "Completed"
+    },
+    "sort": {
+      "label": "Sort projects",
+      "priority": "Most urgent first",
+      "deadline": "By deadline",
+      "name": "By name"
+    },
+    "status": {
+      "new": "New",
+      "planning": "Planning",
+      "in_progress": "In progress",
+      "waiting_client": "Waiting for client",
+      "waiting_external": "Waiting for external party",
+      "final_review": "Final review",
+      "delivered": "Delivered",
+      "closed": "Closed",
+      "cancelled": "Cancelled",
+      "unknown": "Unknown"
+    },
+    "deadline": {
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "none": "No deadline",
+      "today": "Due today",
+      "tomorrow": "Due tomorrow",
+      "late_one": "{{count}} day late",
+      "late_other": "{{count}} days late",
+      "left_one": "{{count}} day left",
+      "left_other": "{{count}} days left"
+    },
+    "currentStage": "Current stage",
+    "progress": "Progress",
+    "manager": "Project manager",
+    "errorTitle": "Could not load projects",
+    "retry": "Try again",
+    "emptyTitle": "No projects yet",
+    "emptyText": "Projects you manage will appear here.",
+    "noMatch": "No projects match",
+    "clearFilters": "Show all projects",
+    "showMore": "Show more"
   }
 }
