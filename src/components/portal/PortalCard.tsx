@@ -10,7 +10,7 @@ const PortalCard = ({ children, className }: PortalCardProps) => {
   return (
     <div
       className={cn(
-        "rounded-[28px] bg-white/50 ring-1 ring-white/70 backdrop-blur-xl",
+        "surface",
         className
       )}
     >

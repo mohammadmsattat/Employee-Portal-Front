@@ -40,8 +40,8 @@ const Home = () => {
             {new Date().toLocaleDateString(i18n.language, { weekday: "long", day: "numeric", month: "long" })}
           </p>
           {/* phones already greet in the top header */}
-          <h1 className="mt-1 hidden text-display font-light tracking-tight text-foreground md:block">
-            {t("homePage.welcome")}, <span className="font-semibold">{firstName}</span>
+          <h1 className="mt-1 hidden text-[40px] font-medium leading-tight tracking-[-0.03em] text-foreground md:block">
+            {t("homePage.welcome")}, <span className="font-bold">{firstName}</span>
           </h1>
           <div className="mt-3 hidden flex-wrap gap-2 md:flex">
             {quickRequests.map(({ type, label }, i) => (

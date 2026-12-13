@@ -30,7 +30,7 @@ export const FiltersSkeletonMobile = () => (
 );
 
 export const TableSkeleton = () => (
-  <div className="overflow-hidden rounded-[28px] bg-white/50 ring-1 ring-white/70 backdrop-blur-xl">
+  <div className="overflow-hidden surface">
     <div className="border-b border-slate-100 p-4">
       <div className="flex items-center justify-between">
         <div className="h-6 w-44 animate-pulse rounded-xl bg-slate-200" />

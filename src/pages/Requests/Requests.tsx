@@ -161,7 +161,7 @@ const Requests = () => {
   return (
     <div className="space-y-4 py-1">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[32px] font-semibold leading-tight tracking-tight text-foreground sm:text-[40px]">{t("requests.title")}</h1>
+        <h1 className="page-title">{t("requests.title")}</h1>
         <div className="lg:hidden">{newButton}</div>
 
         {isApprover && (

@@ -13,7 +13,7 @@ type HomeCardProps = {
 
 export default function HomeCard({ title, to, className, children }: HomeCardProps) {
   return (
-    <section className={cn("lift flex min-w-0 flex-col rounded-[28px] bg-white/50 ring-1 ring-white/70 backdrop-blur-xl p-5 sm:p-6", className)}>
+    <section className={cn("lift flex min-w-0 flex-col surface p-5 sm:p-6", className)}>
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="text-section font-semibold text-foreground">{title}</h2>
         {to && (

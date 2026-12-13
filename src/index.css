@@ -114,14 +114,6 @@
     min-height: 100vh;
   }
 
-  button:not(:disabled):active {
-    transform: scale(0.97);
-  }
-  button {
-    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
-    transition-duration: 200ms;
-    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  }
 }
 
 /* iOS zooms the page when a focused field is under 16px */
@@ -138,11 +130,6 @@ input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus {
   transition: background-color 99999s ease-out 0s;
-}
-
-/* Softer icon strokes across the portal */
-svg.lucide {
-  stroke-width: 1.75;
 }
 
 /* Motion, the soft kind: things rise in, cards lift, bars grow */
@@ -172,4 +159,94 @@ svg.lucide {
     transition: none !important;
   }
   .lift:hover { transform: none; }
+}
+
+/* ===== Design system ===== */
+/*
+  The portal's design system, in one place.
+  Change a value here (or a token in index.css / tailwind.config.ts) and it changes on every screen.
+  - Icons: src/components/icons.ts (which icon) + --icon-stroke below (how thin)
+  - Cards, buttons, titles: the classes below
+  - Motion: --ease, --press and the keyframes in tailwind.config.ts
+*/
+:root {
+  --icon-stroke: 1.5;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1); /* soft landing */
+  --press: cubic-bezier(0.34, 1.56, 0.64, 1); /* small spring when a button is released */
+}
+
+svg.lucide {
+  stroke-width: var(--icon-stroke);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    letter-spacing: -0.005em;
+  }
+  h1, h2, h3 {
+    letter-spacing: -0.02em;
+  }
+  /* Every button presses in and springs back */
+  button,
+  [role="tab"],
+  [role="button"],
+  a.btn {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: 280ms;
+    transition-timing-function: var(--press);
+  }
+  button:not(:disabled):active,
+  [role="tab"]:active,
+  [role="button"]:active {
+    transform: scale(0.95);
+    transition-duration: 90ms;
+    transition-timing-function: var(--ease);
+  }
+}
+
+@layer components {
+  /* Cards */
+  .surface {
+    @apply rounded-[28px] bg-white/50 ring-1 ring-white/70 backdrop-blur-xl;
+  }
+  .surface-inner {
+    @apply rounded-[22px] bg-white;
+  }
+
+  /* Page title (the big line at the top of every page) */
+  .page-title {
+    @apply text-[32px] font-bold leading-tight tracking-[-0.03em] text-foreground sm:text-[40px];
+  }
+
+  /* Round outline icon button: the one used for add, share, calendar, close ... */
+  .icon-btn {
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-300/70 bg-transparent text-foreground hover:border-transparent hover:bg-white hover:shadow-soft;
+  }
+  .icon-btn svg {
+    @apply h-[18px] w-[18px];
+  }
+  .icon-btn-dark {
+    @apply bg-primary text-primary-foreground shadow-pill hover:bg-portal-hover;
+  }
+
+  /* Pill buttons */
+  .pill {
+    @apply inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-label font-semibold disabled:pointer-events-none disabled:opacity-50;
+  }
+  .pill svg {
+    @apply h-[18px] w-[18px] shrink-0;
+  }
+  .pill-dark {
+    @apply pill bg-primary text-primary-foreground shadow-pill hover:bg-portal-hover;
+  }
+  .pill-light {
+    @apply pill bg-white text-foreground hover:bg-white/70;
+  }
+  .pill-outline {
+    @apply pill border border-slate-300/70 text-foreground hover:border-transparent hover:bg-white;
+  }
 }

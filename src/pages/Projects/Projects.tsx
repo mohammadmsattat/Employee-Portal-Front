@@ -36,7 +36,7 @@ const Projects = () => {
   return (
     <div className="space-y-4 py-1">
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-[32px] font-semibold leading-tight tracking-tight text-foreground sm:text-[40px]">{t("projects.title")}</h1>
+        <h1 className="page-title">{t("projects.title")}</h1>
         <button
           type="button"
           onClick={() => void refetch()}
@@ -151,7 +151,7 @@ const Projects = () => {
 };
 
 const Message = ({ icon: Icon, title, text, children }: { icon: any; title: string; text?: string; children?: React.ReactNode }) => (
-  <div className="flex flex-col items-center rounded-[28px] bg-white/50 ring-1 ring-white/70 backdrop-blur-xl px-6 py-14 text-center">
+  <div className="flex flex-col items-center surface px-6 py-14 text-center">
     <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-primary">
       <Icon className="h-6 w-6" />
     </span>

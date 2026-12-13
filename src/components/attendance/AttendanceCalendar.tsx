@@ -91,7 +91,7 @@ export const AttendanceCalendar = ({ month, details, logs, leaves, currentDate, 
   ];
 
   return (
-    <section className="rounded-[28px] bg-white/50 ring-1 ring-white/70 backdrop-blur-xl p-3 sm:p-6">
+    <section className="surface p-3 sm:p-6">
       <div className="grid grid-cols-7 gap-1 sm:gap-2">
         {Array.from({ length: 7 }, (_, index) => {
           const weekday = new Date(2023, 0, 1 + index); // a Sunday week

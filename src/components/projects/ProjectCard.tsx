@@ -33,7 +33,7 @@ const ProjectCard = ({ project, today }: { project: Project; today: Date }) => {
   return (
     <Link
       to={`/projects/${project._id}`}
-      className="group flex min-w-0 flex-col rounded-[28px] bg-white/50 ring-1 ring-white/70 backdrop-blur-xl p-5 lift hover:bg-white/80 sm:p-6"
+      className="group flex min-w-0 flex-col surface p-5 lift hover:bg-white/80 sm:p-6"
     >
       <div className="flex items-center justify-between gap-3">
         <span className="flex min-w-0 items-center gap-2 text-label font-semibold text-foreground">
