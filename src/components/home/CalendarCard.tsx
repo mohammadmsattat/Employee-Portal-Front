@@ -71,7 +71,7 @@ export default function CalendarCard({ tasks, failed, className }: { tasks: MyTa
               type="button"
               onClick={() => setSelected(date)}
               className={`flex flex-col items-center gap-1 rounded-2xl py-2 transition ${
-                isSelected ? "bg-primary text-white md:bg-white md:text-primary" : isToday ? "text-primary" : "text-muted-foreground hover:bg-white"
+                isSelected ? "bg-primary text-white md:bg-white md:!text-primary" : isToday ? "text-primary" : "text-muted-foreground hover:bg-white"
               }`}
             >
               <span className="text-caption">{date.toLocaleDateString(i18n.language, { weekday: "short" })}</span>

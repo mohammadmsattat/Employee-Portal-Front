@@ -61,8 +61,8 @@ for (const family of TINT_FAMILIES) {
     colorMap[family][step] = ref(`${family}-${step}`);
   }
 }
-put("surface", [255, 255, 255], [24, 24, 27]); // what bg-white means
-put("white-line", [255, 255, 255], [24, 24, 27]); // white borders / rings that match the surface
+put("surface", [255, 255, 255], [34, 34, 38]); // what bg-white means
+put("white-line", [255, 255, 255], [34, 34, 38]); // white borders / rings that match the surface
 
 const themeColors = plugin(({ addBase }) => {
   addBase({ ":root": light, ".dark": dark });
