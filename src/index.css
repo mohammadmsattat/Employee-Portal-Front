@@ -224,10 +224,11 @@ svg.lucide {
 
   /* Round outline icon button: the one used for add, share, calendar, close ... */
   .icon-btn {
-    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-300/70 bg-transparent text-foreground hover:border-transparent hover:bg-white hover:shadow-soft;
+    @apply inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-slate-300/70 bg-transparent text-foreground hover:border-transparent hover:bg-white hover:shadow-soft;
   }
   .icon-btn svg {
-    @apply h-[18px] w-[18px];
+    @apply h-5 w-5;
+    stroke-width: 1.25;
   }
   .icon-btn-dark {
     @apply bg-primary text-primary-foreground shadow-pill hover:bg-portal-hover;

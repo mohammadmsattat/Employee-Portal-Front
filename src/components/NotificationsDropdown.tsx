@@ -105,7 +105,7 @@ const NotificationsDropdown = ({
       {/* BUTTON */}
       <button
         onClick={() => onOpenChange(!open)}
-        className="relative flex h-12 w-12 items-center justify-center rounded-full bg-white text-foreground transition hover:bg-white/70 md:border-0 md:bg-white/70 md:hover:bg-white"
+        className="relative flex h-12 w-12 items-center justify-center rounded-full bg-white text-foreground transition hover:bg-white/70 icon-btn md:h-[52px] md:w-[52px] md:bg-transparent md:hover:bg-white"
       >
         <NotificationsIcon className="h-5 w-5" />
         {unread.length > 0 && (

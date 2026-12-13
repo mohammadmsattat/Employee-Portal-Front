@@ -44,16 +44,16 @@ const DesktopHeader = () => {
 
   return (
     <>
-      <header ref={headerRef} className="fixed inset-x-0 top-0 z-50 hidden bg-[#e4e7ee]/70 px-4 py-3 backdrop-blur-xl sm:px-6 md:flex md:px-8 xl:px-10">
+      <header ref={headerRef} className="fixed inset-x-0 top-0 z-50 hidden bg-[#e4e7ee]/55 px-4 py-4 backdrop-blur-2xl sm:px-6 md:flex md:px-8 xl:px-10">
         <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-3">
           {/* BRAND */}
-          <Link to="/" className="flex h-12 shrink-0 items-center gap-2 rounded-full border border-slate-400/50 px-2 lg:pe-5">
-            <img src={logo} alt="SmartHR" className="h-8 w-8 rounded-full object-contain" />
-            <span className="hidden text-section font-semibold text-foreground lg:inline">SmartHR</span>
+          <Link to="/" className="flex h-14 shrink-0 items-center gap-3 lg:pe-4">
+            <img src={logo} alt="SmartHR" className="h-10 w-10 rounded-full object-contain" />
+            <span className="hidden text-title font-semibold tracking-[-0.03em] text-foreground lg:inline">SmartHR</span>
           </Link>
 
           {/* NAVIGATION */}
-          <nav ref={pill.box as any} className="relative flex items-center gap-0.5 rounded-full bg-white/60 p-1">
+          <nav ref={pill.box as any} className="relative flex items-center gap-1 rounded-full bg-white/60 p-1.5">
             {pill.indicator}
             {NAV_ITEMS.map((item) => {
               const active = isPathActive(pathname, item);
@@ -63,7 +63,7 @@ const DesktopHeader = () => {
                   key={item.to}
                   to={item.to}
                   ref={pill.setItem(item.to)}
-                  className={`relative flex h-10 items-center rounded-full px-3 text-label font-medium transition lg:px-6 ${
+                  className={`relative flex h-12 items-center rounded-full px-4 text-body font-medium transition lg:px-7 ${
                     active ? "text-primary-foreground" : "text-foreground hover:bg-white"
                   }`}
                 >
@@ -76,7 +76,7 @@ const DesktopHeader = () => {
           {/* ACTIONS */}
           <div className="flex items-center gap-2">
             <LanguageToggle
-              className="h-12 w-12 justify-center border-0 bg-white/60 px-0 hover:bg-white lg:w-auto lg:px-5"
+              className="icon-btn h-[52px] w-[52px] justify-center border-slate-300/70 bg-transparent lg:w-auto lg:px-6 hover:bg-white"
               labelClassName="hidden lg:inline"
             />
             <NotificationsDropdown
@@ -94,20 +94,20 @@ const DesktopHeader = () => {
               onClick={handleLogout}
               title={t("navigation.signOut")}
               aria-label={t("navigation.signOut")}
-              className="flex h-12 w-12 items-center justify-center rounded-full bg-white/60 text-foreground transition hover:bg-white hover:text-destructive"
+              className="icon-btn h-[52px] w-[52px] hover:text-destructive"
             >
-              <SignOutIcon className="h-[18px] w-[18px] rtl:-scale-x-100" />
+              <SignOutIcon className="rtl:-scale-x-100" />
             </button>
 
             {/* PROFILE: the whole pill opens My profile; name and today's date live here */}
             <Link
               to="/profile"
               title={t("navigation.myProfile")}
-              className={`flex h-12 items-center gap-3 rounded-full bg-white/60 ps-0 transition hover:bg-white xl:pe-5 ${
+              className={`flex h-[52px] items-center gap-3 rounded-full border border-slate-300/70 ps-0 transition hover:border-transparent hover:bg-white xl:pe-6 ${
                 pathname.startsWith("/profile") ? "ring-2 ring-foreground" : ""
               }`}
             >
-              <PersonAvatar name={userName} image={user?.profileImage} className="h-12 w-12" />
+              <PersonAvatar name={userName} image={user?.profileImage} className="h-[52px] w-[52px] ring-2 ring-white" />
               <span className="hidden min-w-0 text-start xl:block">
                 <span className="block max-w-[150px] truncate text-label font-semibold leading-tight text-foreground">{userName}</span>
                 <span className="block text-caption leading-tight text-muted-foreground">
@@ -119,7 +119,7 @@ const DesktopHeader = () => {
         </div>
       </header>
 
-      <div className="h-[72px]" />
+      <div className="h-[92px]" />
     </>
   );
 };

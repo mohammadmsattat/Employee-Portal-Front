@@ -15,7 +15,7 @@ export default function LanguageToggle({ className, labelClassName }: { classNam
         className,
       )}
     >
-      <LanguageIcon className="h-4 w-4" />
+      <LanguageIcon className="h-5 w-5" />
       <span className={labelClassName}>{arabic ? "English" : "العربية"}</span>
     </button>
   );
