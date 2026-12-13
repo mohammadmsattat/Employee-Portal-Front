@@ -8,8 +8,7 @@ import { cn } from "@/lib/utils";
 import { daysLeft, isActive, managerOf, parseDate, progressOf, STATUS_DOT, type Project } from "./projectMeta";
 
 /** How the deadline reads: one short phrase and the colour that says if it matters. */
-const useDeadline = (project: Project, today: Date) => {
-  const { t } = useTranslation();
+export const deadlineOf = (project: Project, today: Date, t: (key: string, options?: any) => string) => {
   const days = daysLeft(project, today);
 
   if (project.status === "cancelled") return { text: t("projects.deadline.cancelled"), tone: "text-slate-400" };
@@ -23,7 +22,7 @@ const useDeadline = (project: Project, today: Date) => {
 
 const ProjectCard = ({ project, today }: { project: Project; today: Date }) => {
   const { t } = useTranslation();
-  const deadline = useDeadline(project, today);
+  const deadline = deadlineOf(project, today, t);
   const progress = progressOf(project);
   const client = projectClient(project);
   const stage = currentStageName(project);

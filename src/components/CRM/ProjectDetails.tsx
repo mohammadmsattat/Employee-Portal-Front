@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 import { Link, useParams, useSearchParams } from "react-router-dom";
 
@@ -65,7 +66,6 @@ import type { StageContext } from "./ProjectStageTasks";
 
 import { useUpdateMyProjectStatusMutation } from "@/rtk/CRM/projectApi";
 
-const tr: Translate = (_key, en) => en;
 
 // ======================================================
 // CONSTANTS
@@ -150,6 +150,7 @@ const getStageContext = (
 // ======================================================
 
 function Field({ label, value }: { label: string; value: ReactNode }) {
+  const { t } = useTranslation();
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,42%)_minmax(0,1fr)] gap-3 border-b border-slate-100 px-1 py-2.5 last:border-b-0">
       <dt className="text-xs leading-5 text-slate-500 [overflow-wrap:anywhere]">
@@ -186,6 +187,7 @@ function StatusEditor({
 
   onSave: (next: string) => Promise<void>;
 }) {
+  const { t } = useTranslation();
   const [next, setNext] = useState(value);
 
   const [saving, setSaving] = useState(false);
@@ -225,7 +227,7 @@ function StatusEditor({
       >
         {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
 
-        {"Save"}
+        {t("projectDetails.save")}
       </button>
     </div>
   );
@@ -243,13 +245,6 @@ const sections: Section[] = ["overview", "execution", "schedule", "monitoring"];
 // CLIENT STATUS LABELS
 // ======================================================
 
-const clientLabels: Record<string, string> = {
-  new: "New",
-  in_progress: "In progress",
-  waiting_you: "Waiting for you",
-  delivered: "Delivered",
-  closed: "Closed",
-};
 
 // ======================================================
 // PROJECT STATUS COLORS
@@ -313,6 +308,7 @@ function StageSidebarFlow({
   onSelect: (stage: ProjectStage) => void;
   tr: Translate;
 }) {
+  const { t } = useTranslation();
   const completedCount = stages.filter(
     (stage) => stage.status === "completed",
   ).length;
@@ -470,8 +466,8 @@ function StageSidebarFlow({
           const accessibleLabel = [
             `${index + 1}. ${stage.name}`,
             stageLabel(stage.status, tr),
-            selected ? "Selected stage" : "",
-            late ? "Overdue" : "",
+            selected ? t("projectDetails.selectedStage") : "",
+            late ? t("projectDetails.overdueWord") : "",
           ]
             .filter(Boolean)
             .join(" — ");
@@ -594,7 +590,7 @@ function StageSidebarFlow({
                     >
                       <Clock className="h-3 w-3 shrink-0" />
 
-                      <span className="truncate">{"Overdue"}</span>
+                      <span className="truncate">{t("projectDetails.overdueWord")}</span>
                     </span>
                   )}
                 </span>
@@ -666,7 +662,11 @@ export default function ProjectDetails() {
 
   const [params, setParams] = useSearchParams();
 
-  const locale = "en";
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language;
+  const isArabic = locale.startsWith("ar");
+  const tr: Translate = (key, en, ar) => t(key, { defaultValue: isArabic ? ar : en });
+  const today = new Date();
 
   const [updateProjectStatus, { isLoading: isUpdatingProjectStatus }] =
     useUpdateMyProjectStatusMutation();
@@ -772,25 +772,25 @@ export default function ProjectDetails() {
       : null;
 
   const stageBlocker = projectLocked
-    ? "This stage is read only."
+    ? t("projectDetails.blockers.readOnly")
     : error
-      ? "Cannot verify project data."
+      ? t("projectDetails.blockers.cannotVerify")
       : selected?.status === "completed" || selected?.status === "skipped"
-        ? "This stage is read only."
+        ? t("projectDetails.blockers.readOnly")
         : !plan
-          ? "Only the current stage can advance. Check stage order."
+          ? t("projectDetails.blockers.onlyCurrent")
           : treeQuery.isError
-            ? "Cannot load the linked task lists."
+            ? t("projectDetails.blockers.cannotLoadLists")
             : !sourceContext && treeQuery.isFetching
-              ? "Checking linked lists…"
+              ? t("projectDetails.blockers.checking")
               : !sourceContext
-                ? "The current stage has no accessible linked list."
+                ? t("projectDetails.blockers.noList")
                 : !hasManagerAccess(sourceContext)
-                  ? "Manager access to the current stage list is required."
+                  ? t("projectDetails.blockers.needManager")
                   : plan.next && !nextContext
-                    ? "The next stage has no accessible linked list."
+                    ? t("projectDetails.blockers.nextNoList")
                     : plan.next && !hasManagerAccess(nextContext)
-                      ? "Manager access to the next stage list is required."
+                      ? t("projectDetails.blockers.nextNeedManager")
                       : "";
 
   const canEditStage = Boolean(
@@ -857,7 +857,7 @@ export default function ProjectDetails() {
     const fresh = result?.data?.find((p: PortalProject) => p._id === projectId);
 
     if (!fresh) {
-      throw new Error("Project not found");
+      throw new Error(t("projectDetails.errors.projectNotFound"));
     }
 
     return fresh;
@@ -886,7 +886,7 @@ export default function ProjectDetails() {
       }
     } catch (e: any) {
       toast({
-        title: "Refresh failed",
+        title: t("projectDetails.toast.refreshFailed"),
         description: getApiErrorMessage(e),
         variant: "destructive",
       });
@@ -920,15 +920,15 @@ export default function ProjectDetails() {
         setRefreshVersion((v) => v + 1);
 
         toast({
-          title: "Updated",
+          title: t("projectDetails.toast.updated"),
         });
       } catch (error) {
-        const message = `Request completed, but refreshing failed: ${getApiErrorMessage(error)}`;
+        const message = t("projectDetails.toast.refreshAfter", { message: getApiErrorMessage(error) });
 
         setUpdateError(message);
 
         toast({
-          title: "Refresh failed",
+          title: t("projectDetails.toast.refreshFailed"),
           description: message,
           variant: "destructive",
         });
@@ -941,7 +941,7 @@ export default function ProjectDetails() {
       console.error("Project update failed:", error);
 
       toast({
-        title: "Update failed",
+        title: t("projectDetails.toast.updateFailed"),
         description: message,
         variant: "destructive",
       });
@@ -1000,7 +1000,7 @@ export default function ProjectDetails() {
 
     if (
       !window.confirm(
-        "Confirm that this project has been delivered to the client?",
+        t("projectDetails.deliverConfirm"),
       )
     ) {
       return;
@@ -1018,7 +1018,7 @@ export default function ProjectDetails() {
         !hasCompletedExecution(projectStages(fresh))
       ) {
         throw new Error(
-          "The project is no longer ready for delivery. Review its current status and stages.",
+          t("projectDetails.errors.notReady"),
         );
       }
 
@@ -1032,7 +1032,7 @@ export default function ProjectDetails() {
 
       if (updated.status !== "delivered") {
         throw new Error(
-          "Delivery could not be verified. Refresh the project before retrying.",
+          t("projectDetails.errors.deliveryNotVerified"),
         );
       }
     });
@@ -1083,26 +1083,26 @@ export default function ProjectDetails() {
     {
       id: "overview" as const,
       icon: LayoutDashboard,
-      label: "Overview",
+      label: t("projectDetails.tabs.overview"),
     },
     {
       id: "execution" as const,
       icon: Layers3,
-      label: "Execution",
+      label: t("projectDetails.tabs.execution"),
     },
     {
       id: "schedule" as const,
       icon: CalendarDays,
-      label: "Schedule",
+      label: t("projectDetails.tabs.schedule"),
     },
     {
       id: "monitoring" as const,
       icon: Clock,
-      label: "Monitoring",
+      label: t("projectDetails.tabs.monitoring"),
     },
   ];
 
-  const duration = (days?: number) => (days == null ? "—" : `${days} days`);
+  const duration = (days?: number) => (days == null ? "—" : t("projectDetails.days", { count: days }));
 
   // ====================================================
   // PROJECT STATUS EDITOR
@@ -1118,7 +1118,7 @@ export default function ProjectDetails() {
 
           label: projectStatusLabel(status, tr),
         }))}
-        label="Operational project status"
+        label={t("projectDetails.opStatus")}
         disabled={
           refreshing || savingStatus || tasksBusy || isUpdatingProjectStatus
         }
@@ -1134,7 +1134,7 @@ export default function ProjectDetails() {
 
             if (fresh.status !== next) {
               throw new Error(
-                `The API accepted the request, but the refreshed project has status "${fresh.status || "unknown"}" instead of "${next}". Refresh before retrying.`,
+                t("projectDetails.statusMismatch"),
               );
             }
           })
@@ -1148,10 +1148,10 @@ export default function ProjectDetails() {
 
   const projectDates = project ? (
     <dl>
-      <Field label="Start date" value={stageDate(project.startDate, locale)} />
+      <Field label={t("projectDetails.f.start")} value={stageDate(project.startDate, locale)} />
 
       <Field
-        label="Deadline"
+        label={t("projectDetails.f.deadline")}
         value={
           <span className={lateProject ? "text-rose-600" : ""}>
             {stageDate(project.dueDate, locale)}
@@ -1160,11 +1160,11 @@ export default function ProjectDetails() {
       />
 
       <Field
-        label="Actual delivery"
+        label={t("projectDetails.f.delivery")}
         value={stageDate(project.actualDeliveryDate, locale)}
       />
 
-      <Field label="Closed at" value={stageDate(project.closedAt, locale)} />
+      <Field label={t("projectDetails.f.closed")} value={stageDate(project.closedAt, locale)} />
     </dl>
   ) : null;
 
@@ -1175,14 +1175,14 @@ export default function ProjectDetails() {
   const projectInfo = project ? (
     <dl>
       <Field
-        label="Project manager"
+        label={t("projectDetails.f.manager")}
         value={relationName(project.managerId) || "—"}
       />
 
-      <Field label="Client" value={projectClient(project) || "—"} />
+      <Field label={t("projectDetails.f.client")} value={projectClient(project) || "—"} />
 
       <Field
-        label="Contract"
+        label={t("projectDetails.f.contract")}
         value={
           typeof project.contractId === "object"
             ? project.contractId?.number || project.contractId?.title || "—"
@@ -1190,18 +1190,18 @@ export default function ProjectDetails() {
         }
       />
 
-      <Field label="Pipeline" value={relationName(project.pipelineId) || "—"} />
+      <Field label={t("projectDetails.f.pipeline")} value={relationName(project.pipelineId) || "—"} />
 
       <Field
-        label="Project owner"
+        label={t("projectDetails.f.owner")}
         value={relationName(project.ownerId) || "—"}
       />
 
       <Field
-        label="Client status"
+        label={t("projectDetails.f.clientStatus")}
         value={
           project.clientStatus
-            ? clientLabels[project.clientStatus] || project.clientStatus
+            ? t(`projectDetails.clientStatus.${project.clientStatus}`, { defaultValue: project.clientStatus })
             : "—"
         }
       />
@@ -1214,7 +1214,7 @@ export default function ProjectDetails() {
 
   const description = project?.description ? (
     <section className="min-w-0">
-      <Heading icon={<Info className="h-4 w-4" />}>{"Description"}</Heading>
+      <Heading icon={<Info className="h-4 w-4" />}>{t("projectDetails.descriptionLabel")}</Heading>
 
       <p
         dir="auto"
@@ -1232,7 +1232,7 @@ export default function ProjectDetails() {
   return (
     <>
       <main
-        dir="ltr"
+        dir={isArabic ? "rtl" : "ltr"}
         className="w-full min-w-0 space-y-3 py-4 sm:py-5"
       >
         {/* ==============================================
@@ -1242,15 +1242,15 @@ export default function ProjectDetails() {
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <Link to="/projects" className={outline}>
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="rtl:rotate-180 h-4 w-4" />
 
-              {"Projects"}
+              {t("projectDetails.back")}
             </Link>
 
-            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-300" />
+            <ChevronRight className="rtl:rotate-180 h-3.5 w-3.5 shrink-0 text-slate-300" />
 
             <span className="min-w-0 truncate text-xs font-medium text-slate-500">
-              {project?.number || "Project details"}
+              {project?.number || t("projectDetails.detailsFallback")}
             </span>
           </div>
 
@@ -1264,7 +1264,7 @@ export default function ProjectDetails() {
               className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`}
             />
 
-            {"Refresh"}
+            {t("projectDetails.refresh")}
           </button>
         </div>
 
@@ -1280,7 +1280,7 @@ export default function ProjectDetails() {
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
 
             <div className="min-w-0 flex-1 break-words">
-              <p className="font-semibold">Update could not be verified</p>
+              <p className="font-semibold">{t("projectDetails.updateUnverified")}</p>
 
               <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">
                 {updateError}
@@ -1292,7 +1292,7 @@ export default function ProjectDetails() {
               className="shrink-0 underline"
               onClick={() => setUpdateError("")}
             >
-              Dismiss
+              {t("projectDetails.dismiss")}
             </button>
           </div>
         )}
@@ -1309,7 +1309,7 @@ export default function ProjectDetails() {
             >
               <AlertCircle className="h-6 w-6" />
 
-              {"Unable to load projects. Try refreshing."}
+              {t("projectDetails.loadError")}
 
               <button
                 type="button"
@@ -1317,7 +1317,7 @@ export default function ProjectDetails() {
                 className={outline}
                 onClick={() => void refresh()}
               >
-                {"Retry"}
+                {t("projectDetails.retry")}
               </button>
             </div>
           </PortalCard>
@@ -1329,13 +1329,13 @@ export default function ProjectDetails() {
             >
               <Loader2 className="h-5 w-5 animate-spin" />
 
-              {"Loading..."}
+              {t("projectDetails.loading")}
             </div>
           </PortalCard>
         ) : !project ? (
           <PortalCard>
             <div className="p-8 text-center text-sm text-slate-600">
-              {"Project not found or you do not have access."}
+              {t("projectDetails.notFound")}
             </div>
           </PortalCard>
         ) : (
@@ -1403,7 +1403,7 @@ export default function ProjectDetails() {
                       <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5">
                         <div className="flex min-w-0 max-w-full items-center gap-1.5 text-[11px] leading-5">
                           <span className="shrink-0 text-slate-400">
-                            {"Client"}:
+                            {t("projectDetails.client")}:
                           </span>
 
                           <span
@@ -1421,7 +1421,7 @@ export default function ProjectDetails() {
                           />
 
                           <span className="shrink-0 text-slate-400">
-                            {"Manager"}:
+                            {t("projectDetails.manager")}:
                           </span>
 
                           <span
@@ -1450,7 +1450,7 @@ export default function ProjectDetails() {
                           onClick={() => chooseSection("overview")}
                           className="inline-flex min-h-9 w-auto shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          {"Change status"}
+                          {t("projectDetails.changeStatus")}
                         </button>
                       )}
 
@@ -1469,7 +1469,7 @@ export default function ProjectDetails() {
                             <PackageCheck className="h-4 w-4 shrink-0" />
                           )}
 
-                          {"Mark as delivered"}
+                          {t("projectDetails.markDelivered")}
                         </button>
                       )}
 
@@ -1482,9 +1482,9 @@ export default function ProjectDetails() {
                         >
                           <FolderKanban className="h-3.5 w-3.5 shrink-0" />
 
-                          {"Project folder"}
+                          {t("projectDetails.folder")}
 
-                          <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+                          <ArrowUpRight className="rtl:-scale-x-100 h-3.5 w-3.5 shrink-0" />
                         </Link>
                       )}
                     </div>
@@ -1500,7 +1500,7 @@ export default function ProjectDetails() {
                     {[
                       {
                         id: "progress",
-                        label: "Reported progress",
+                        label: t("projectDetails.m.progress"),
 
                         value: progress === null ? "—" : `${progress}%`,
 
@@ -1516,7 +1516,7 @@ export default function ProjectDetails() {
                       {
                         id: "completed",
 
-                        label: "Completed stages",
+                        label: t("projectDetails.m.completed"),
 
                         value: stages ? `${completed}/${stages.length}` : "—",
 
@@ -1532,7 +1532,7 @@ export default function ProjectDetails() {
                       {
                         id: "active",
 
-                        label: "Active stages",
+                        label: t("projectDetails.m.active"),
 
                         value: activeStages?.length ?? "—",
 
@@ -1554,7 +1554,7 @@ export default function ProjectDetails() {
                       {
                         id: "overdue",
 
-                        label: "Overdue stages",
+                        label: t("projectDetails.m.overdue"),
 
                         value: lateStages?.length ?? "—",
 
@@ -1574,7 +1574,7 @@ export default function ProjectDetails() {
                       {
                         id: "deadline",
 
-                        label: "Deadline",
+                        label: t("projectDetails.m.deadline"),
 
                         value: stageDate(project.dueDate, locale),
 
@@ -1631,7 +1631,7 @@ export default function ProjectDetails() {
                               {item.value}
                             </span>
 
-                            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-300 transition-colors group-hover:text-blue-500" />
+                            <ChevronRight className="rtl:rotate-180 h-3.5 w-3.5 shrink-0 text-slate-300 transition-colors group-hover:text-blue-500" />
                           </span>
 
                           {/* PROGRESS BARS */}
@@ -1695,30 +1695,25 @@ export default function ProjectDetails() {
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-semibold leading-5 text-slate-800">
                         {project.status === "delivered"
-                          ? "Project delivered"
+                          ? t("projectDetails.done.delivered")
                           : skippedCount
-                            ? "All required stages completed"
-                            : "All stages completed"}
+                            ? t("projectDetails.done.required")
+                            : t("projectDetails.done.all")}
                       </p>
 
                       <p className="text-[11px] leading-4 text-slate-500">
                         {project.status === "delivered"
                           ? project.actualDeliveryDate
-                            ? `Delivered on ${stageDate(
-                                project.actualDeliveryDate,
-                                locale,
-                              )}.`
-                            : "The project is marked as delivered."
+                            ? t("projectDetails.done.deliveredOn", { date: stageDate(project.actualDeliveryDate, locale) })
+                            : t("projectDetails.done.marked")
                           : canDeliverProject
-                            ? "Final review: confirm delivery once the project has been handed over to the client."
-                            : "No remaining execution stages."}
+                            ? t("projectDetails.done.review")
+                            : t("projectDetails.done.none")}
 
                         {skippedCount > 0 &&
                         allStagesCompleted &&
                         project.status !== "delivered"
-                          ? ` ${skippedCount} skipped ${
-                              skippedCount === 1 ? "stage is" : "stages are"
-                            } excluded.`
+                          ? " " + t("projectDetails.done.skipped", { count: skippedCount })
                           : ""}
                       </p>
                     </div>
@@ -1756,7 +1751,7 @@ export default function ProjectDetails() {
                               onClick={() => chooseSection("schedule")}
                               className="text-start text-[11px] font-medium leading-5 text-rose-700 hover:underline disabled:opacity-50"
                             >
-                              {"Project deadline has passed."}
+                              {t("projectDetails.late.project")}
                             </button>
                           )}
 
@@ -1771,7 +1766,7 @@ export default function ProjectDetails() {
                                 {lateStages?.length}
                               </span>
 
-                              {"Overdue stages"}
+                              {t("projectDetails.late.stages")}
                             </button>
                           )}
 
@@ -1786,7 +1781,7 @@ export default function ProjectDetails() {
                                 {missingDue?.length}
                               </span>
 
-                              {"Stages without deadlines"}
+                              {t("projectDetails.late.noDue")}
                             </button>
                           )}
                         </div>
@@ -1797,9 +1792,9 @@ export default function ProjectDetails() {
                           onClick={() => chooseSection("schedule")}
                           className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-blue-700 disabled:opacity-50"
                         >
-                          {"Review schedule"}
+                          {t("projectDetails.late.review")}
 
-                          <ChevronRight className="h-3.5 w-3.5" />
+                          <ChevronRight className="rtl:rotate-180 h-3.5 w-3.5" />
                         </button>
                       </div>
                     )}
@@ -1808,7 +1803,7 @@ export default function ProjectDetails() {
                       <div className="flex min-w-0 items-center gap-2 px-1 py-1 text-[11px] leading-5 text-slate-500">
                         <Lock className="h-3.5 w-3.5 shrink-0 text-slate-400" />
 
-                        <span>{"Project is read only here."}</span>
+                        <span>{t("projectDetails.readOnlyProject")}</span>
                       </div>
                     )}
                   </div>
@@ -1819,7 +1814,7 @@ export default function ProjectDetails() {
                 ====================================== */}
 
                 <nav
-                  aria-label="Project sections"
+                  aria-label={t("projectDetails.ariaSections")}
                   className="flex min-w-0 flex-wrap items-center gap-1.5 px-3 py-2 sm:px-4"
                 >
                   {nav.map((item) => {
@@ -1920,7 +1915,7 @@ export default function ProjectDetails() {
 
                   <aside
                     className="min-w-0 self-start bg-transparent"
-                    aria-label="Execution stages"
+                    aria-label={t("projectDetails.ariaStages")}
                   >
                     <div className="flex min-w-0 items-center gap-2 px-1 pb-3 pt-1">
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center text-blue-600">
@@ -1929,7 +1924,7 @@ export default function ProjectDetails() {
 
                       <div className="min-w-0 flex-1">
                         <h2 className="text-sm font-semibold leading-5 text-slate-900">
-                          {"Execution stages"}
+                          {t("projectDetails.stagesTitle")}
                         </h2>
 
                         {stages && stages.length > 0 && (
@@ -1940,7 +1935,7 @@ export default function ProjectDetails() {
                             >
                               {completed}/{stages.length}
                             </bdi>{" "}
-                            {"Completed"}
+                            {t("projectDetails.completedWord")}
                           </p>
                         )}
                       </div>
@@ -1954,7 +1949,7 @@ export default function ProjectDetails() {
                           <select
                             value={selected._id}
                             disabled={savingStatus}
-                            aria-label="Select stage"
+                            aria-label={t("projectDetails.ariaSelect")}
                             onChange={(event) => {
                               const stage = stages.find(
                                 (s) => s._id === event.target.value,
@@ -1979,7 +1974,7 @@ export default function ProjectDetails() {
                             aria-expanded={stagePickerOpen}
                             onClick={() => setStagePickerOpen((v) => !v)}
                           >
-                            {stagePickerOpen ? "Hide stages" : "Show stages"}
+                            {stagePickerOpen ? t("projectDetails.hideStages") : t("projectDetails.showStages")}
 
                             <ChevronRight
                               className={`h-3.5 w-3.5 shrink-0 ${
@@ -2013,8 +2008,7 @@ export default function ProjectDetails() {
                     ) : (
                       <p className="px-1 py-3 text-xs leading-5 text-slate-500">
                         {stages === null
-                          ? "Stage data unavailable"
-                          : "No execution stages"}
+                          ? t("projectDetails.stageUnavailable") : t("projectDetails.noStages")}
                       </p>
                     )}
                   </aside>
@@ -2031,7 +2025,7 @@ export default function ProjectDetails() {
                             <div className="flex min-w-0 flex-wrap items-start justify-between gap-2.5">
                               <div className="min-w-0 flex-[1_1_180px]">
                                 <p className="text-[10px] font-medium leading-4 text-slate-500">
-                                  {"Selected stage"}
+                                  {t("projectDetails.selectedStage")}
 
                                   {" · "}
 
@@ -2056,7 +2050,7 @@ export default function ProjectDetails() {
                             <dl className="mt-3 grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,135px),1fr))] gap-x-4 gap-y-2 border-t border-slate-100 pt-3">
                               {[
                                 {
-                                  label: "Start date",
+                                  label: t("projectDetails.startDate"),
 
                                   value: stageDate(selected.startDate, locale),
 
@@ -2066,7 +2060,7 @@ export default function ProjectDetails() {
                                 },
 
                                 {
-                                  label: "Due date",
+                                  label: t("projectDetails.dueDate"),
 
                                   value: stageDate(selected.dueDate, locale),
 
@@ -2076,7 +2070,7 @@ export default function ProjectDetails() {
                                 },
 
                                 {
-                                  label: "Expected duration",
+                                  label: t("projectDetails.expected"),
 
                                   value: duration(selected.expectedDuration),
 
@@ -2112,7 +2106,7 @@ export default function ProjectDetails() {
 
                                     {late && (
                                       <p className="text-[10px] font-medium text-rose-700">
-                                        {"Overdue"}
+                                        {t("projectDetails.overdueWord")}
                                       </p>
                                     )}
                                   </div>
@@ -2127,7 +2121,7 @@ export default function ProjectDetails() {
                                 <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-5 text-amber-700">
                                   <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
 
-                                  {"No deadline has been set for this stage."}
+                                  {t("projectDetails.noStageDeadline")}
                                 </p>
                               )}
                           </div>
@@ -2146,18 +2140,15 @@ export default function ProjectDetails() {
 
                                 <div className="min-w-0">
                                   <p className="text-xs font-semibold text-emerald-700">
-                                    Stage completed
+                                    {t("projectDetails.stageCompleted")}
                                   </p>
 
                                   <p className="text-[11px] leading-4 text-slate-500">
                                     {selected.completedAt
-                                      ? `Completed on ${stageDate(
-                                          selected.completedAt,
-                                          locale,
-                                        )}.`
-                                      : "This stage is complete."}
+                                      ? t("projectDetails.completedOn", { date: stageDate(selected.completedAt, locale) })
+                                      : t("projectDetails.stageComplete")}
 
-                                    {" This stage is read only."}
+                                    {" " + t("projectDetails.blockers.readOnly")}
                                   </p>
                                 </div>
                               </div>
@@ -2167,7 +2158,7 @@ export default function ProjectDetails() {
                                 className="flex items-center gap-2 border-b border-slate-100 py-3 text-xs text-slate-500"
                               >
                                 <Lock className="h-3.5 w-3.5 shrink-0" />
-                                This stage was skipped.
+                                {t("projectDetails.stageSkipped")}
                               </p>
                             ) : canEditStage && plan && sourceContext ? (
                               <div className="[&_button.w-full]:w-auto [&_button.w-full]:max-w-full">
@@ -2198,7 +2189,7 @@ export default function ProjectDetails() {
                                   <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
 
                                   {stageBlocker ||
-                                    "Cannot verify stage readiness."}
+                                    t("projectDetails.cannotReady")}
                                 </p>
 
                                 <button
@@ -2208,14 +2199,14 @@ export default function ProjectDetails() {
                                 >
                                   <span>
                                     {plan?.mode === "resume"
-                                      ? "Start next stage"
+                                      ? t("projectDetails.startNext")
                                       : selectedIndex ===
                                           (stages?.length ?? 0) - 1
-                                        ? "Complete final stage"
-                                        : "Complete and advance"}
+                                        ? t("projectDetails.completeFinal")
+                                        : t("projectDetails.completeAdvance")}
                                   </span>
 
-                                  <ArrowRight className="h-4 w-4 shrink-0" />
+                                  <ArrowRight className="rtl:rotate-180 h-4 w-4 shrink-0" />
                                 </button>
                               </div>
                             )}
@@ -2229,17 +2220,17 @@ export default function ProjectDetails() {
                               <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 text-xs font-medium text-slate-600 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 [&::-webkit-details-marker]:hidden">
                                 <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform group-open:rotate-90" />
 
-                                {"More stage details"}
+                                {t("projectDetails.moreDetails")}
                               </summary>
 
                               <dl className="pb-2">
                                 <Field
-                                  label="Maximum duration"
+                                  label={t("projectDetails.maxDuration")}
                                   value={duration(selected.maxDurationDays)}
                                 />
 
                                 <Field
-                                  label="Completed at"
+                                  label={t("projectDetails.completedAt")}
                                   value={stageDate(
                                     selected.completedAt,
                                     locale,
@@ -2247,7 +2238,7 @@ export default function ProjectDetails() {
                                 />
 
                                 <Field
-                                  label="Description"
+                                  label={t("projectDetails.descriptionLabel")}
                                   value={
                                     <span
                                       dir="auto"
@@ -2289,17 +2280,17 @@ export default function ProjectDetails() {
                                   <>
                                     <Loader2 className="h-4 w-4 animate-spin" />
 
-                                    {"Loading..."}
+                                    {t("projectDetails.loading")}
                                   </>
                                 ) : (
                                   <>
                                     <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" />
 
                                     {treeQuery.isError
-                                      ? "Unable to load task access. Try again."
+                                      ? t("projectDetails.taskAccess")
                                       : !getId(selected.externalListId)
-                                        ? "This stage has no linked task list."
-                                        : "Linked task list is unavailable or you do not have access."}
+                                        ? t("projectDetails.noList")
+                                        : t("projectDetails.listUnavailable")}
 
                                     {treeQuery.isError && (
                                       <button
@@ -2307,7 +2298,7 @@ export default function ProjectDetails() {
                                         className={outline}
                                         onClick={() => void treeQuery.refetch()}
                                       >
-                                        {"Retry"}
+                                        {t("projectDetails.retry")}
                                       </button>
                                     )}
                                   </>
@@ -2322,7 +2313,7 @@ export default function ProjectDetails() {
                         <div className="flex min-h-32 items-center justify-center gap-2 p-4 text-center text-xs text-slate-500">
                           <Layers3 className="h-5 w-5 shrink-0 text-slate-400" />
 
-                          {"No stage available to manage."}
+                          {t("projectDetails.noStageManage")}
                         </div>
                       </PortalCard>
                     )}
@@ -2352,13 +2343,13 @@ export default function ProjectDetails() {
               <PortalCard>
                 <div className="space-y-4 p-3 sm:p-4">
                   <Heading icon={<LayoutDashboard className="h-4 w-4" />}>
-                    {"Project overview"}
+                    {t("projectDetails.overview")}
                   </Heading>
 
                   <div className={groupClass}>
                     <section className="min-w-0">
                       <Heading icon={<User className="h-4 w-4" />}>
-                        {"Project information"}
+                        {t("projectDetails.info")}
                       </Heading>
 
                       {projectInfo}
@@ -2366,7 +2357,7 @@ export default function ProjectDetails() {
 
                     <section className="min-w-0">
                       <Heading icon={<CalendarDays className="h-4 w-4" />}>
-                        {"Key dates"}
+                        {t("projectDetails.keyDates")}
                       </Heading>
 
                       {projectDates}
@@ -2376,7 +2367,7 @@ export default function ProjectDetails() {
                   {projectStatusEditor ||
                     (!projectLocked && (
                       <p className="text-xs text-slate-500">
-                        {"Status editing is not configured."}
+                        {t("projectDetails.noStatusEdit")}
                       </p>
                     ))}
 
@@ -2390,10 +2381,9 @@ export default function ProjectDetails() {
                     }
                   >
                     {projectLocked || allStagesCompleted
-                      ? "View execution"
-                      : "Manage execution"}
+                      ? t("projectDetails.viewExec") : t("projectDetails.manageExec")}
 
-                    <ChevronRight className="h-4 w-4" />
+                    <ChevronRight className="rtl:rotate-180 h-4 w-4" />
                   </button>
                 </div>
               </PortalCard>
@@ -2407,23 +2397,23 @@ export default function ProjectDetails() {
               <PortalCard>
                 <div className="space-y-4 p-3 sm:p-4">
                   <Heading icon={<CalendarDays className="h-4 w-4" />}>
-                    {"Project schedule"}
+                    {t("projectDetails.schedule")}
                   </Heading>
 
                   {projectDates}
 
                   <div className="space-y-2">
                     <Heading icon={<Flag className="h-4 w-4" />}>
-                      {"Stage schedule"}
+                      {t("projectDetails.stageSchedule")}
                     </Heading>
 
                     {stages === null ? (
                       <p className="text-xs text-amber-700">
-                        {"Stage data unavailable"}
+                        {t("projectDetails.stageUnavailable")}
                       </p>
                     ) : !stages.length ? (
                       <p className="text-xs text-slate-500">
-                        {"No execution stages"}
+                        {t("projectDetails.noStages")}
                       </p>
                     ) : (
                       <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
@@ -2461,13 +2451,10 @@ export default function ProjectDetails() {
                                 }`}
                               >
                                 {isStageOverdue(s)
-                                  ? "Overdue"
-                                  : !s.dueDate
-                                    ? "No deadline"
-                                    : duration(s.expectedDuration)}
+                                  ? t("projectDetails.overdueWord") : !s.dueDate ? t("projectDetails.noDeadline") : duration(s.expectedDuration)}
                               </span>
 
-                              <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
+                              <ChevronRight className="rtl:rotate-180 h-4 w-4 shrink-0 text-slate-400" />
                             </button>
                           ))}
                       </div>
