@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useSignOut } from "@/hooks/Auth/useSignOut";
 
 export const useTopbar = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const user = useMemo(() => {
     const stored = localStorage.getItem("user");
@@ -21,5 +21,5 @@ export const useTopbar = () => {
 
   const { signOut: handleLogout } = useSignOut();
 
-  return { t, user, userName, userEmail, userInitials, handleLogout };
+  return { t, i18n, user, userName, userEmail, userInitials, handleLogout };
 };

@@ -36,7 +36,7 @@ const Home = () => {
       {/* Greeting, quick requests and the headline numbers */}
       <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-caption text-muted-foreground">
+          <p className="text-caption text-muted-foreground md:hidden">
             {new Date().toLocaleDateString(i18n.language, { weekday: "long", day: "numeric", month: "long" })}
           </p>
           {/* phones already greet in the top header */}

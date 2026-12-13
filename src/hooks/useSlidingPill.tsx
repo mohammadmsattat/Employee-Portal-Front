@@ -18,9 +18,13 @@ export const useSlidingPill = (activeKey: string | undefined) => {
   useLayoutEffect(measure, [measure]);
   useEffect(() => {
     window.addEventListener("resize", measure);
+    // web fonts change the tab widths after the first paint
+    const frame = requestAnimationFrame(measure);
+    (document as any).fonts?.ready?.then(measure);
     const observer = typeof ResizeObserver !== "undefined" && box.current ? new ResizeObserver(measure) : null;
     if (observer && box.current) observer.observe(box.current);
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener("resize", measure);
       observer?.disconnect();
     };

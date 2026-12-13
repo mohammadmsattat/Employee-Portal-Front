@@ -6,26 +6,24 @@ import { useTopbar } from "@/hooks/Topbar/useTopbar";
 import NotificationsDropdown from "@/components/NotificationsDropdown";
 import logo from "../../../../public/logo.png";
 
-import { ProfileIcon, SignOutIcon } from "@/components/icons";
+import { SignOutIcon } from "@/components/icons";
 import { isPathActive, NAV_ITEMS } from "@/config/navigation";
 import LanguageToggle from "@/components/LanguageToggle";
 
 const DesktopHeader = () => {
   const {
     t,
+    i18n,
     user,
     userName,
-    userEmail,
     handleLogout,
   } = useTopbar();
   const { pathname } = useLocation();
   const activeItem = NAV_ITEMS.find((item) => isPathActive(pathname, item));
   const pill = useSlidingPill(activeItem?.to);
 
-  const [profileOpen, setProfileOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
 
-  const profileRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -33,7 +31,6 @@ const DesktopHeader = () => {
       const target = event.target as Node;
 
       if (headerRef.current && !headerRef.current.contains(target)) {
-        setProfileOpen(false);
         setNotificationOpen(false);
       }
     };
@@ -87,61 +84,37 @@ const DesktopHeader = () => {
               onOpenChange={(value) => {
                 setNotificationOpen(value);
                 if (value) {
-                  setProfileOpen(false);
-                }
+                          }
               }}
             />
 
-            {/* PROFILE */}
-            <div ref={profileRef} className="relative">
-              <button
-                onClick={() => {
-                  setProfileOpen((prev) => !prev);
-                  setNotificationOpen(false);
-                }}
-                title={userName}
-                className="flex h-12 w-12 items-center justify-center rounded-full bg-white/60 text-foreground transition hover:bg-white"
-              >
-                <PersonAvatar name={userName} image={user?.profileImage} className="h-12 w-12" />
-              </button>
+            {/* SIGN OUT: one tap, no menu */}
+            <button
+              type="button"
+              onClick={handleLogout}
+              title={t("navigation.signOut")}
+              aria-label={t("navigation.signOut")}
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-white/60 text-foreground transition hover:bg-white hover:text-destructive"
+            >
+              <SignOutIcon className="h-[18px] w-[18px] rtl:-scale-x-100" />
+            </button>
 
-              {profileOpen && (
-                <div className="absolute end-0 mt-3 w-72 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_20px_50px_rgba(15,23,42,0.12)]">
-                  <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-4">
-                    <PersonAvatar name={userName} image={user?.profileImage} className="h-12 w-12" />
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-slate-900">
-                        {userName}
-                      </p>
-                      <p className="truncate text-xs text-slate-500">
-                        {userEmail}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="p-2">
-                    <Link
-                      to="/profile"
-                      onClick={() => setProfileOpen(false)}
-                      className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-                    >
-                      <ProfileIcon className="h-4 w-4 text-slate-500" />
-                      {t("navigation.myProfile")}
-                    </Link>
-                    <button
-                      onClick={() => {
-                        setProfileOpen(false);
-                        handleLogout();
-                      }}
-                      className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50"
-                    >
-                      <SignOutIcon className="h-4 w-4" />
-                      {t("navigation.signOut")}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
+            {/* PROFILE: the whole pill opens My profile; name and today's date live here */}
+            <Link
+              to="/profile"
+              title={t("navigation.myProfile")}
+              className={`flex h-12 items-center gap-3 rounded-full bg-white/60 ps-0 transition hover:bg-white xl:pe-5 ${
+                pathname.startsWith("/profile") ? "ring-2 ring-foreground" : ""
+              }`}
+            >
+              <PersonAvatar name={userName} image={user?.profileImage} className="h-12 w-12" />
+              <span className="hidden min-w-0 text-start xl:block">
+                <span className="block max-w-[150px] truncate text-label font-semibold leading-tight text-foreground">{userName}</span>
+                <span className="block text-caption leading-tight text-muted-foreground">
+                  {new Date().toLocaleDateString(i18n.language, { weekday: "short", day: "numeric", month: "short" })}
+                </span>
+              </span>
+            </Link>
           </div>
         </div>
       </header>
