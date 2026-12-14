@@ -252,7 +252,7 @@ const NotificationsDropdown = ({
           ) : unread.length === 0 ? (
             <p className="py-10 text-center text-label text-muted-foreground">{t("notifications.empty")}</p>
           ) : (
-            <div className="space-y-2">
+            <div className="stagger space-y-2">
               <p className="px-1 text-caption text-muted-foreground">{t("notifications.swipeHint")}</p>
               {unread.map((n) => (
                 <SwipeCard key={n._id} onOpen={() => handleNotificationClick(n)} onDismiss={() => handleMarkAsRead(n._id)}>

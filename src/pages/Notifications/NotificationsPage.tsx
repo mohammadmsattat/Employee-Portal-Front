@@ -151,7 +151,7 @@ const NotificationsPage = () => {
         </section>
 
         {/* LIST */}
-        <section className="space-y-4">
+        <section className="stagger space-y-4">
           {isLoading && (
             <Card className="rounded-3xl p-10 text-center">
               {t("notifications.loadingPage")}
@@ -265,7 +265,7 @@ const PhoneNotifications = ({
   ];
 
   return (
-    <div className="space-y-3 py-1">
+    <div className="stagger space-y-3 py-1">
       <div className="flex items-end gap-1.5 pt-1">
         {pills.map(({ key, count, box }) => (
           <button
@@ -308,7 +308,7 @@ const PhoneNotifications = ({
       ) : (
         <>
           {unread > 0 && filter !== "read" && <p className="px-1 text-caption text-muted-foreground">{t("notifications.swipeHint")}</p>}
-          <div className="space-y-2">
+          <div className="stagger space-y-2">
             {shown.slice(0, visible).map((n, index, list) => {
               const group = dayKey(n.createdAt);
               const heading = index === 0 || dayKey(list[index - 1].createdAt) !== group;

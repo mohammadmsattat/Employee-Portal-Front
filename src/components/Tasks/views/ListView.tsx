@@ -23,7 +23,7 @@ const ListView = (props: TaskViewProps) => {
   const rows = phone ? ordered.slice(0, shown) : ordered;
 
   return (
-    <div className="max-h-[70vh] overflow-y-auto rounded-3xl border border-slate-200 bg-white max-md:max-h-none max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:bg-transparent">
+    <div className="stagger max-h-[70vh] overflow-y-auto rounded-3xl border border-slate-200 bg-white max-md:max-h-none max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:bg-transparent">
       <div className="sticky top-0 z-10 hidden bg-white grid-cols-[minmax(0,1fr)_130px_130px_140px_190px_40px] gap-3 border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-400 lg:grid">
         <span>{t("tasks.title")}</span>
         <span>{t("tasks.assignTo")}</span>

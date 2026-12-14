@@ -89,7 +89,7 @@ const BoardView = ({ showCancelled, ...props }: TaskViewProps & { showCancelled:
               </span>
             </header>
 
-            <div className="min-h-0 space-y-2 overflow-y-auto p-0.5">
+            <div className="stagger min-h-0 space-y-2 overflow-y-auto p-0.5">
             {tasks.map((task) => {
               const locked = !props.permsFor(task).canUpdateTask || task.isArchived;
 
