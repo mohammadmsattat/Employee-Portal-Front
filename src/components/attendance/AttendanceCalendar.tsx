@@ -24,11 +24,11 @@ type Props = {
 };
 
 const colors = {
-  late: "bg-amber-200 text-amber-900",
+  late: "bg-brand/30 text-foreground",
   absent: "bg-destructive/15 text-destructive",
   missing: "border-2 border-destructive",
-  leave: "bg-violet-200 text-violet-900",
-  holiday: "bg-teal-200 text-teal-900",
+  leave: "bg-brand text-[#fff]",
+  holiday: "bg-accent text-foreground ring-1 ring-inset ring-brand/60",
   off: "bg-slate-100 text-muted-foreground",
 };
 

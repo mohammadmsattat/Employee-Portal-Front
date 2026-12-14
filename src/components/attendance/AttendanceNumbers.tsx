@@ -19,7 +19,7 @@ export const AttendanceNumbers = ({ summary, today }: { summary: AttendanceSumma
       note: summary && t("attendance.summary.ofWorkingDays", { total: summary.totalWorkingDays }),
     },
     { label: t("attendance.summary.daysAbsent"), value: summary?.absentDays, color: summary?.absentDays ? "text-destructive" : "" },
-    { label: t("attendance.summary.daysLate"), value: summary?.lateArrivals, color: summary?.lateArrivals ? "text-amber-600" : "" },
+    { label: t("attendance.summary.daysLate"), value: summary?.lateArrivals, color: summary?.lateArrivals ? "text-[hsl(223_52%_42%)]" : "" },
     {
       label: t("attendance.summary.hoursWorked"),
       value: summary && hoursText(hours),
