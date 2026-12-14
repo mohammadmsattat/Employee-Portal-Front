@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { NotificationsIcon, Bell, CheckCheck, X } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { useIsPhone } from "@/components/home/HomeCard";
+import { NotificationIcon, SwipeCard } from "@/components/notifications/notificationParts";
+import { notificationText } from "@/utils/notificationText";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -20,6 +22,7 @@ import {
 type Notification = {
   _id: string;
   message: string;
+  type?: string;
   isRead: boolean;
   createdAt: string;
   entity?: NotificationEntity;
@@ -28,62 +31,6 @@ type Notification = {
 type NotificationsDropdownProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-};
-
-/** A card that can be swiped away, to either side, to mark it as read. A tap opens it. */
-const SwipeCard = ({ onOpen, onDismiss, children }: { onOpen: () => void; onDismiss: () => void; children: ReactNode }) => {
-  const [dx, setDx] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const [gone, setGone] = useState(false);
-  const start = useRef<number | null>(null);
-  const moved = useRef(false);
-
-  if (gone) return null;
-
-  const finish = () => {
-    if (start.current === null) return;
-    start.current = null;
-    setDragging(false);
-    if (Math.abs(dx) > 90) {
-      setDx(dx > 0 ? 400 : -400);
-      window.setTimeout(() => {
-        setGone(true);
-        onDismiss();
-      }, 180);
-    } else {
-      setDx(0);
-    }
-  };
-
-  return (
-    <button
-      type="button"
-      onPointerDown={(e) => {
-        start.current = e.clientX;
-        moved.current = false;
-      }}
-      onPointerMove={(e) => {
-        if (start.current === null) return;
-        const distance = e.clientX - start.current;
-        if (!moved.current && Math.abs(distance) > 8) {
-          moved.current = true;
-          setDragging(true);
-          e.currentTarget.setPointerCapture(e.pointerId);
-        }
-        if (moved.current) setDx(distance);
-      }}
-      onPointerUp={finish}
-      onPointerCancel={finish}
-      onClick={() => {
-        if (moved.current) return;
-        onOpen();
-      }}
-      style={{ transform: `translateX(${dx}px)`, opacity: 1 - Math.min(Math.abs(dx), 300) / 400, touchAction: "pan-y", transition: dragging ? "none" : "transform 180ms ease, opacity 180ms ease" }}
-      className="flex w-full items-start gap-3 rounded-[20px] bg-white p-3 text-start"
-    >
-      {children}
-    </button>
-  );
 };
 
 const NotificationsDropdown = ({
@@ -234,7 +181,7 @@ const NotificationsDropdown = ({
               >
                 <span className="absolute right-3 top-3 h-2 w-2 rounded-full bg-blue-500" />
                 <p className="pr-4 text-sm font-medium text-slate-800">
-                  {n.message}
+                  {notificationText(n.message, t)}
                 </p>
                 <p className="mt-1 text-xs text-slate-400">
                   {new Date(n.createdAt).toLocaleString()}
@@ -310,10 +257,10 @@ const NotificationsDropdown = ({
               {unread.map((n) => (
                 <SwipeCard key={n._id} onOpen={() => handleNotificationClick(n)} onDismiss={() => handleMarkAsRead(n._id)}>
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/30 text-foreground">
-                    <Bell className="h-[18px] w-[18px]" />
+                    <NotificationIcon type={n.type} model={n.entity?.model} className="h-[18px] w-[18px]" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="line-clamp-3 block text-label font-medium text-foreground">{n.message}</span>
+                    <span className="line-clamp-3 block text-label font-medium text-foreground">{notificationText(n.message, t)}</span>
                     <span className="mt-1 block text-caption text-muted-foreground">
                       <bdi>{new Date(n.createdAt).toLocaleString(i18n.language, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</bdi>
                     </span>
