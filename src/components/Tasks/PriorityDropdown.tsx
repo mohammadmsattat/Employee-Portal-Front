@@ -95,7 +95,8 @@ const PriorityDropdown = ({
     setDropdownStyle({
       position: "fixed",
       top: shouldOpenUp ? rect.top - 8 : rect.bottom + 8,
-      left: rect.left,
+      // kept inside the screen, also when the chip sits at the far end (Arabic)
+      left: Math.max(8, Math.min(rect.left, window.innerWidth - Math.max(rect.width, 180) - 8)),
       transform: shouldOpenUp ? "translateY(-100%)" : "translateY(0)",
       zIndex: 9999,
       minWidth: Math.max(rect.width, 160),
