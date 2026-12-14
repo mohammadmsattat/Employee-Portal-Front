@@ -139,14 +139,13 @@ export const AttendanceCalendar = ({ month, details, logs, leaves, currentDate, 
   const phoneTile = (item: (typeof days)[number]) =>
     cn(
       "relative flex h-14 flex-col items-start justify-between rounded-2xl bg-white p-2 text-start text-[15px] font-semibold text-foreground transition",
-      item.off && !item.day?.isHoliday && !item.records.length && "bg-[repeating-linear-gradient(135deg,transparent_0_5px,hsl(222_20%_9%/0.08)_5px_6px)] !bg-transparent text-muted-foreground ring-1 ring-inset ring-black/5",
-      !item.records.length && !item.leave && !item.absent && !item.off && "bg-transparent text-muted-foreground ring-1 ring-inset ring-black/5",
+      !item.records.length && !item.leave && !item.absent && "!bg-transparent text-muted-foreground",
+      item.off && !item.day?.isHoliday && !item.records.length && "bg-[repeating-linear-gradient(135deg,transparent_0_5px,hsl(222_20%_9%/0.1)_5px_6px)]",
       item.off && item.day?.isHoliday && colors.holiday,
       item.leave && colors.leave,
       item.absent && colors.absent,
       item.late && colors.late,
-      item.missing && "ring-2 ring-destructive",
-      item.isToday && "ring-2 ring-primary",
+      sheet && selected?.date === item.date && "!bg-foreground !text-background",
       item.selectable && "active:scale-95",
     );
 
@@ -156,7 +155,7 @@ export const AttendanceCalendar = ({ month, details, logs, leaves, currentDate, 
         <div className="grid grid-cols-7 gap-1.5">
           {Array.from({ length: 7 }, (_, index) => (
             <span key={index} className="pb-1 text-center text-caption text-muted-foreground">
-              {new Date(2023, 0, 1 + index).toLocaleDateString(i18n.language, { weekday: "short" }).slice(0, 3)}
+              {new Date(2023, 0, 1 + index).toLocaleDateString(i18n.language, { weekday: "short" }).slice(0, i18n.language.startsWith("ar") ? 8 : 3)}
             </span>
           ))}
           {Array.from({ length: month.getDay() }, (_, index) => (
@@ -177,8 +176,11 @@ export const AttendanceCalendar = ({ month, details, logs, leaves, currentDate, 
                 className={phoneTile(item)}
               >
                 <span className="flex w-full items-center justify-between">
-                  <span>{wide ? `${item.number}–${items[items.length - 1].number}` : item.number}</span>
-                  {(item.late || item.missing) && <span className="h-1.5 w-1.5 rounded-full bg-brand" />}
+                  <span className="flex items-center gap-1">
+                    {wide ? `${item.number}–${items[items.length - 1].number}` : item.number}
+                    {item.isToday && <span className="h-1.5 w-1.5 rounded-full bg-[hsl(223_52%_42%)]" />}
+                  </span>
+                  {(item.late || item.missing) && <span className={cn("h-1.5 w-1.5 rounded-full", item.missing ? "bg-destructive" : "bg-[hsl(223_52%_42%)]")} />}
                 </span>
                 {wide && <span className="max-w-full truncate text-caption font-medium">{leaveName(item.leave!)}</span>}
               </button>
@@ -230,7 +232,7 @@ export const AttendanceCalendar = ({ month, details, logs, leaves, currentDate, 
       </div>
 
       <div className="mt-3 flex items-center gap-2 max-sm:justify-end sm:mt-4">
-        <ul className="flex flex-1 flex-wrap max-sm:hidden justify-center gap-x-3 gap-y-1.5 sm:gap-x-4">
+        <ul className="flex flex-1 flex-wrap justify-center gap-x-3 gap-y-1.5 max-sm:justify-start sm:gap-x-4">
           {legend.map(({ text, color }) => (
             <li key={text} className="flex items-center gap-1.5 whitespace-nowrap text-caption text-muted-foreground">
               <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", color)} />
@@ -242,7 +244,7 @@ export const AttendanceCalendar = ({ month, details, logs, leaves, currentDate, 
           type="button"
           aria-label={t("attendance.calendar.help")}
           onClick={() => setShowHelp(true)}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-primary transition hover:bg-primary hover:text-white"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-primary transition hover:bg-primary hover:text-white max-sm:hidden"
         >
           <Info className="h-4 w-4" />
         </button>

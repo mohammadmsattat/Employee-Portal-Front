@@ -4,6 +4,8 @@ import type { LayoutContext } from "@/components/layout/Layout";
 
 import LoadingFull from "@/components/ui/LoadingSkeleton";
 import AttendanceCard from "@/components/home/AttendanceCard";
+import { PhoneAttendanceTop } from "@/components/attendance/PhoneAttendanceTop";
+import { useIsPhone } from "@/components/home/HomeCard";
 import { AttendanceHeader } from "@/components/attendance/AttendanceHeader";
 import { AttendanceNumbers } from "@/components/attendance/AttendanceNumbers";
 import { AttendanceCalendar } from "@/components/attendance/AttendanceCalendar";
@@ -15,6 +17,7 @@ import { hasSession } from "@/rtk/session";
 
 const Attendance = () => {
   const signedIn = hasSession();
+  const phone = useIsPhone();
   const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
 
   // the chosen month
@@ -39,13 +42,18 @@ const Attendance = () => {
   return (
     <div className="space-y-3 py-1 md:space-y-4">
       <AttendanceHeader month={month} onChange={setMonth} />
+      {phone && (
+        <div className={`transition-opacity ${attendance.isFetching ? "pointer-events-none opacity-40" : ""}`}>
+          <PhoneAttendanceTop month={month} onChange={setMonth} summary={attendance.summary} today={today} current={current} />
+        </div>
+      )}
 
       <div className="grid items-start gap-3 sm:gap-4 lg:grid-cols-3">
-        <AttendanceCard attendance={current} openAttendanceModal={openAttendanceModal} detailed />
+        {!phone && <AttendanceCard attendance={current} openAttendanceModal={openAttendanceModal} detailed />}
 
         {/* faded while another month is loading, the old numbers are not for it */}
         <div className={`min-w-0 space-y-3 transition-opacity sm:space-y-4 lg:col-span-2 ${attendance.isFetching ? "pointer-events-none opacity-40" : ""}`}>
-          <AttendanceNumbers summary={attendance.summary} today={today} />
+          {!phone && <AttendanceNumbers summary={attendance.summary} today={today} />}
           <AttendanceCalendar
             month={month}
             details={details}

@@ -20,7 +20,7 @@ export const AttendanceHeader = ({ month, onChange }: Props) => {
   const step = (by: number) => onChange(new Date(month.getFullYear(), month.getMonth() + by, 1));
 
   return (
-    <header className="flex items-center justify-between gap-3 sm:items-end">
+    <header className="flex items-center justify-between gap-3 max-md:hidden sm:items-end">
       <h1 className="page-title max-md:hidden">{t("attendance.title")}</h1>
 
       <div className="flex items-center justify-between gap-1 max-md:w-full md:gap-2">
