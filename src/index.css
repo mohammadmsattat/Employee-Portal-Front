@@ -131,6 +131,12 @@
   html {
     font-size: 15px;
   }
+  /* a sideways drag (task card swipe) must not move the page or trigger the browser back swipe */
+  html,
+  body {
+    overscroll-behavior-x: none;
+    overflow-x: clip;
+  }
 }
 
 /* iOS zooms the page when a focused field is under 16px */

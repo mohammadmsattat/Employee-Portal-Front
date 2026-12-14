@@ -76,7 +76,7 @@ export default function TaskDeck({ tasks, approvals, approvalsCount, className }
   };
 
   return (
-    <div className={cn("relative flex min-w-0 flex-col pt-7 xl:h-0 xl:min-h-0", className)}>
+    <div className={cn("relative flex min-w-0 flex-col overflow-x-clip pt-7 xl:h-0 xl:min-h-0 xl:overflow-visible", className)}>
       {/* every card sits in the same place; the position decides how it shows */}
       <div className="grid min-h-[200px] flex-1 md:min-h-[320px] grid-rows-[minmax(0,1fr)] xl:absolute xl:inset-x-0 xl:top-7 xl:h-[22.5rem] xl:min-h-0">
         {cards.map((card, i) => {
