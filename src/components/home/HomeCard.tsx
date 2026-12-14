@@ -48,20 +48,20 @@ export default function HomeCard({ title, to, more, id, className, summary, icon
   if (phone && rowId) {
     return (
       <section className={cn("min-w-0 surface px-3", className)}>
-        <div className="flex h-12 items-center gap-2">
-          <button type="button" onClick={() => toggleCard(rowId)} aria-expanded={rowOpen} className="flex min-w-0 items-center gap-3 text-start">
-            {Icon && (
+        <div className="flex h-12 items-center gap-3">
+          {Icon &&
+            (to ? (
+              <Link to={to} aria-label={title} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
+                <Icon className="h-4 w-4" />
+              </Link>
+            ) : (
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
                 <Icon className="h-4 w-4" />
               </span>
-            )}
-            <span className="min-w-0 truncate text-caption font-medium uppercase tracking-wide text-foreground">{title}</span>
+            ))}
+          <button type="button" onClick={() => toggleCard(rowId)} aria-expanded={rowOpen} className="min-w-0 truncate text-start text-caption font-medium uppercase tracking-wide text-foreground">
+            {title}
           </button>
-          {to && (
-            <Link to={to} aria-label={title} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-foreground">
-              <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
-            </Link>
-          )}
           <button type="button" onClick={() => toggleCard(rowId)} tabIndex={-1} aria-hidden className="flex h-full min-w-0 flex-1 items-center justify-end gap-2">
             <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-label font-semibold text-foreground">{summary}</span>
             <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-500", rowOpen && "rotate-180")} />
