@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { addDays, addMonths, differenceInCalendarDays, endOfMonth, startOfMonth, startOfWeek } from "date-fns";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { cn } from "@/lib/utils";
+import { useIsPhone } from "@/components/home/HomeCard";
 import { People } from "./parts";
 import { STATUS_DOT, isOverdue, type TaskViewProps } from "./taskMeta";
 
@@ -10,11 +11,12 @@ import { STATUS_DOT, isOverdue, type TaskViewProps } from "./taskMeta";
 const TimelineView = (props: TaskViewProps) => {
   const { t, i18n } = useTranslation();
   const locale = i18n.language.startsWith("ar") ? "ar-u-nu-latn" : "en-GB";
+  const phone = useIsPhone();
   const [zoom, setZoom] = useState<"weeks" | "month">("weeks");
   const [anchor, setAnchor] = useState(() => new Date());
 
   const first = zoom === "month" ? startOfMonth(anchor) : startOfWeek(anchor, { weekStartsOn: 1 });
-  const total = zoom === "month" ? endOfMonth(anchor).getDate() : 14;
+  const total = zoom === "month" ? endOfMonth(anchor).getDate() : phone ? 7 : 14;
   const days = Array.from({ length: total }, (_, index) => addDays(first, index));
   const todayIndex = differenceInCalendarDays(new Date(), first);
   const move = (step: number) =>
@@ -38,10 +40,10 @@ const TimelineView = (props: TaskViewProps) => {
     .sort((a, b) => a.range!.from - b.range!.from);
 
   const columns = { gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` };
-  const button = "rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-white/70";
+  const button = "rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-white/70 max-md:bg-secondary max-md:py-2";
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
+    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white max-md:rounded-[22px] max-md:border-0">
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-3">
         <button type="button" className={button} onClick={() => move(-1)} aria-label={t("tasks.previous")}>
           <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
@@ -52,7 +54,7 @@ const TimelineView = (props: TaskViewProps) => {
         <button type="button" className={button} onClick={() => move(1)} aria-label={t("tasks.next")}>
           <ChevronRight className="h-4 w-4 rtl:rotate-180" />
         </button>
-        <span className="text-sm font-semibold text-slate-800">
+        <span className="text-sm font-semibold text-slate-800 max-md:order-last max-md:w-full">
           {first.toLocaleDateString(locale, { day: "numeric", month: "short" })} –{" "}
           {days[total - 1].toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" })}
         </span>
@@ -62,18 +64,18 @@ const TimelineView = (props: TaskViewProps) => {
               key={key}
               type="button"
               onClick={() => setZoom(key)}
-              className={cn(button, zoom === key && "border-primary bg-primary text-white hover:bg-primary")}
+              className={cn(button, zoom === key && "border-primary bg-primary text-white hover:bg-primary max-md:bg-[#14161C] max-md:text-[#fff]")}
             >
-              {t(`tasks.zoom.${key}`)}
+              {t(`tasks.zoom.${key === "weeks" && phone ? "week" : key}`)}
             </button>
           ))}
         </div>
       </div>
 
       <div className="overflow-x-auto">
-        <div style={{ minWidth: 150 + total * 40 }}>
+        <div style={{ minWidth: (phone ? 110 : 150) + total * (phone ? 44 : 40) }}>
           <div className="flex border-b border-slate-100">
-            <div className="sticky start-0 z-10 w-[150px] shrink-0 bg-white sm:w-[240px]" />
+            <div className="sticky start-0 z-10 w-[150px] shrink-0 bg-white max-md:w-[110px] sm:w-[240px]" />
             <div className="grid flex-1" style={columns}>
               {days.map((day, index) => (
                 <div
@@ -92,7 +94,7 @@ const TimelineView = (props: TaskViewProps) => {
               <button
                 type="button"
                 onClick={() => props.onOpen(task)}
-                className="sticky start-0 z-10 w-[150px] shrink-0 bg-white px-3 py-2 text-start hover:bg-slate-50 sm:w-[240px]"
+                className="sticky start-0 z-10 w-[150px] shrink-0 bg-white px-3 py-2 text-start hover:bg-slate-50 max-md:w-[110px] sm:w-[240px]"
               >
                 <span className="block truncate text-sm font-semibold text-slate-800">{task.title}</span>
                 {props.showPlace && task.context && (

@@ -312,6 +312,7 @@
     "deleteConfirm": "Delete \"{{name}}\"? This cannot be undone.",
     "zoom": {
       "weeks": "2 weeks",
+      "week": "Week",
       "month": "Month"
     },
     "views": {
