@@ -87,9 +87,9 @@ export default function WeekCard({ summary, className }: { summary: AttendanceSu
         <bdi>{hours(total)}</bdi>
       </span>
       {target > 0 && <span className="mt-1 block text-caption text-muted-foreground">{t("home.weekOf", { target: hours(target) })}</span>}
-      {target > 0 && (
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-secondary">
-          <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min((total / target) * 100, 100)}%` }} />
+      {(
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-primary/10">
+          <div className="h-full rounded-full bg-primary" style={{ width: `${target > 0 ? Math.min((total / target) * 100, 100) : 0}%` }} />
         </div>
       )}
     </HomeCard>

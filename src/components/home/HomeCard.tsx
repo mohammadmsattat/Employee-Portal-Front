@@ -18,7 +18,7 @@ type HomeCardProps = {
   children: React.ReactNode;
 };
 
-const roundButton = "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-foreground transition hover:bg-primary hover:text-white";
+const roundButton = "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-foreground transition hover:bg-primary hover:text-white";
 
 export default function HomeCard({ title, to, more, id, className, children }: HomeCardProps) {
   const { t } = useTranslation();

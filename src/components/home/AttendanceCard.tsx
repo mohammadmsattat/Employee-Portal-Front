@@ -116,7 +116,7 @@ export default function AttendanceCard({ attendance, openAttendanceModal, classN
       }
       className={className}
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <span dir="ltr" className="block text-[30px] font-light tabular-nums leading-none text-foreground">{clock}</span>
           <span className="mt-1 block text-caption text-muted-foreground">{t("attendance.workTime")}</span>
@@ -124,9 +124,9 @@ export default function AttendanceCard({ attendance, openAttendanceModal, classN
         <button
           type="button"
           onClick={openAttendanceModal}
-          className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white shadow-pill transition hover:bg-portal-hover"
+          className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-white shadow-pill transition hover:bg-portal-hover"
         >
-          <CheckInIcon className="h-5 w-5" />
+          <CheckInIcon className="h-4 w-4" />
           {action}
         </button>
       </div>

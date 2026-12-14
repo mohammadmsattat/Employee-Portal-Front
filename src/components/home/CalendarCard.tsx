@@ -53,7 +53,7 @@ export default function CalendarCard({ tasks, failed, className }: { tasks: MyTa
       onClick={() => toggleCard("calendar")}
       aria-expanded={open}
       aria-label={t(open ? "home.showLess" : "home.showMore")}
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-foreground transition hover:bg-primary hover:text-white"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-foreground transition hover:bg-primary hover:text-white"
     >
       {open ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
     </button>
