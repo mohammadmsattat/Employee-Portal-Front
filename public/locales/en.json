@@ -114,6 +114,7 @@
   "attendance": {
     "title": "Attendance",
     "today": "Today",
+    "noPunchesToday": "No check-ins yet today",
     "timeTracker": "Time Tracker",
     "workTime": "Work time",
     "period": {
@@ -387,6 +388,8 @@
     "leaveBalance": "Leave Balance",
     "annualDaysLeft": "of {{total}} annual days left",
     "noLeave": "No leave balance to show",
+    "showMore": "Show more",
+    "showLess": "Show less",
     "leaveDays": "Leave days",
     "pending": "Pending",
     "openTasks": "Open tasks",

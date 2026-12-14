@@ -1,4 +1,5 @@
-// A stack of cards, one per thing that needs attention. Swipe or use the tabs.
+// A stack of cards, one per thing that needs attention.
+// Drag the front card sideways (mouse or finger) and it goes to the back; the next one comes forward.
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -16,10 +17,15 @@ type Props = {
   className?: string;
 };
 
+const FAR = 90; // how far to drag before the card goes to the back
+
 export default function TaskDeck({ tasks, approvals, approvalsCount, className }: Props) {
   const { t, i18n } = useTranslation();
   const [index, setIndex] = useState(0);
-  const swipeFrom = useRef<number | null>(null);
+  const [dx, setDx] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const drag = useRef<{ x: number; moved: boolean; blockClick: boolean }>({ x: 0, moved: false, blockClick: false });
+  const pressed = useRef(false);
 
   const today = dayKey(new Date());
   const soon = dayKey(addDays(new Date(), 7));
@@ -32,75 +38,126 @@ export default function TaskDeck({ tasks, approvals, approvalsCount, className }
     ...(approvalsCount > 0 ? [{ key: "approvals", tasks: [] as MyTask[] }] : []),
     { key: "noDate", tasks: tasks.filter((task) => !task.dueDate) },
   ];
+  const n = cards.length;
+  const current = Math.min(index, n - 1);
+  const go = (step: number) => setIndex((current + step + n) % n);
 
-  const current = Math.min(index, cards.length - 1);
-  const card = cards[current];
-  const count = card.key === "approvals" ? approvalsCount : card.tasks.length;
-  const go = (step: number) => setIndex((current + step + cards.length) % cards.length);
+  const onDown = (e: React.PointerEvent) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    pressed.current = true;
+    drag.current = { x: e.clientX, moved: false, blockClick: false };
+  };
+  const onMove = (e: React.PointerEvent) => {
+    if (!pressed.current) return;
+    const delta = e.clientX - drag.current.x;
+    if (!drag.current.moved) {
+      if (Math.abs(delta) < 8) return;
+      drag.current.moved = true;
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      setDragging(true);
+    }
+    setDx(delta);
+  };
+  const onUp = () => {
+    if (!pressed.current) return;
+    pressed.current = false;
+    if (drag.current.moved) {
+      drag.current.blockClick = true; // the click that follows a drag must not open a task
+      window.setTimeout(() => (drag.current.blockClick = false), 60);
+      if (Math.abs(dx) > FAR) go(dx < 0 ? 1 : -1);
+    }
+    setDx(0);
+    setDragging(false);
+  };
 
   return (
-    <div className={cn("flex min-w-0 flex-col", className)}>
-      {/* the cards underneath */}
-      <div aria-hidden className="mx-8 h-3 rounded-t-3xl bg-white/80" />
-      <div aria-hidden className="mx-4 h-3 rounded-t-3xl bg-primary/30" />
+    <div className={cn("flex min-w-0 flex-col pt-7", className)}>
+      {/* every card sits in the same place; the position decides how it shows */}
+      <div className="grid flex-1">
+        {cards.map((card, i) => {
+          const pos = (i - current + n) % n; // 0 = front
+          const front = pos === 0;
+          const count = card.key === "approvals" ? approvalsCount : card.tasks.length;
+          const seen = Math.min(pos, 3);
 
-      <section
-        className="flex min-h-[360px] flex-1 touch-pan-y flex-col rounded-[28px] bg-gradient-to-br from-primary to-portal-hover p-5 text-white dark:from-[#2b2b30] dark:to-[#151517] dark:ring-1 dark:ring-white/10 sm:p-6"
-        onTouchStart={(e) => (swipeFrom.current = e.touches[0].clientX)}
-        onTouchEnd={(e) => {
-          const moved = e.changedTouches[0].clientX - (swipeFrom.current ?? 0);
-          if (swipeFrom.current !== null && Math.abs(moved) > 50) go(moved < 0 ? 1 : -1);
-          swipeFrom.current = null;
-        }}
-      >
-        <div className="flex items-start justify-between gap-3">
-          <h2 className="text-section font-semibold">{t(`home.deck.${card.key}`)}</h2>
-          <span className="text-[40px] font-light leading-none">{count}</span>
-        </div>
+          return (
+            <section
+              key={card.key}
+              aria-hidden={!front}
+              {...(front ? {} : ({ inert: "" } as object))}
+              onPointerDown={front ? onDown : undefined}
+              onPointerMove={front ? onMove : undefined}
+              onPointerUp={front ? onUp : undefined}
+              onPointerCancel={front ? onUp : undefined}
+              onClickCapture={(e) => {
+                if (drag.current.blockClick) e.preventDefault();
+              }}
+              style={{
+                gridArea: "1 / 1",
+                zIndex: n - pos,
+                transformOrigin: "50% 0",
+                transform: front
+                  ? `translateX(${dx}px) rotate(${dx / 40}deg)`
+                  : `translateY(${-14 * seen}px) scale(${1 - 0.06 * seen})`,
+                opacity: front ? 1 : seen === 1 ? 0.7 : seen === 2 ? 0.4 : 0,
+                transition: dragging && front ? "none" : "transform 600ms var(--press), opacity 400ms var(--ease)",
+              }}
+              className={cn(
+                "flex min-h-[360px] touch-pan-y select-none flex-col rounded-[28px] bg-gradient-to-br from-primary to-portal-hover p-5 text-white dark:from-[#2b2b30] dark:to-[#151517] dark:ring-1 dark:ring-white/10 sm:p-6",
+                front && "cursor-grab active:cursor-grabbing",
+              )}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <h2 className="text-section font-semibold">{t(`home.deck.${card.key}`)}</h2>
+                <span className="text-[40px] font-light leading-none">{count}</span>
+              </div>
 
-        <div className="mt-4 min-h-0 flex-1 overflow-y-auto">
-          {card.key === "approvals" ? (
-            <div className="text-foreground">
-              <RequestRows requests={approvals} approvals />
-            </div>
-          ) : !card.tasks.length ? (
-            <p className="py-10 text-center text-label text-white/80">{t("home.nothingHere")}</p>
-          ) : (
-            <ul className="max-h-[340px] space-y-1 overflow-y-auto">
-              {card.tasks.map((task) => (
-                <li key={task._id}>
-                  <Link to="/tasks" className="flex items-center gap-3 rounded-2xl p-2 transition hover:bg-white/10">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-primary">
-                      <TasksIcon className="h-5 w-5" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block truncate text-label font-semibold">{task.title}</span>
-                      <span className="block truncate text-caption text-white/70">
-                        {task.dueDate
-                          ? new Date(task.dueDate).toLocaleDateString(i18n.language, { day: "numeric", month: "short" })
-                          : t("home.noDueDate")}
-                        {task.workspace?.name ? ` · ${task.workspace.name}` : ""}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+              <div className="mt-4 min-h-0 flex-1 overflow-y-auto">
+                {card.key === "approvals" ? (
+                  <div className="text-foreground">
+                    <RequestRows requests={approvals} approvals />
+                  </div>
+                ) : !card.tasks.length ? (
+                  <p className="py-10 text-center text-label text-white/80">{t("home.nothingHere")}</p>
+                ) : (
+                  <ul className="max-h-[300px] space-y-1 overflow-y-auto">
+                    {card.tasks.map((task) => (
+                      <li key={task._id}>
+                        <Link to="/tasks" draggable={false} className="flex items-center gap-3 rounded-2xl p-2 transition hover:bg-white/10">
+                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-primary">
+                            <TasksIcon className="h-5 w-5" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block truncate text-label font-semibold">{task.title}</span>
+                            <span className="block truncate text-caption text-white/70">
+                              {task.dueDate
+                                ? new Date(task.dueDate).toLocaleDateString(i18n.language, { day: "numeric", month: "short" })
+                                : t("home.noDueDate")}
+                              {task.workspace?.name ? ` · ${task.workspace.name}` : ""}
+                            </span>
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
 
-        <div className="mt-4 flex justify-center gap-2">
-          {cards.map((item, i) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => setIndex(i)}
-              aria-label={t(`home.deck.${item.key}`)}
-              className={`h-2.5 rounded-full transition-all ${i === current ? "w-8 bg-white" : "w-2.5 bg-white/40"}`}
-            />
-          ))}
-        </div>
-      </section>
+              <div className="mt-4 flex justify-center gap-2">
+                {cards.map((item, k) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => setIndex(k)}
+                    aria-label={t(`home.deck.${item.key}`)}
+                    className={`h-2.5 rounded-full transition-all ${k === current ? "w-8 bg-[#fff]" : "w-2.5 bg-[#fff]/40"}`}
+                  />
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 }

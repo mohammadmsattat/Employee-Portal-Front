@@ -114,6 +114,7 @@
   "attendance": {
     "title": "الحضور",
     "today": "اليوم",
+    "noPunchesToday": "لا يوجد تسجيل حضور اليوم بعد",
     "timeTracker": "متتبع الوقت",
     "workTime": "وقت العمل",
     "period": {
@@ -387,6 +388,8 @@
     "leaveBalance": "رصيد الإجازات",
     "annualDaysLeft": "من أصل {{total}} يوم إجازة سنوية",
     "noLeave": "لا يوجد رصيد لعرضه",
+    "showMore": "عرض المزيد",
+    "showLess": "عرض أقل",
     "leaveDays": "أيام الإجازة",
     "pending": "قيد الانتظار",
     "openTasks": "المهام المفتوحة",

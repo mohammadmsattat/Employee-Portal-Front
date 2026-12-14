@@ -41,7 +41,28 @@ export default function AttendanceCard({ attendance, openAttendanceModal, classN
   const action = t(mode === "Check-in" ? "attendance.actions.checkIn" : "attendance.actions.checkOut");
 
   return (
-    <HomeCard title={t(detailed ? "attendance.today" : "attendance.timeTracker")} to={detailed ? undefined : "/attendance"} className={className}>
+    <HomeCard
+      title={t(detailed ? "attendance.today" : "attendance.timeTracker")}
+      to={detailed ? undefined : "/attendance"}
+      id="attendance"
+      more={
+        detailed ? undefined : (
+          <div className="flex flex-col items-center gap-2">
+            {attendance.todayRecords.length ? (
+              <AttendanceTimes logs={attendance.todayRecords} />
+            ) : (
+              <p className="py-1 text-label text-muted-foreground">{t("attendance.noPunchesToday")}</p>
+            )}
+            {today?.late && (
+              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-caption font-semibold text-amber-700">
+                {t("attendance.status.late", { time: shortTime(today.lateMinutes) })}
+              </span>
+            )}
+          </div>
+        )
+      }
+      className={className}
+    >
       <div className="relative mx-auto h-48 w-48">
         <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90">
           <circle cx="18" cy="18" r="16.2" fill="none" strokeWidth="2" strokeDasharray="0.35 1.35" className="stroke-slate-400/70" />
