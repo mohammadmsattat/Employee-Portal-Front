@@ -9,7 +9,7 @@ import { hoursText } from "@/components/home/dates";
 import { RequestCard } from "@/components/requests/RequestCard";
 import { RequestTable, type Sort, type SortKey } from "@/components/requests/RequestTable";
 import { StatusBar } from "@/components/requests/StatusBar";
-import { FilterPill, SearchBox } from "@/components/requests/Filters";
+import { FilterButton, FilterPill, FilterSheet, SearchBox } from "@/components/requests/Filters";
 import { summaryLine, typeName } from "@/components/requests/requestText";
 import { RequestDetails } from "@/components/requests/RequestDetails";
 import { NewRequestModal } from "@/components/requests/NewRequestModal";
@@ -54,6 +54,7 @@ const Requests = () => {
   const [selected, setSelected] = useState<{ id: string; approving: boolean } | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [showBalances, setShowBalances] = useState(false);
+  const [sheet, setSheet] = useState(false);
 
   const update = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
@@ -115,6 +116,8 @@ const Requests = () => {
   if (sort) list.sort((a, b) => sortValue(a, sort.key).localeCompare(sortValue(b, sort.key)) * (sort.ascending ? 1 : -1));
 
   const filtered = kind !== "all" || chosenType !== "all" || status !== "all" || period !== "all" || !!search;
+  // phone: the status is already the strip above, so the sheet counts only the rest
+  const sheetCount = [kind, chosenType, period].filter((value) => value !== "all").length;
   const clearFilters = () => {
     setStatus("all");
     setType("all");
@@ -230,7 +233,12 @@ const Requests = () => {
         {/* the filters sit on a tab of the panel, the button in the cut-out next to it */}
         <div className="flex items-stretch">
           <div className="min-w-0 flex-1 rounded-t-[32px] bg-white/60 p-3 max-md:bg-transparent max-md:p-0 sm:p-4">
-            <div className="flex gap-2 overflow-x-auto lg:flex-wrap lg:overflow-visible">
+            <div className="flex items-center gap-2 md:hidden">
+              <SearchBox value={search} onChange={setSearch} placeholder={t(approving ? "requests.filters.searchName" : "requests.filters.search")} />
+              <FilterButton count={sheetCount} onClick={() => setSheet(true)} />
+            </div>
+
+            <div className="flex gap-2 overflow-x-auto max-md:hidden lg:flex-wrap lg:overflow-visible">
               <FilterPill
                 label={t("requests.filters.request")}
                 value={kind}
@@ -322,6 +330,36 @@ const Requests = () => {
           answering={answering}
           onClose={() => setSelected(null)}
           onAnswer={(action, reason) => send(open, action, reason)}
+        />
+      )}
+
+      {sheet && (
+        <FilterSheet
+          count={sheetCount}
+          onClose={() => setSheet(false)}
+          onClear={() => {
+            setType("all");
+            setPeriod("all");
+            update({ kind: null });
+          }}
+          groups={[
+            {
+              label: t("requests.filters.request"),
+              value: kind,
+              options: KINDS.slice(1).map((value) => ({ value, label: t(`navigation.${value}`) })),
+              onChange: (value) => {
+                setType("all");
+                update({ kind: value === "all" ? null : value });
+              },
+            },
+            { label: t("requests.filters.type"), value: chosenType, options: types.map(([value, label]) => ({ value, label })), onChange: setType },
+            {
+              label: t("requests.filters.period"),
+              value: period,
+              options: PERIODS.map((value) => ({ value, label: t(`requests.filters.${value}`) })),
+              onChange: setPeriod,
+            },
+          ]}
         />
       )}
 

@@ -1,5 +1,8 @@
 {
-  "theme": { "dark": "Dark mode", "light": "Light mode" },
+  "theme": {
+    "dark": "Dark mode",
+    "light": "Light mode"
+  },
   "login": {
     "title": "Welcome back",
     "subtitle": "Sign in to your employee portal",
@@ -571,7 +574,10 @@
       "search": "Search",
       "searchName": "Search by name",
       "clear": "Clear",
-      "noMatch": "Nothing matches these filters"
+      "noMatch": "Nothing matches these filters",
+      "title": "Filters",
+      "all": "All",
+      "show": "Show results"
     }
   },
   "taskForms": {
