@@ -161,7 +161,7 @@ const Requests = () => {
     <button
       type="button"
       onClick={() => setChoosing(true)}
-      className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white shadow-pill transition hover:bg-portal-hover max-md:h-10 max-md:w-10 max-md:justify-center max-md:px-0"
+      className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white shadow-pill transition hover:bg-portal-hover max-md:h-11 max-md:w-11 max-md:justify-center max-md:px-0"
     >
       <Plus className="h-5 w-5" />
       <span className="max-md:sr-only">{t("requests.new")}</span>
@@ -200,17 +200,8 @@ const Requests = () => {
 
       {/* phone: the number that matters, the status pills and the balances */}
       <div className="space-y-3 md:hidden">
-        <div className="flex items-end justify-between gap-3 px-1.5 pt-2">
-          <div className="min-w-0">
-            <p className="text-[40px] font-light leading-none tracking-[-0.02em] text-foreground">
-              <bdi>{approving ? waitingForMe : mine.filter((item) => item.status === "pending").length}</bdi>
-            </p>
-            <p className="mt-1.5 truncate text-caption text-muted-foreground">{t(approving ? "requests.phone.waitingForYou" : "requests.phone.waiting")}</p>
-          </div>
-          {newButton}
-        </div>
-
-        <div className="flex gap-1.5">
+        {/* the wider the count, the wider the pill; the new button sits at the end */}
+        <div className="flex items-end gap-1.5 pt-2">
           {STATUSES.map((value) => {
             const box = value === "pending" ? "bg-brand/30 text-foreground" : value === "approved" ? "bg-[hsl(223_52%_42%)] text-[#fff]" : "bg-destructive/15 text-destructive";
             return (
@@ -220,7 +211,7 @@ const Requests = () => {
                 onClick={() => setStatus(status === value ? "all" : value)}
                 aria-pressed={status === value}
                 className="min-w-0 text-start"
-                style={{ flex: `${Math.max(counts[value] ?? 0, 8)} 1 0%` }}
+                style={{ flex: `${counts[value] ?? 0} 1 4.75rem` }}
               >
                 <span className="block truncate px-1 pb-1 text-caption text-muted-foreground">{t(`home.status.${value}`)}</span>
                 <span className={cn("flex h-11 items-center rounded-full px-4 text-label font-semibold transition", box, status === value && "ring-2 ring-foreground")}>
@@ -229,6 +220,7 @@ const Requests = () => {
               </button>
             );
           })}
+          {newButton}
         </div>
 
         {!approving && (
