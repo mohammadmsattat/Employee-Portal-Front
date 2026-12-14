@@ -471,7 +471,15 @@
       "pending": "قيد الانتظار",
       "leaveLeft": "أيام الإجازة"
     },
-    "pendingCount": "{{count}} قيد الانتظار"
+    "pendingCount": "{{count}} قيد الانتظار",
+    "phone": {
+      "workingNow": "تعمل الآن",
+      "inAt": "دخول {{time}}",
+      "required": "المطلوب {{time}}",
+      "dueToday": "مستحقة اليوم",
+      "next": "التالية: {{title}}",
+      "requestsTotal": "{{count}} طلبات"
+    }
   },
   "requests": {
     "title": "الطلبات",

@@ -6,9 +6,9 @@ import HomeCard, { Empty } from "@/components/home/HomeCard";
 import LeaveCard from "@/components/home/LeaveCard";
 import RequestRows from "@/components/home/RequestRows";
 import TaskDeck from "@/components/home/TaskDeck";
-import TodayStrip from "@/components/home/TodayStrip";
+import PhoneHome from "@/components/home/PhoneHome";
+import { useIsPhone } from "@/components/home/HomeCard";
 import WeekCard from "@/components/home/WeekCard";
-import { dayKey } from "@/components/home/dates";
 import { Plus, RequestsIcon } from "@/components/icons";
 import type { LayoutContext } from "@/components/layout/Layout";
 import { useHome } from "@/hooks/home/useHome";
@@ -18,11 +18,7 @@ const Home = () => {
   const { openAttendanceModal, openModal, attendance } = useOutletContext<LayoutContext>();
   const { user, leaveBalances, myRequests, approvals, approvalsCount, myTasks, tasksFailed } = useHome();
 
-  const annual = leaveBalances.find((leave) => leave.typeKey === "annual");
-  const today = dayKey(new Date());
-  const tasksDue = (myTasks?.tasks ?? []).filter((task) => task.dueDate && dayKey(new Date(task.dueDate)) <= today).length;
-  const pendingMine = myRequests.filter((request) => request.status === "pending").length;
-  const waiting = pendingMine + approvalsCount;
+  const phone = useIsPhone();
 
   const firstName = user?.fullName?.split(" ")[0] ?? "";
   const quickRequests = [
@@ -30,6 +26,21 @@ const Home = () => {
     { type: "overtime" as const, label: t("buttons.requestOvertime") },
     { type: "advance" as const, label: t("buttons.requestAdvance") },
   ];
+
+  if (phone) {
+    return (
+      <div className="py-1">
+        <PhoneHome
+          attendance={attendance}
+          leaveBalances={leaveBalances}
+          myRequests={myRequests}
+          approvals={approvals}
+          approvalsCount={approvalsCount}
+          tasks={myTasks?.tasks ?? []}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="py-1">
@@ -62,11 +73,7 @@ const Home = () => {
       {/* Laptop: the left column, the middle block and the card stack. Small cards, details on demand.
           A card that opens grows downward and only pushes the card under it.
           Below a laptop the wrappers disappear (contents) and the cards stack in their own order. */}
-      <div className="mt-3 md:hidden">
-        <TodayStrip tasksDue={tasksDue} pending={waiting} leaveLeft={annual ? annual.remainingDays : "—"} />
-      </div>
-
-      <div className="stagger mt-2.5 grid items-stretch gap-2.5 md:mt-4 md:gap-4 md:grid-cols-2 xl:grid-cols-[1fr_2fr_1.05fr]">
+      <div className="stagger mt-3 grid items-stretch gap-2.5 md:mt-4 md:gap-4 md:grid-cols-2 xl:grid-cols-[1fr_2fr_1.05fr]">
         <div className="contents xl:flex xl:flex-col xl:gap-4">
           <LeaveCard balances={leaveBalances} className="order-3 xl:order-1" />
           <HomeCard
@@ -74,8 +81,7 @@ const Home = () => {
             to="/requests"
             id="requests"
             icon={RequestsIcon}
-            summary={<bdi>{waiting ? t("home.pendingCount", { count: waiting }) : myRequests.length}</bdi>}
-            attention={waiting > 0}
+            summary={<bdi>{myRequests.length}</bdi>}
             more={myRequests.length > 2 ? <RequestRows requests={myRequests.slice(2, 4)} /> : undefined}
             className="order-6 xl:order-2"
           >

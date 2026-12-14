@@ -461,7 +461,15 @@
       "pending": "Pending",
       "leaveLeft": "Leave days"
     },
-    "pendingCount": "{{count}} pending"
+    "pendingCount": "{{count}} pending",
+    "phone": {
+      "workingNow": "Working now",
+      "inAt": "In {{time}}",
+      "required": "{{time}} needed",
+      "dueToday": "due today",
+      "next": "Next: {{title}}",
+      "requestsTotal": "{{count}} in total"
+    }
   },
   "requests": {
     "title": "Requests",
