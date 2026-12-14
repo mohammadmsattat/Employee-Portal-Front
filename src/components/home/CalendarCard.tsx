@@ -68,7 +68,7 @@ export default function CalendarCard({ tasks, failed, className }: { tasks: MyTa
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
             <Calendar className="h-4 w-4" />
           </span>
-          <span className="min-w-0 flex-1 truncate text-label font-semibold text-foreground">
+          <span className="min-w-0 flex-1 truncate text-caption font-medium uppercase tracking-wide text-foreground">
             {selected.toLocaleDateString(i18n.language, { month: "long", year: "numeric" })}
           </span>
           <span className="shrink-0 text-caption text-muted-foreground">

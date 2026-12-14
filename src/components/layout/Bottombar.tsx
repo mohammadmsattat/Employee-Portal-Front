@@ -29,8 +29,8 @@ interface BottombarProps {
 type Sheet = "requests" | "more" | null;
 
 const itemClass = (active: boolean) =>
-  `flex h-14 w-full flex-col items-center justify-center gap-1 rounded-2xl text-caption font-semibold transition ${
-    active ? "text-primary" : "text-muted-foreground"
+  `mx-auto flex h-12 w-12 items-center justify-center rounded-full transition ${
+    active ? "bg-primary text-white shadow-pill" : "text-muted-foreground"
   }`;
 
 const tileClass =
@@ -142,19 +142,18 @@ const Bottombar = ({ openModal, onAttendanceAction, attendanceLabel }: Bottombar
         </>
       )}
 
-      <nav className="fixed inset-x-3 bottom-3 z-50 mx-auto grid max-w-md grid-cols-5 items-center rounded-3xl border border-slate-200 bg-white/80 px-1 py-1.5 shadow-[0_18px_44px_-14px_rgba(54,76,128,0.35)] backdrop-blur-xl">
-        <Link to="/" className={itemClass(pathname === "/" && !sheet)}>
+      <nav className="fixed inset-x-4 bottom-4 z-50 mx-auto grid max-w-sm grid-cols-5 items-center rounded-full border border-white/70 bg-white/75 px-2 py-2 shadow-[0_18px_44px_-14px_rgba(54,76,128,0.35)] backdrop-blur-xl">
+        <Link to="/" aria-label={t("navigation.home")} className={itemClass(pathname === "/" && !sheet)}>
           <HomeIcon className="h-5 w-5" />
-          <span className="max-w-full truncate">{t("navigation.home")}</span>
         </Link>
 
         <button
           type="button"
           onClick={() => toggle("requests")}
+          aria-label={t("navigation.requests")}
           className={itemClass(sheet === "requests" || (!sheet && isPathActive(pathname, requestsItem)))}
         >
           <RequestsIcon className="h-5 w-5" />
-          <span className="max-w-full truncate">{t("navigation.requests")}</span>
         </button>
 
         {/* Check in / out, raised in the middle */}
@@ -164,22 +163,18 @@ const Bottombar = ({ openModal, onAttendanceAction, attendanceLabel }: Bottombar
             setSheet(null);
             onAttendanceAction?.();
           }}
-          className="-mt-8 flex flex-col items-center gap-1 text-caption font-semibold text-primary"
+          aria-label={attendanceLabel || t("navigation.attendance")}
+          className="mx-auto -my-3 flex h-14 w-14 items-center justify-center rounded-full border-4 border-white bg-brand text-white shadow-pill"
         >
-          <span className="flex h-16 w-16 items-center justify-center rounded-full border-4 border-white bg-primary text-white shadow-pill">
-            <CheckInIcon className="h-7 w-7" />
-          </span>
-          <span className="max-w-full truncate">{attendanceLabel || t("navigation.attendance")}</span>
+          <CheckInIcon className="h-6 w-6" />
         </button>
 
-        <Link to="/tasks" className={itemClass(!sheet && pathname.startsWith("/tasks"))}>
+        <Link to="/tasks" aria-label={t("navigation.tasks")} className={itemClass(!sheet && pathname.startsWith("/tasks"))}>
           <TasksIcon className="h-5 w-5" />
-          <span className="max-w-full truncate">{t("navigation.tasks")}</span>
         </Link>
 
-        <button type="button" onClick={() => toggle("more")} className={itemClass(sheet === "more" || (!sheet && moreActive))}>
+        <button type="button" onClick={() => toggle("more")} aria-label={t("navigation.more")} className={itemClass(sheet === "more" || (!sheet && moreActive))}>
           <MoreIcon className="h-5 w-5" />
-          <span className="max-w-full truncate">{t("navigation.more")}</span>
         </button>
       </nav>
     </div>

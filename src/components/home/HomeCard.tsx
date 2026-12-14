@@ -54,7 +54,7 @@ export default function HomeCard({ title, to, more, id, className, summary, icon
               <Icon className="h-4 w-4" />
             </span>
           )}
-          <span className="min-w-0 flex-1 truncate text-label font-semibold text-foreground">{title}</span>
+          <span className="min-w-0 flex-1 truncate text-caption font-medium uppercase tracking-wide text-foreground">{title}</span>
           <span className="shrink-0 text-caption text-muted-foreground">{summary}</span>
           <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-500", rowOpen && "rotate-180")} />
         </button>
@@ -79,7 +79,7 @@ export default function HomeCard({ title, to, more, id, className, summary, icon
   return (
     <section className={cn("lift flex min-w-0 flex-col surface p-4 sm:p-5", className)}>
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-section font-semibold text-foreground">{title}</h2>
+        <h2 className="text-caption font-medium uppercase tracking-wide text-foreground md:text-section md:font-semibold md:normal-case md:tracking-normal">{title}</h2>
         <div className="flex items-center gap-2">
           {more && (
             <button type="button" onClick={toggle} aria-expanded={open} aria-label={t(open ? "home.showLess" : "home.showMore")} className={roundButton}>

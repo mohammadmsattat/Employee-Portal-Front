@@ -16,19 +16,19 @@ const MobileHeader = () => {
   const [notificationOpen, setNotificationOpen] = useState(false);
 
   return (
-    <header className="sticky top-2 z-50 mx-3 mt-2 md:hidden">
-      <div className="flex items-center justify-between gap-2 rounded-full border border-white/70 bg-white/70 py-1.5 pe-1.5 ps-1.5 shadow-[0_12px_34px_-12px_rgba(54,76,128,0.35)] backdrop-blur-xl">
-        <Link to="/profile" className="flex min-w-0 items-center gap-2.5">
-          <PersonAvatar name={userName} image={user?.profileImage} className="h-9 w-9" />
-          <div className="min-w-0">
-            <p className="text-caption leading-tight text-muted-foreground">{t("homePage.welcome")}</p>
-            <p className="truncate text-label font-bold leading-tight text-foreground">{userName}</p>
-          </div>
-        </Link>
+    <header className="px-3 pt-4 md:hidden">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-caption uppercase tracking-wide text-muted-foreground">{t("homePage.welcome")}</p>
+          <p className="truncate text-[26px] font-light leading-tight tracking-[-0.02em] text-foreground">{userName}</p>
+        </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-2">
           <ThemeToggle className="border-0 bg-white" />
           <NotificationsDropdown open={notificationOpen} onOpenChange={setNotificationOpen} />
+          <Link to="/profile" aria-label={userName}>
+            <PersonAvatar name={userName} image={user?.profileImage} className="h-11 w-11" />
+          </Link>
         </div>
       </div>
     </header>
