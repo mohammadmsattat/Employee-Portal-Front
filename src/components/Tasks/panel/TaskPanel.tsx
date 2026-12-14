@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlignLeft, ArrowLeft, CalendarDays, Check, Clock3, ListTodo, MoreHorizontal, Plus, Trash2, X } from "@/components/icons";
+import { AlignLeft, ArrowLeft, CalendarDays, Check, Clock3, ListTodo, MoreHorizontal, Pause, Play, Plus, Trash2, X } from "@/components/icons";
+import { usePersistentTaskTimer } from "@/hooks/Tasks/DetailsModels/TaskMenuActions/usePersistentTaskTimer";
 import { useIsPhone } from "@/components/home/HomeCard";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useScrollLock } from "@/hooks/useScrollLock";
@@ -41,6 +42,25 @@ type Props = {
 };
 
 /** The one place to read and change a task or subtask. Every change saves at once. */
+/** Phone: start or pause the timer without scrolling down to the Time section. */
+const PhoneTimerButton = ({ entityId }: { entityId: string }) => {
+  const { t } = useTranslation();
+  const { isRunning, formattedTime, start, pause } = usePersistentTaskTimer(entityId);
+  return (
+    <button
+      type="button"
+      onClick={isRunning ? pause : start}
+      aria-label={t("tasks.startTimer")}
+      className={`pointer-events-auto flex h-[52px] shrink-0 items-center justify-center gap-2 rounded-full px-5 text-body font-semibold shadow-pill transition active:scale-[0.98] ${
+        isRunning ? "bg-destructive text-[#fff]" : "bg-[hsl(223_52%_42%)] text-[#fff]"
+      }`}
+    >
+      {isRunning ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
+      <span dir="ltr" className="tabular-nums">{isRunning ? formattedTime : t("tasks.phone.timer")}</span>
+    </button>
+  );
+};
+
 const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: Props) => {
   const { t, i18n } = useTranslation();
   const { toast } = useToast();
@@ -457,11 +477,12 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
         )}
 
         {phone && entity && canEdit && entity.status !== "done" && entity.status !== "cancelled" && (
-          <div className="pointer-events-none absolute inset-x-3 bottom-3">
+          <div className="pointer-events-none absolute inset-x-3 bottom-3 flex gap-2">
+            <PhoneTimerButton entityId={subTaskId || taskId} />
             <button
               type="button"
               onClick={() => save({ status: "done" })}
-              className="pointer-events-auto flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-primary text-body font-semibold text-white shadow-pill transition active:scale-[0.98]"
+              className="pointer-events-auto flex h-[52px] min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-primary text-body font-semibold text-white shadow-pill transition active:scale-[0.98]"
             >
               <Check className="h-5 w-5" />
               {t("tasks.phone.markDone")}
