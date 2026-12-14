@@ -58,7 +58,7 @@ export default function AttendanceCard({ attendance, openAttendanceModal, classN
 
   const percent = Math.round(progress * 100);
   const smallRing = (
-    <div className="relative h-24 w-24 shrink-0">
+    <div className={`relative shrink-0 ${phone ? "h-[68px] w-[68px]" : "h-24 w-24"}`}>
       <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90">
         <circle cx="18" cy="18" r="16" fill="none" strokeWidth="3" className="stroke-primary/10" />
         {progress > 0 && (
@@ -66,8 +66,8 @@ export default function AttendanceCard({ attendance, openAttendanceModal, classN
         )}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-section font-semibold leading-none text-foreground"><bdi>{percent}%</bdi></span>
-        {today?.requiredHours ? (
+        <span className={`font-semibold leading-none text-foreground ${phone ? "text-label" : "text-section"}`}><bdi>{percent}%</bdi></span>
+        {today?.requiredHours && !phone ? (
           <span className="mt-1 text-caption leading-none text-muted-foreground"><bdi>{hoursText(today.requiredHours)}</bdi></span>
         ) : null}
       </div>
@@ -123,7 +123,7 @@ export default function AttendanceCard({ attendance, openAttendanceModal, classN
       <HomeCard title={t("attendance.timeTracker")} to="/attendance" className={className}>
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <span dir="ltr" className="block text-[40px] font-light tabular-nums leading-none text-foreground">{shortClock}</span>
+            <span dir="ltr" className="block text-[34px] font-light tabular-nums leading-none text-foreground">{shortClock}</span>
             <span className="mt-1.5 block text-caption text-muted-foreground">{t("attendance.workTime")}</span>
           </div>
           {smallRing}

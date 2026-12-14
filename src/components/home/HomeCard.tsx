@@ -55,7 +55,7 @@ export default function HomeCard({ title, to, more, id, className, summary, icon
             </span>
           )}
           <span className="min-w-0 flex-1 truncate text-caption font-medium uppercase tracking-wide text-foreground">{title}</span>
-          <span className="shrink-0 text-caption text-muted-foreground">{summary}</span>
+          <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-label font-semibold text-foreground">{summary}</span>
           <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-500", rowOpen && "rotate-180")} />
         </button>
         <div className={cn("grid transition-[grid-template-rows,opacity] duration-500 ease-[var(--ease)]", rowOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>

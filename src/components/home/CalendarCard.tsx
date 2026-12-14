@@ -71,7 +71,7 @@ export default function CalendarCard({ tasks, failed, className }: { tasks: MyTa
           <span className="min-w-0 flex-1 truncate text-caption font-medium uppercase tracking-wide text-foreground">
             {selected.toLocaleDateString(i18n.language, { month: "long", year: "numeric" })}
           </span>
-          <span className="shrink-0 text-caption text-muted-foreground">
+          <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-label font-semibold text-foreground">
             {dueToday ? t("home.dueTodayCount", { count: dueToday }) : t("home.nothingDueToday")}
           </span>
           <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
