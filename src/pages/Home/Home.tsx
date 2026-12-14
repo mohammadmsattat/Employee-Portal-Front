@@ -56,22 +56,22 @@ const Home = () => {
           Below a laptop the wrappers disappear (contents) and the cards stack in their own order. */}
       <div className="stagger mt-4 grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-[1fr_2fr_1.05fr]">
         <div className="contents xl:flex xl:flex-col xl:gap-4">
-          <LeaveCard balances={leaveBalances} className="order-3 xl:order-1 xl:min-h-[15.5rem]" />
+          <LeaveCard balances={leaveBalances} className="order-3 xl:order-1 xl:min-h-[12.5rem]" />
           <HomeCard
             title={t("home.myRequests")}
             to="/requests"
             id="requests"
             more={myRequests.length > 2 ? <RequestRows requests={myRequests.slice(2, 4)} /> : undefined}
-            className="order-6 xl:order-2 xl:min-h-[16.5rem]"
+            className="order-6 xl:order-2 xl:min-h-[15rem]"
           >
             {myRequests.length ? <RequestRows requests={myRequests.slice(0, 2)} /> : <Empty text={t("home.noRequests")} />}
           </HomeCard>
         </div>
 
         <div className="contents xl:grid xl:grid-cols-2 xl:content-start xl:gap-4">
-          <WeekCard summary={attendance.summary} className="order-4 xl:order-1 xl:min-h-[15.5rem]" />
-          <AttendanceCard attendance={attendance} openAttendanceModal={openAttendanceModal} className="xl:order-2 xl:min-h-[15.5rem]" />
-          <CalendarCard tasks={myTasks?.tasks ?? []} failed={tasksFailed} className="order-5 md:col-span-2 xl:order-3 xl:min-h-[16.5rem]" />
+          <WeekCard summary={attendance.summary} className="order-4 xl:order-1 xl:min-h-[12.5rem]" />
+          <AttendanceCard attendance={attendance} openAttendanceModal={openAttendanceModal} className="xl:order-2 xl:min-h-[12.5rem]" />
+          <CalendarCard tasks={myTasks?.tasks ?? []} failed={tasksFailed} className="order-5 md:col-span-2 xl:order-3 xl:min-h-[15rem]" />
         </div>
 
         <TaskDeck tasks={myTasks?.tasks ?? []} approvals={approvals} approvalsCount={approvalsCount} />

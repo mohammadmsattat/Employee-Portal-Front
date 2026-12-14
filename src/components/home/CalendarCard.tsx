@@ -3,7 +3,8 @@ import { useFitCount } from "@/hooks/useFitCount";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, ChevronRight } from "@/components/icons";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "@/components/icons";
+import { toggleCard, useCardOpen } from "@/hooks/useCardOpen";
 import { addDays, dayKey, weekStart } from "./dates";
 import type { MyTask } from "@/rtk/Tasks/globalDashboardApi";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,7 @@ const span = (task: MyTask) => {
 export default function CalendarCard({ tasks, failed, className }: { tasks: MyTask[]; failed?: boolean; className?: string }) {
   const { t, i18n } = useTranslation();
   const [selected, setSelected] = useState(() => new Date());
+  const open = useCardOpen("calendar");
 
   const today = dayKey(new Date());
   const start = weekStart(selected);
@@ -42,6 +44,59 @@ export default function CalendarCard({ tasks, failed, className }: { tasks: MyTa
   const barRows = Math.min(shown, MAX_ROWS);
   const onSelected = dated.filter((item) => item.from <= selectedKey && item.to >= selectedKey);
 
+  // closed: how busy the week is, what is due today, what comes next
+  const dueToday = dated.filter((item) => item.from <= today && item.to >= today).length;
+  const next = dated.filter((item) => item.from > today).sort((a, b) => (a.from < b.from ? -1 : 1))[0];
+  const toggle = (
+    <button
+      type="button"
+      onClick={() => toggleCard("calendar")}
+      aria-expanded={open}
+      aria-label={t(open ? "home.showLess" : "home.showMore")}
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-foreground transition hover:bg-primary hover:text-white"
+    >
+      {open ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
+    </button>
+  );
+
+  if (!open && !failed) {
+    return (
+      <section className={cn("flex min-w-0 flex-col surface p-5 sm:p-6", className)}>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-section font-semibold text-foreground">
+            {selected.toLocaleDateString(i18n.language, { month: "long", year: "numeric" })}
+          </h2>
+          {toggle}
+        </div>
+        <div className="mt-4 grid grid-cols-7 text-center">
+          {days.map((date, i) => {
+            const busy = thisWeek.some((item) => item.from <= keys[i] && item.to >= keys[i]);
+            const isToday = keys[i] === today;
+            return (
+              <div key={keys[i]} className="flex flex-col items-center gap-1.5">
+                <span className={`text-caption ${isToday ? "font-bold text-foreground" : "text-muted-foreground"}`}>
+                  {date.toLocaleDateString(i18n.language, { weekday: "narrow" })}
+                </span>
+                <span className={`h-2.5 w-2.5 rounded-full ${isToday ? "bg-primary ring-4 ring-primary/15" : busy ? "bg-primary/60" : "bg-slate-300"}`} />
+              </div>
+            );
+          })}
+        </div>
+        <div className="mt-auto pt-4">
+          <p className="text-body font-semibold text-foreground">{dueToday ? t("home.dueTodayCount", { count: dueToday }) : t("home.nothingDueToday")}</p>
+          {next && (
+            <p className="truncate text-caption text-muted-foreground">
+              {t("home.nextTask", {
+                title: next.task.title,
+                day: new Date(next.from + "T00:00:00").toLocaleDateString(i18n.language, { weekday: "short", day: "numeric", month: "short" }),
+              })}
+            </p>
+          )}
+        </div>
+      </section>
+    );
+  }
+
   const pill = "rounded-full bg-white px-4 py-2 text-caption font-semibold text-foreground transition hover:text-primary";
   const arrow = "flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white";
 
@@ -61,6 +116,7 @@ export default function CalendarCard({ tasks, failed, className }: { tasks: MyTa
           </button>
         </div>
         <button type="button" onClick={() => setSelected(month(1))} className={pill}>{monthName(month(1))}</button>
+        {toggle}
       </div>
 
       <div className="mt-4 grid grid-cols-7 gap-1">

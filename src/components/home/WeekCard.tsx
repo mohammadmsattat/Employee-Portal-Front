@@ -12,22 +12,28 @@ export default function WeekCard({ summary, className }: { summary: AttendanceSu
   const days = Array.from({ length: 7 }, (_, i) => {
     const date = addDays(start, i);
     const key = dayKey(date);
-    return { date, key, worked: summary?.dailyDetails.find((day) => day.date === key)?.workedHours ?? 0 };
+    const detail = summary?.dailyDetails.find((day) => day.date === key);
+    return { date, key, worked: detail?.workedHours ?? 0, required: detail?.requiredHours ?? 0, late: !!detail?.late };
   });
 
   const total = days.reduce((sum, day) => sum + day.worked, 0);
   const longest = Math.max(8, ...days.map((day) => day.worked));
 
-  return (
-    <HomeCard title={t("home.myWeek")} to="/attendance" className={className}>
-      <div className="flex items-end gap-3">
-        <span className="text-[36px] font-light leading-none text-foreground">
-          <bdi>{t("attendance.units.hoursShort", { n: Math.round(total * 10) / 10 })}</bdi>
-        </span>
-        <span className="max-w-[8rem] text-caption leading-tight text-muted-foreground">{t("home.workTimeWeek")}</span>
-      </div>
+  const target = days.reduce((sum, day) => sum + day.required, 0);
+  const best = days.reduce((top, day) => (day.worked > top.worked ? day : top), days[0]);
+  const workedDays = days.filter((day) => day.worked > 0);
+  const average = workedDays.length ? total / workedDays.length : 0;
+  const lateDays = days.filter((day) => day.late).length;
+  const hours = (n: number) => t("attendance.units.hoursShort", { n: Math.round(n * 10) / 10 });
 
-      <div className="mt-3 grid min-h-[72px] flex-1 grid-cols-7">
+  return (
+    <HomeCard
+      title={t("home.myWeek")}
+      to="/attendance"
+      id="week"
+      more={
+        <div>
+          <div className="grid h-36 grid-cols-7">
         {days.map(({ date, key, worked }) => {
           const isToday = key === today;
           const height = `${Math.max((worked / longest) * 100, 8)}%`;
@@ -56,6 +62,36 @@ export default function WeekCard({ summary, className }: { summary: AttendanceSu
           );
         })}
       </div>
+
+          <dl className="mt-4 grid grid-cols-3 gap-3">
+            <div>
+              <dt className="text-caption text-muted-foreground">{t("home.bestDay")}</dt>
+              <dd className="text-label font-semibold text-foreground">
+                {best.worked ? `${best.date.toLocaleDateString(i18n.language, { weekday: "short" })} · ${hoursText(best.worked)}` : "—"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-caption text-muted-foreground">{t("home.dailyAverage")}</dt>
+              <dd className="text-label font-semibold text-foreground">{workedDays.length ? hoursText(average) : "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-caption text-muted-foreground">{t("home.lateDays")}</dt>
+              <dd className="text-label font-semibold text-foreground">{lateDays}</dd>
+            </div>
+          </dl>
+        </div>
+      }
+      className={className}
+    >
+      <span className="text-[36px] font-light leading-none text-foreground">
+        <bdi>{hours(total)}</bdi>
+      </span>
+      {target > 0 && <span className="mt-1 block text-caption text-muted-foreground">{t("home.weekOf", { target: hours(target) })}</span>}
+      {target > 0 && (
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-secondary">
+          <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min((total / target) * 100, 100)}%` }} />
+        </div>
+      )}
     </HomeCard>
   );
 }
