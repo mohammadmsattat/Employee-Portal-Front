@@ -578,7 +578,8 @@
       "title": "Filters",
       "all": "All",
       "show": "Show results"
-    }
+    },
+    "noOvertime": "No approved overtime yet"
   },
   "taskForms": {
     "deleteItem": "Delete item",

@@ -13,6 +13,7 @@ import { FilterButton, FilterPill, FilterSheet, SearchBox } from "@/components/r
 import { summaryLine, typeName } from "@/components/requests/requestText";
 import { RequestDetails } from "@/components/requests/RequestDetails";
 import { NewRequestModal } from "@/components/requests/NewRequestModal";
+import { OvertimeModal } from "@/components/requests/OvertimeModal";
 import { LeaveBalancesModal } from "@/components/requests/LeaveBalancesModal";
 import type { LayoutContext } from "@/components/layout/Layout";
 import { useRequests, type RequestItem } from "@/hooks/requests/useRequests";
@@ -55,6 +56,7 @@ const Requests = () => {
   const [choosing, setChoosing] = useState(false);
   const [showBalances, setShowBalances] = useState(false);
   const [sheet, setSheet] = useState(false);
+  const [showOvertime, setShowOvertime] = useState(false);
 
   const update = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
@@ -129,13 +131,12 @@ const Requests = () => {
 
   const annual = balances.find((balance) => balance.typeKey === "annual");
 
-  const overtimeHours = mine
-    .filter((item) => item.kind === "overtime" && item.status === "approved")
-    .reduce((sum, item) => sum + (item.hours || 0), 0);
+  const approvedOvertime = mine.filter((item) => item.kind === "overtime" && item.status === "approved");
+  const overtimeHours = approvedOvertime.reduce((sum, item) => sum + (item.hours || 0), 0);
 
   const numbers = [
-    { label: t("requests.numbers.leaveLeft"), value: annual ? annual.remainingDays : "—", onOpen: () => setShowBalances(true) },
-    { label: t("requests.numbers.overtime"), value: hoursText(overtimeHours) },
+    { label: t("requests.numbers.leaveLeft"), value: annual ? annual.remainingDays : "—", onOpen: () => setShowBalances(true), title: t("requests.balancesTitle") },
+    { label: t("requests.numbers.overtime"), value: hoursText(overtimeHours), onOpen: () => setShowOvertime(true), title: t("requests.numbers.overtime") },
   ];
 
   const send = async (item: RequestItem, action: "approve" | "reject", reason?: string) => {
@@ -215,7 +216,7 @@ const Requests = () => {
                   <dt className="truncate px-3 pb-1.5 text-label text-muted-foreground max-md:hidden">{number.label}</dt>
                   <dd>
                     {number.onOpen ? (
-                      <button type="button" onClick={number.onOpen} aria-label={t("requests.balancesTitle")} className={cn(pill, "w-full transition hover:bg-white/80")}>
+                      <button type="button" onClick={number.onOpen} aria-label={number.title} className={cn(pill, "w-full transition hover:bg-white/80")}>
                         {body}
                       </button>
                     ) : (
@@ -362,6 +363,8 @@ const Requests = () => {
           ]}
         />
       )}
+
+      {showOvertime && <OvertimeModal items={approvedOvertime} onClose={() => setShowOvertime(false)} />}
 
       {showBalances && <LeaveBalancesModal balances={balances} onClose={() => setShowBalances(false)} />}
 
