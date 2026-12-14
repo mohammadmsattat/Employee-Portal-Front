@@ -12,6 +12,7 @@ import {
 } from "@/components/icons";
 
 import { useTopbar } from "@/hooks/Topbar/useTopbar";
+import { FilterButton, FilterSheet } from "@/components/requests/Filters";
 import WorkspaceTree from "@/components/Tasks/WorkspaceTree";
 import ListView from "@/components/Tasks/views/ListView";
 import BoardView from "@/components/Tasks/views/BoardView";
@@ -93,6 +94,7 @@ const TasksPage = () => {
   const [showCancelled, setShowCancelled] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [filterSheet, setFilterSheet] = useState(false);
 
   const [addTo, setAddTo] = useState<any>(null);
   const [subTaskParent, setSubTaskParent] = useState<any>(null);
@@ -314,6 +316,9 @@ const TasksPage = () => {
     />
   );
 
+  // phone: what is on in the filter sheet
+  const sheetCount = [priority, person].filter(Boolean).length + Number(showCancelled) + Number(showArchived);
+
   const control = "h-10 rounded-full bg-white px-3 text-sm text-slate-700 focus:border-primary focus:outline-none";
   const chip = (active: boolean) =>
     cn(control, "font-medium", active && "border-primary bg-blue-50 text-primary");
@@ -372,12 +377,12 @@ const TasksPage = () => {
             <>
           <div className="flex flex-wrap items-center gap-2">
             {!isDesktop && (
-              <button type="button" onClick={() => setSidebarOpen(true)} aria-label={t("tasks.lists")} className={control}>
+              <button type="button" onClick={() => setSidebarOpen(true)} aria-label={t("tasks.lists")} className={cn(control, "max-md:flex max-md:w-10 max-md:items-center max-md:justify-center max-md:px-0")}>
                 <Menu className="h-5 w-5" />
               </button>
             )}
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-xl font-bold text-slate-900 sm:text-2xl">
+              <h1 className="truncate text-xl font-bold text-slate-900 sm:text-2xl max-md:!text-[22px] max-md:!font-light">
                 {mine ? t("tasks.myTasks") : selectedList.name}
               </h1>
               {!mine && (
@@ -391,10 +396,10 @@ const TasksPage = () => {
                   <button
                     type="button"
                     onClick={addTask}
-                    className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-white hover:bg-portal-hover shadow-pill"
+                    className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-white hover:bg-portal-hover shadow-pill max-md:w-10 max-md:justify-center max-md:px-0"
                   >
                     <Plus className="h-4 w-4" />
-                    {t("tasks.newTask")}
+                    <span className="max-md:sr-only">{t("tasks.newTask")}</span>
                   </button>
                 </PopoverTrigger>
                 <PopoverContent align="end" className="max-h-72 w-64 overflow-y-auto rounded-2xl p-1.5">
@@ -420,7 +425,7 @@ const TasksPage = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex rounded-full bg-white p-1">
+            <div className="flex rounded-full bg-white p-1 max-md:w-full">
               {VIEWS.map(({ key, icon: Icon }) => (
                 <button
                   key={key}
@@ -428,7 +433,7 @@ const TasksPage = () => {
                   onClick={() => changeView(key)}
                   aria-pressed={view === key}
                   className={cn(
-                    "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-semibold",
+                    "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-semibold max-md:flex-1 max-md:justify-center max-md:whitespace-nowrap max-md:px-1",
                     view === key ? "bg-primary text-white" : "text-slate-600 hover:bg-slate-50",
                   )}
                 >
@@ -438,7 +443,7 @@ const TasksPage = () => {
               ))}
             </div>
 
-            <label className="relative min-w-[160px] flex-1 sm:max-w-xs">
+            <label className="relative min-w-[160px] flex-1 sm:max-w-xs max-md:min-w-0">
               <Search className="pointer-events-none absolute top-3 h-4 w-4 text-slate-400 ltr:left-3 rtl:right-3" />
               <input
                 value={search}
@@ -448,7 +453,11 @@ const TasksPage = () => {
               />
             </label>
 
-            <select value={priority} onChange={(e) => setPriority(e.target.value)} className={control}>
+            <span className="md:hidden">
+              <FilterButton ns="tasks" count={sheetCount} onClick={() => setFilterSheet(true)} />
+            </span>
+
+            <select value={priority} onChange={(e) => setPriority(e.target.value)} className={cn(control, "max-md:hidden")}>
               <option value="">{t("tasks.allPriorities")}</option>
               {["low", "medium", "high", "urgent"].map((key) => (
                 <option key={key} value={key}>
@@ -458,7 +467,7 @@ const TasksPage = () => {
             </select>
 
             {!mine && (
-              <select value={person} onChange={(e) => setPerson(e.target.value)} className={control}>
+              <select value={person} onChange={(e) => setPerson(e.target.value)} className={cn(control, "max-md:hidden")}>
                 <option value="">{t("tasks.allPeople")}</option>
                 {people.map((p) => (
                   <option key={p._id} value={p._id}>
@@ -468,10 +477,10 @@ const TasksPage = () => {
               </select>
             )}
 
-            <button type="button" aria-pressed={showCancelled} onClick={() => setShowCancelled((v) => !v)} className={chip(showCancelled)}>
+            <button type="button" aria-pressed={showCancelled} onClick={() => setShowCancelled((v) => !v)} className={cn(chip(showCancelled), "max-md:hidden")}>
               {t("tasks.showCancelled")}
             </button>
-            <button type="button" aria-pressed={showArchived} onClick={() => setShowArchived((v) => !v)} className={chip(showArchived)}>
+            <button type="button" aria-pressed={showArchived} onClick={() => setShowArchived((v) => !v)} className={cn(chip(showArchived), "max-md:hidden")}>
               {t("tasks.showArchived")}
             </button>
           </div>
@@ -538,6 +547,59 @@ const TasksPage = () => {
             )
           }
           onChanged={query.refetch}
+        />
+      )}
+
+      {filterSheet && (
+        <FilterSheet
+          ns="tasks"
+          count={sheetCount}
+          onClose={() => setFilterSheet(false)}
+          onClear={() => {
+            setPriority("");
+            setPerson("");
+            setShowCancelled(false);
+            setShowArchived(false);
+          }}
+          groups={[
+            {
+              label: t("tasks.filters.priority"),
+              value: priority || "all",
+              options: ["low", "medium", "high", "urgent"].map((key) => ({ value: key, label: t(`tasks.priorities.${key}`) })),
+              onChange: (value) => setPriority(value === "all" ? "" : value),
+            },
+            ...(mine
+              ? []
+              : [
+                  {
+                    label: t("tasks.filters.person"),
+                    value: person || "all",
+                    options: people.map((p) => ({ value: p._id, label: p.fullName })),
+                    onChange: (value: string) => setPerson(value === "all" ? "" : value),
+                  },
+                ]),
+          ]}
+          extra={
+            <section>
+              <h3 className="mb-2 px-1 text-caption font-medium uppercase tracking-wide text-muted-foreground">{t("tasks.filters.alsoShow")}</h3>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { on: showCancelled, toggle: () => setShowCancelled((v) => !v), label: t("tasks.showCancelled") },
+                  { on: showArchived, toggle: () => setShowArchived((v) => !v), label: t("tasks.showArchived") },
+                ].map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    aria-pressed={item.on}
+                    onClick={item.toggle}
+                    className={cn("h-10 rounded-full px-4 text-label font-semibold transition", item.on ? "bg-primary text-white" : "bg-white text-foreground")}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </section>
+          }
         />
       )}
 

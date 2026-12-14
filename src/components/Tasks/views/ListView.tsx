@@ -14,7 +14,7 @@ const ListView = (props: TaskViewProps) => {
   const [openIds, setOpenIds] = useState<Record<string, boolean>>({});
 
   return (
-    <div className="max-h-[70vh] overflow-y-auto rounded-3xl border border-slate-200 bg-white">
+    <div className="max-h-[70vh] overflow-y-auto rounded-3xl border border-slate-200 bg-white max-md:max-h-none max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:bg-transparent">
       <div className="sticky top-0 z-10 hidden bg-white grid-cols-[minmax(0,1fr)_130px_130px_140px_190px_40px] gap-3 border-b border-slate-100 px-4 py-3 text-xs font-semibold text-slate-400 lg:grid">
         <span>{t("tasks.title")}</span>
         <span>{t("tasks.assignTo")}</span>
@@ -35,7 +35,7 @@ const ListView = (props: TaskViewProps) => {
             <div
               onClick={() => props.onOpen(task)}
               className={cn(
-                "grid cursor-pointer grid-cols-[minmax(0,1fr)_40px] items-center gap-x-3 gap-y-2 border-b border-slate-100 px-4 py-3 hover:bg-slate-50 lg:grid-cols-[minmax(0,1fr)_130px_130px_140px_190px_40px]",
+                "grid cursor-pointer grid-cols-[minmax(0,1fr)_40px] items-center gap-x-3 gap-y-2 max-md:gap-y-1 border-b border-slate-100 px-4 py-3 hover:bg-slate-50 max-md:mb-2 max-md:rounded-2xl max-md:border-0 max-md:bg-white max-md:px-3 lg:grid-cols-[minmax(0,1fr)_130px_130px_140px_190px_40px]",
                 props.highlightedTaskId === task._id && "bg-blue-50",
               )}
             >
@@ -47,7 +47,7 @@ const ListView = (props: TaskViewProps) => {
                     event.stopPropagation();
                     setOpenIds((ids) => ({ ...ids, [task._id]: !expanded }));
                   }}
-                  className={cn("mt-0.5 shrink-0 text-slate-400", !subTasks.length && "invisible")}
+                  className={cn("mt-0.5 shrink-0 text-slate-400", !subTasks.length && "invisible max-md:hidden")}
                 >
                   {expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4 rtl:rotate-180" />}
                 </button>
@@ -65,7 +65,7 @@ const ListView = (props: TaskViewProps) => {
                 </div>
               </div>
 
-              <div className="col-start-1 row-start-2 flex flex-wrap items-center gap-2 ps-6 lg:contents">
+              <div className="col-start-1 row-start-2 flex flex-wrap items-center gap-2 ps-6 max-md:ps-0 lg:contents">
                 <People people={task.assignedTo} />
                 <div onClick={(event) => event.stopPropagation()}>
                   <PriorityDropdown
@@ -94,7 +94,7 @@ const ListView = (props: TaskViewProps) => {
                 <div
                   key={sub._id}
                   onClick={() => props.onOpenSubTask(sub, task)}
-                  className="flex cursor-pointer flex-wrap items-center gap-2 border-b border-slate-100 bg-slate-50/60 py-2 pe-4 ps-12 hover:bg-slate-100"
+                  className="flex cursor-pointer flex-wrap items-center gap-2 border-b border-slate-100 bg-slate-50/60 py-2 pe-4 ps-12 hover:bg-slate-100 max-md:mb-2 max-md:rounded-2xl max-md:border-0 max-md:bg-white/70"
                 >
                   <span
                     className={cn(

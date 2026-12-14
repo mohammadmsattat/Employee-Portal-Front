@@ -1,4 +1,5 @@
 // The filter pills and the search box above the list.
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, Search, SlidersHorizontal, X } from "@/components/icons";
 import { Modal } from "@/components/ui/modal";
@@ -66,14 +67,14 @@ export const SearchBox = ({ value, onChange, placeholder }: { value: string; onC
 type Group = { label: string; value: string; options: { value: string; label: string }[]; onChange: (value: string) => void };
 
 /** Phone: one round button instead of the row of pills. A number shows how many filters are on. */
-export const FilterButton = ({ count, onClick }: { count: number; onClick: () => void }) => {
+export const FilterButton = ({ count, onClick, ns = "requests" }: { count: number; onClick: () => void; ns?: string }) => {
   const { t } = useTranslation();
 
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={t("requests.filters.title")}
+      aria-label={t(`${ns}.filters.title`)}
       className={cn(
         "relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
         count ? "bg-primary text-white" : "bg-white text-foreground",
@@ -90,7 +91,23 @@ export const FilterButton = ({ count, onClick }: { count: number; onClick: () =>
 };
 
 /** The filters in a bottom sheet: a small title, then chips to tap, one group at a time. */
-export const FilterSheet = ({ groups, count, onClear, onClose }: { groups: Group[]; count: number; onClear: () => void; onClose: () => void }) => {
+export const FilterSheet = ({
+  groups,
+  count,
+  onClear,
+  onClose,
+  ns = "requests",
+  extra,
+}: {
+  groups: Group[];
+  count: number;
+  onClear: () => void;
+  onClose: () => void;
+  /** Which part of the translations holds the texts (title, all, show, clear). */
+  ns?: string;
+  /** More sections after the groups, for example on/off chips. */
+  extra?: ReactNode;
+}) => {
   const { t } = useTranslation();
 
   return (
@@ -99,16 +116,16 @@ export const FilterSheet = ({ groups, count, onClear, onClose }: { groups: Group
       dismissible
       open
       onClose={onClose}
-      title={t("requests.filters.title")}
+      title={t(`${ns}.filters.title`)}
       icon={<SlidersHorizontal className="h-5 w-5" />}
       footer={
         <>
           <button type="button" onClick={onClose} className="h-12 rounded-full bg-primary px-6 text-label font-semibold text-white">
-            {t("requests.filters.show")}
+            {t(`${ns}.filters.show`)}
           </button>
           {count > 0 && (
             <button type="button" onClick={onClear} className="h-12 rounded-full px-6 text-label font-semibold text-primary">
-              {t("requests.filters.clear")}
+              {t(`${ns}.filters.clear`)}
             </button>
           )}
         </>
@@ -119,7 +136,7 @@ export const FilterSheet = ({ groups, count, onClear, onClose }: { groups: Group
           <section key={group.label}>
             <h3 className="mb-2 px-1 text-caption font-medium uppercase tracking-wide text-muted-foreground">{group.label}</h3>
             <div className="flex flex-wrap gap-2">
-              {[{ value: "all", label: t("requests.filters.all") }, ...group.options].map((option) => (
+              {[{ value: "all", label: t(`${ns}.filters.all`) }, ...group.options].map((option) => (
                 <button
                   key={option.value}
                   type="button"
@@ -135,6 +152,7 @@ export const FilterSheet = ({ groups, count, onClear, onClose }: { groups: Group
             </div>
           </section>
         ))}
+        {extra}
       </div>
     </Modal>
   );

@@ -350,6 +350,15 @@
       "noPeople": "No one is assigned yet",
       "all": "All tasks",
       "clear": "Show all"
+    },
+    "filters": {
+      "title": "Filters",
+      "all": "All",
+      "show": "Show results",
+      "clear": "Clear",
+      "priority": "Priority",
+      "person": "Person",
+      "alsoShow": "Also show"
     }
   },
   "auth": {
