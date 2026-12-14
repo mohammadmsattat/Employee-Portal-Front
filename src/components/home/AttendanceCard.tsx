@@ -60,9 +60,9 @@ export default function AttendanceCard({ attendance, openAttendanceModal, classN
   const smallRing = (
     <div className={`relative shrink-0 ${phone ? "h-[68px] w-[68px]" : "h-24 w-24"}`}>
       <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90">
-        <circle cx="18" cy="18" r="16" fill="none" strokeWidth="3" className={phone ? "stroke-emerald-500/20" : "stroke-primary/10"} />
+        <circle cx="18" cy="18" r="16" fill="none" strokeWidth="3" className="stroke-primary/10" />
         {progress > 0 && (
-          <circle cx="18" cy="18" r="16" fill="none" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${progress * 100.5} 100.5`} className={phone ? "stroke-emerald-500" : "stroke-primary"} />
+          <circle cx="18" cy="18" r="16" fill="none" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${progress * 100.5} 100.5`} className="stroke-primary" />
         )}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">

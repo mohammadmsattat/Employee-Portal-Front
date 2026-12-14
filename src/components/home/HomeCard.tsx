@@ -7,16 +7,6 @@ import { ArrowUpRight, ChevronDown } from "@/components/icons";
 import { toggleCard, useCardOpen } from "@/hooks/useCardOpen";
 import { cn } from "@/lib/utils";
 
-// soft colour per card (icon circle + number pill). Full class names, so Tailwind keeps them.
-export const TONES = {
-  green: { icon: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300", pill: "bg-emerald-500/15 text-emerald-800 dark:text-emerald-200" },
-  blue: { icon: "bg-blue-500/15 text-blue-700 dark:text-blue-300", pill: "bg-blue-500/15 text-blue-800 dark:text-blue-200" },
-  amber: { icon: "bg-amber-500/20 text-amber-700 dark:text-amber-300", pill: "bg-amber-500/20 text-amber-800 dark:text-amber-200" },
-  violet: { icon: "bg-violet-500/15 text-violet-700 dark:text-violet-300", pill: "bg-violet-500/15 text-violet-800 dark:text-violet-200" },
-  rose: { icon: "bg-rose-500/15 text-rose-700 dark:text-rose-300", pill: "bg-rose-500/15 text-rose-800 dark:text-rose-200" },
-} as const;
-export type Tone = keyof typeof TONES;
-
 type HomeCardProps = {
   title: string;
   /** Page the round arrow button opens. */
@@ -29,7 +19,6 @@ type HomeCardProps = {
   /** Phones: the card becomes one row with this short value; it opens to show everything. */
   summary?: React.ReactNode;
   icon?: React.ComponentType<{ className?: string }>;
-  tone?: Tone;
   children: React.ReactNode;
 };
 
@@ -47,7 +36,7 @@ export const useIsPhone = () =>
 
 const roundButton = "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-foreground transition hover:bg-primary hover:text-white";
 
-export default function HomeCard({ title, to, more, id, className, summary, icon: Icon, tone = "blue", children }: HomeCardProps) {
+export default function HomeCard({ title, to, more, id, className, summary, icon: Icon, children }: HomeCardProps) {
   const { t } = useTranslation();
   const open = useCardOpen(more ? id : undefined);
   const toggle = () => id && toggleCard(id);
@@ -62,7 +51,7 @@ export default function HomeCard({ title, to, more, id, className, summary, icon
         <div className="flex h-12 items-center gap-2">
           <button type="button" onClick={() => toggleCard(rowId)} aria-expanded={rowOpen} className="flex min-w-0 items-center gap-3 text-start">
             {Icon && (
-              <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-full", TONES[tone].icon)}>
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
                 <Icon className="h-4 w-4" />
               </span>
             )}
@@ -74,7 +63,7 @@ export default function HomeCard({ title, to, more, id, className, summary, icon
             </Link>
           )}
           <button type="button" onClick={() => toggleCard(rowId)} tabIndex={-1} aria-hidden className="flex h-full min-w-0 flex-1 items-center justify-end gap-2">
-            <span className={cn("shrink-0 rounded-full px-3 py-1 text-label font-semibold", TONES[tone].pill)}>{summary}</span>
+            <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-label font-semibold text-foreground">{summary}</span>
             <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-500", rowOpen && "rotate-180")} />
           </button>
         </div>

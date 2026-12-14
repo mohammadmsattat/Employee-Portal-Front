@@ -14,7 +14,6 @@ export default function LeaveCard({ balances, className }: { balances: LeaveBala
       to="/requests?kind=leave"
       id="leave"
       icon={LeaveIcon}
-      tone="amber"
       summary={annual ? <bdi>{annual.remainingDays} / {annual.totalAllowed}</bdi> : "—"}
       more={others.length ? (
       <ul className="space-y-1">
