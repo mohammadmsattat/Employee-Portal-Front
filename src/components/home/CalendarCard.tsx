@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Calendar, ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "@/components/icons";
-import { useIsPhone } from "./HomeCard";
+import { TONES, useIsPhone } from "./HomeCard";
 import { toggleCard, useCardOpen } from "@/hooks/useCardOpen";
 import { addDays, dayKey, weekStart } from "./dates";
 import type { MyTask } from "@/rtk/Tasks/globalDashboardApi";
@@ -65,13 +65,13 @@ export default function CalendarCard({ tasks, failed, className }: { tasks: MyTa
     return (
       <section className={cn("min-w-0 surface px-3", className)}>
         <button type="button" onClick={() => toggleCard("calendar")} aria-expanded={false} className="flex h-12 w-full items-center gap-3 text-start">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
+          <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-full", TONES.violet.icon)}>
             <Calendar className="h-4 w-4" />
           </span>
           <span className="min-w-0 flex-1 truncate text-caption font-medium uppercase tracking-wide text-foreground">
             {selected.toLocaleDateString(i18n.language, { month: "long", year: "numeric" })}
           </span>
-          <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-label font-semibold text-foreground">
+          <span className={cn("shrink-0 rounded-full px-3 py-1 text-label font-semibold", TONES.violet.pill)}>
             {dueToday ? t("home.dueTodayCount", { count: dueToday }) : t("home.nothingDueToday")}
           </span>
           <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />

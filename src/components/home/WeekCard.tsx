@@ -33,6 +33,7 @@ export default function WeekCard({ summary, className }: { summary: AttendanceSu
       to="/attendance"
       id="week"
       icon={BarChart3}
+      tone="blue"
       summary={<bdi>{target > 0 ? `${hours(total)} / ${hours(target)}` : hours(total)}</bdi>}
       more={
         <div>

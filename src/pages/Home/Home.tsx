@@ -62,6 +62,7 @@ const Home = () => {
             to="/requests"
             id="requests"
             icon={RequestsIcon}
+            tone="rose"
             summary={<bdi>{myRequests.length}</bdi>}
             more={myRequests.length > 2 ? <RequestRows requests={myRequests.slice(2, 4)} /> : undefined}
             className="order-6 xl:order-2"
