@@ -370,8 +370,10 @@
       "open": "Open",
       "later": "Later",
       "done": "Done",
-      "showMore": "Show more"
-    }
+      "showMore": "Show more",
+      "markDone": "Mark as done"
+    },
+    "more": "More"
   },
   "auth": {
     "help": "Trouble signing in? Contact your HR team.",

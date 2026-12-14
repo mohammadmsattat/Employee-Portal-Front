@@ -1,6 +1,9 @@
 import { Fragment, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlignLeft, ArrowLeft, Check, Clock3, ListTodo, Plus, Trash2, X } from "@/components/icons";
+import { AlignLeft, ArrowLeft, CalendarDays, Check, Clock3, ListTodo, MoreHorizontal, Plus, Trash2, X } from "@/components/icons";
+import { useIsPhone } from "@/components/home/HomeCard";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useScrollLock } from "@/hooks/useScrollLock";
 import StatusDropdown from "@/components/Tasks/StatusDropdown";
 import PriorityDropdown from "@/components/Tasks/PriorityDropdown";
 import AttachmentSection from "@/components/Tasks/Attachments/AttachmentSection";
@@ -41,6 +44,8 @@ type Props = {
 const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: Props) => {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const phone = useIsPhone();
+  useScrollLock();
 
   const taskQuery = useGetTaskByIdQuery({ listId, id: taskId }, { skip: !listId, refetchOnMountOrArgChange: true });
   const subQuery = useGetSubTaskByIdQuery(
@@ -148,9 +153,38 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
       <aside
         role="dialog"
         aria-label={entity?.title || t("tasks.title")}
-        className="absolute inset-0 flex flex-col overflow-hidden bg-white shadow-2xl sm:inset-y-4 sm:end-4 sm:start-auto sm:w-1/2 sm:min-w-[560px] sm:max-w-[820px] sm:rounded-3xl"
+        className="absolute inset-0 flex flex-col overflow-hidden bg-white shadow-2xl max-sm:[background:var(--page-gradient)] sm:inset-y-4 sm:end-4 sm:start-auto sm:w-1/2 sm:min-w-[560px] sm:max-w-[820px] sm:rounded-3xl"
       >
-        <header className="flex items-center gap-2 px-4 py-3 sm:px-6">
+        {phone && (
+          <header className="flex items-center gap-2 px-3 pb-1 pt-3">
+            <button type="button" onClick={subTaskId ? props.onBackToTask : props.onClose} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-foreground" aria-label={t(subTaskId ? "tasks.backToTask" : "tasks.close")}>
+              {subTaskId ? <ArrowLeft className="h-[18px] w-[18px] rtl:rotate-180" /> : <X className="h-[18px] w-[18px]" />}
+            </button>
+            <p className="flex h-10 min-w-0 flex-1 items-center rounded-full bg-white px-4 text-caption text-muted-foreground">
+              <span className="truncate">
+                {place}
+                {subTaskId && taskQuery.currentData?.data?.title ? ` · ${taskQuery.currentData.data.title}` : ""}
+              </span>
+            </p>
+            {entity && permissions.canDeleteTask && (
+              <Popover>
+                <PopoverTrigger asChild>
+                  <button type="button" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-foreground" aria-label={t("tasks.more")}>
+                    <MoreHorizontal className="h-[18px] w-[18px]" />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent align="end" className="w-48 rounded-2xl p-1.5">
+                  <button type="button" onClick={() => props.onDelete(entity)} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-start text-sm font-semibold text-red-600 hover:bg-red-50">
+                    <Trash2 className="h-4 w-4" />
+                    {t("tasks.delete")}
+                  </button>
+                </PopoverContent>
+              </Popover>
+            )}
+          </header>
+        )}
+
+        <header className={cn("flex items-center gap-2 px-4 py-3 sm:px-6", phone && "hidden")}>
           {subTaskId && (
             <button type="button" onClick={props.onBackToTask} className="rounded-full p-2 text-slate-500 hover:bg-slate-100" aria-label={t("tasks.backToTask")}>
               <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
@@ -173,7 +207,7 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
         {!entity ? (
           <p className="p-6 text-sm text-slate-400">{query.isError ? t("tasks.loadFailed") : t("tasks.loading")}</p>
         ) : (
-          <div key={entity._id} className="flex-1 overflow-y-auto">
+          <div key={entity._id} className="flex-1 overflow-y-auto overscroll-contain max-sm:pb-28">
             <div className="px-4 pb-3 sm:px-6">
               <input
                 value={title}
@@ -183,7 +217,7 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
                 onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
                 aria-label={t("tasks.title")}
                 className={cn(
-                  "mb-2 w-full rounded-xl border border-transparent bg-transparent px-2 py-1 text-xl font-bold text-slate-900 outline-none -mx-2",
+                  "mb-2 w-full rounded-xl border border-transparent bg-transparent px-2 py-1 text-xl font-bold text-slate-900 outline-none -mx-2 max-sm:mt-3 max-sm:text-[26px] max-sm:font-light max-sm:tracking-[-0.02em]",
                   canEdit && "hover:border-slate-200 focus:border-primary",
                 )}
               />
@@ -196,7 +230,58 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
                 )}
               </div>
 
-              <div className="mt-3 grid grid-cols-2 gap-2 xl:grid-cols-4">
+              {phone && (
+                <div className="mt-4 space-y-1.5">
+                  {total > 0 && (
+                    <div className="px-1">
+                      <p className="flex justify-between pb-1 text-caption text-muted-foreground">
+                        <span>{t("tasks.progress")}</span>
+                        <bdi>{`${done}/${total}`}</bdi>
+                      </p>
+                      <div className="h-8 overflow-hidden rounded-full bg-white/70">
+                        <div className="flex h-full items-center rounded-full bg-[hsl(223_52%_42%)] px-3 text-label font-semibold text-[#fff] animate-bar ltr:origin-left rtl:origin-right" style={{ width: `${Math.max((done / total) * 100, 14)}%` }}>
+                          <bdi>{Math.round((done / total) * 100)}%</bdi>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  <div className="grid grid-cols-2 gap-1.5 pt-1.5">
+                    {(["dueDate", "startDate"] as const).map((key) => (
+                      <label key={key} className="flex min-w-0 items-center gap-2.5 rounded-[20px] bg-white p-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
+                          <CalendarDays className="h-[18px] w-[18px]" />
+                        </span>
+                        <span className="min-w-0">
+                          <input
+                            type="date"
+                            value={toDay(entity[key])}
+                            disabled={!canDates}
+                            onChange={(event) => saveDate(key, event.target.value)}
+                            aria-label={t(`tasks.${key}`)}
+                            className={cn("block w-full min-w-0 bg-transparent text-[14px] font-semibold text-foreground outline-none [&::-webkit-calendar-picker-indicator]:hidden", key === "dueDate" && isOverdue(entity) && "text-red-600")}
+                          />
+                          <span className="block truncate text-caption text-muted-foreground">{t(`tasks.${key}`)}</span>
+                        </span>
+                      </label>
+                    ))}
+                    <div className="col-span-2 rounded-[20px] bg-white p-3">
+                      <p className="pb-1.5 text-caption text-muted-foreground">{t("tasks.assignTo")}</p>
+                      <Assignees listId={listId} people={entity.assignedTo || []} canEdit={canEdit} onChange={(assignedTo) => save({ assignedTo })} />
+                    </div>
+                    <button type="button" onClick={() => setTab("time")} className="col-span-2 flex items-center gap-2.5 rounded-[20px] bg-white p-3 text-start">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
+                        <Clock3 className="h-[18px] w-[18px]" />
+                      </span>
+                      <span>
+                        <span className="block text-label font-semibold text-foreground">{formatSpent(time.data?.data?.totalSeconds, t)}</span>
+                        <span className="block text-caption text-muted-foreground">{t("tasks.time")}</span>
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-3 grid grid-cols-2 gap-2 max-sm:hidden xl:grid-cols-4">
                 {fact(
                   t("tasks.assignTo"),
                   <Assignees listId={listId} people={entity.assignedTo || []} canEdit={canEdit} onChange={(assignedTo) => save({ assignedTo })} />,
@@ -244,12 +329,12 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
                 )}
               </div>
 
-              <p className="mt-2 text-xs text-slate-400">
+              <p className="mt-2 text-xs text-slate-400 max-sm:px-1 max-sm:pt-1">
                 {t("tasks.createdBy")} {entity.createdBy?.fullName || "—"} · {formatDate(entity.createdAt, "—")}
               </p>
             </div>
 
-            <div role="tablist" className="sticky top-0 z-10 flex gap-1 border-b border-slate-100 bg-white px-3 sm:px-5">
+            <div role="tablist" className="sticky top-0 z-10 flex gap-1 border-b border-slate-100 bg-white px-3 sm:px-5 max-sm:static max-sm:mx-3 max-sm:rounded-full max-sm:border-0 max-sm:p-1">
               {tabs.map(({ key, label, count }) => (
                 <button
                   key={key}
@@ -258,8 +343,8 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
                   aria-selected={tab === key}
                   onClick={() => setTab(key)}
                   className={cn(
-                    "-mb-px flex items-center gap-1.5 border-b-2 px-2 py-2.5 text-sm font-semibold",
-                    tab === key ? "border-primary text-primary" : "border-transparent text-slate-500 hover:text-slate-800",
+                    "-mb-px flex items-center gap-1.5 whitespace-nowrap border-b-2 px-2 py-2.5 text-sm font-semibold max-sm:m-0 max-sm:text-[13px] max-sm:gap-1 max-sm:flex-1 max-sm:justify-center max-sm:rounded-full max-sm:border-0 max-sm:px-1 max-sm:py-2",
+                    tab === key ? "border-primary text-primary max-sm:bg-primary max-sm:text-white" : "border-transparent text-slate-500 hover:text-slate-800",
                   )}
                 >
                   {label}
@@ -271,7 +356,7 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
             </div>
 
             {/* Hidden, not removed, so a half written comment is not lost when switching */}
-            <div className={cn("[&>section:first-child]:border-t-0", tab !== "details" && "hidden")}>
+            <div className={cn("[&>section:first-child]:border-t-0 max-sm:mx-3 max-sm:mt-2 max-sm:overflow-hidden max-sm:rounded-[22px] max-sm:bg-white", tab !== "details" && "hidden")}>
               <Section icon={AlignLeft} title={t("tasks.description")}>
                 <textarea
                   value={description}
@@ -325,7 +410,7 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
             </div>
 
             {!subTaskId && (
-              <div className={cn("px-4 py-4 sm:px-6", tab !== "files" && "hidden")}>
+              <div className={cn("px-4 py-4 sm:px-6 max-sm:mx-3 max-sm:mt-2 max-sm:rounded-[22px] max-sm:bg-white", tab !== "files" && "hidden")}>
                 <AttachmentSection
                   listId={listId}
                   taskId={taskId}
@@ -340,11 +425,11 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
               </div>
             )}
 
-            <div className={cn("[&>section]:border-t-0", tab !== "time" && "hidden")}>
+            <div className={cn("[&>section]:border-t-0 max-sm:mx-3 max-sm:mt-2 max-sm:overflow-hidden max-sm:rounded-[22px] max-sm:bg-white", tab !== "time" && "hidden")}>
               <TimeSection taskId={taskId} subTaskId={subTaskId || undefined} canEdit={canEdit} run={run} />
             </div>
 
-            <div className={cn("[&>section]:border-t-0", tab !== "comments" && "hidden")}>
+            <div className={cn("[&>section]:border-t-0 max-sm:mx-3 max-sm:mt-2 max-sm:overflow-hidden max-sm:rounded-[22px] max-sm:bg-white", tab !== "comments" && "hidden")}>
               <ActivitySection
                 listId={listId}
                 taskId={taskId}
@@ -354,6 +439,19 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
                 run={run}
               />
             </div>
+          </div>
+        )}
+
+        {phone && entity && canEdit && entity.status !== "done" && entity.status !== "cancelled" && (
+          <div className="pointer-events-none absolute inset-x-3 bottom-3">
+            <button
+              type="button"
+              onClick={() => save({ status: "done" })}
+              className="pointer-events-auto flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-primary text-body font-semibold text-white shadow-pill transition active:scale-[0.98]"
+            >
+              <Check className="h-5 w-5" />
+              {t("tasks.phone.markDone")}
+            </button>
           </div>
         )}
       </aside>
