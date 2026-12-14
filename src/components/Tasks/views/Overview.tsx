@@ -155,7 +155,7 @@ const Overview = ({
             aria-pressed={isPicked("card", key)}
             onClick={() => toggle("card", key)}
             className={cn(
-              "rounded-3xl border bg-white p-4 text-start transition hover:shadow-md max-md:rounded-[22px] max-md:border-transparent",
+              "rounded-3xl border bg-white p-4 text-start transition hover:shadow-md rounded-[22px] border-transparent",
               isPicked("card", key) ? "border-primary ring-1 ring-primary" : "border-slate-200",
             )}
           >
@@ -171,7 +171,7 @@ const Overview = ({
       </div>
 
       <div className="grid gap-3 xl:grid-cols-[360px_minmax(0,1fr)]">
-        <section className="flex h-[340px] flex-col rounded-3xl border border-slate-200 bg-white p-4 max-md:rounded-[22px] max-md:border-0">
+        <section className="flex h-[340px] flex-col rounded-3xl border border-slate-200 bg-white p-4 rounded-[22px] border-0">
           <h2 className="text-sm font-bold text-slate-800">{t("tasks.overview.byStatus")}</h2>
           {byStatus.length ? (
             <>
@@ -222,7 +222,7 @@ const Overview = ({
           )}
         </section>
 
-        <section className="h-[340px] overflow-auto rounded-3xl border border-slate-200 bg-white px-3 pb-3 max-md:rounded-[22px] max-md:border-0">
+        <section className="h-[340px] overflow-auto rounded-3xl border border-slate-200 bg-white px-3 pb-3 rounded-[22px] border-0">
           <div className={status ? "" : "min-w-[460px]"}>
             <div className={cn(columns, "sticky top-0 z-10 bg-white px-2 pb-2 pt-4 text-caption font-semibold uppercase text-slate-400")}>
               <span>{t("tasks.overview.person")}</span>
@@ -279,7 +279,7 @@ const Overview = ({
       {shown.length ? (
         <ListView {...views} tasks={shown} showPlace />
       ) : (
-        <p className="rounded-3xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-400 max-md:rounded-[22px] max-md:border-0">{t("tasks.noTasks")}</p>
+        <p className="rounded-3xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-400 rounded-[22px] border-0">{t("tasks.noTasks")}</p>
       )}
     </div>
   );

@@ -43,7 +43,7 @@ const TimelineView = (props: TaskViewProps) => {
   const button = "rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-white/70 max-md:bg-secondary max-md:py-2";
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white max-md:rounded-[22px] max-md:border-0">
+    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white rounded-[22px] border-0">
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-3">
         <button type="button" className={button} onClick={() => move(-1)} aria-label={t("tasks.previous")}>
           <ChevronLeft className="h-4 w-4 rtl:rotate-180" />

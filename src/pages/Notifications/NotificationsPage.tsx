@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Bell, CheckCheck, Clock3, FileText, CalendarDays } from "@/components/icons";
 import { usePageHeader } from "@/hooks/usePageHeader";
@@ -165,9 +165,14 @@ const NotificationsPage = () => {
             </Card>
           )}
 
-          {notifications.map((notification) => (
+          {notifications.map((notification, index) => (
+            <Fragment key={notification._id}>
+            {(index === 0 || dayKey(notification.createdAt) !== dayKey(notifications[index - 1].createdAt)) && (
+              <h2 className="px-1 pt-2 text-label font-semibold text-slate-500">
+                {t(`notifications.${dayKey(notification.createdAt)}`)}
+              </h2>
+            )}
             <Card
-              key={notification._id}
               onClick={() => handleNotificationClick(notification)}
               className={`
                 relative cursor-pointer rounded-3xl border p-5
@@ -198,6 +203,7 @@ const NotificationsPage = () => {
                 </div>
               </div>
             </Card>
+            </Fragment>
           ))}
         </section>
       </div>

@@ -1353,7 +1353,7 @@ export default function ProjectDetails() {
   // ====================================================
 
   const description = project?.description ? (
-    <section className="surface p-5 sm:p-6 max-md:rounded-[22px] max-md:bg-white max-md:p-4">
+    <section className="surface p-5 sm:p-6 rounded-[22px] bg-white p-4 sm:p-5">
       <Heading icon={<Info className="h-4 w-4" />}>
         {t("projectDetails.descriptionLabel")}
       </Heading>
@@ -1515,7 +1515,7 @@ export default function ProjectDetails() {
             <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:items-start">
               {/* ---------- SIDEBAR: everything about the project, once ---------- */}
               <aside className="min-w-0 space-y-4">
-                <section className="surface p-5 max-md:rounded-[22px] max-md:bg-white max-md:p-4">
+                <section className="surface p-5 rounded-[22px] bg-white p-4 sm:p-5">
                   <p dir="ltr" className="text-start text-caption font-semibold text-slate-500 max-md:hidden">
                     {project.number || "—"}
                   </p>
@@ -1629,7 +1629,7 @@ export default function ProjectDetails() {
               {/* ---------- MAIN: stages, then the work ---------- */}
               <div className="min-w-0 space-y-4">
                 {stages && stages.length > 0 && selected && (
-                  <section className="surface px-3 py-3 max-md:rounded-[22px] max-md:bg-white max-md:pt-4">
+                  <section className="surface px-3 py-3 rounded-[22px] bg-white pt-4">
                     <StageTrack
                       stages={stages}
                       selectedId={selected._id}
@@ -1680,7 +1680,7 @@ export default function ProjectDetails() {
                 {section === "execution" &&
                   (selected ? (
                     <>
-                      <section className="min-w-0 surface p-4 sm:p-5 max-md:rounded-[22px] max-md:bg-white max-md:p-4">
+                      <section className="min-w-0 surface p-4 sm:p-5 rounded-[22px] bg-white p-4 sm:p-5">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="min-w-0 flex-1">
                             <h2
@@ -1779,7 +1779,7 @@ export default function ProjectDetails() {
                           refreshVersion={refreshVersion}
                         />
                       ) : (
-                        <section className="surface p-5 sm:p-6 max-md:rounded-[22px] max-md:bg-white max-md:p-4">
+                        <section className="surface p-5 sm:p-6 rounded-[22px] bg-white p-4 sm:p-5">
                           <div className="flex flex-wrap items-center gap-2 text-label text-slate-600">
                             {treeQuery.isLoading || treeQuery.isFetching ? (
                               <>
@@ -1806,7 +1806,7 @@ export default function ProjectDetails() {
                       )}
                     </>
                   ) : (
-                    <section className="surface p-6 text-label text-slate-500 max-md:rounded-[22px] max-md:bg-white max-md:p-4">
+                    <section className="surface p-6 text-label text-slate-500 rounded-[22px] bg-white p-4 sm:p-5">
                       {t("projectDetails.noStageManage")}
                     </section>
                   ))}
@@ -1823,7 +1823,7 @@ export default function ProjectDetails() {
                 {/* ---------- DETAILS ---------- */}
                 {section === "details" && (
                   <>
-                    <section className="surface p-5 max-md:rounded-[22px] max-md:bg-white max-md:p-4">
+                    <section className="surface p-5 rounded-[22px] bg-white p-4 sm:p-5">
                       <h2 className="text-section font-semibold text-foreground">{t("projectDetails.projectInfo")}</h2>
 
                       <dl className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">
