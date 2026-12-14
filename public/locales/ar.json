@@ -114,6 +114,7 @@
   "attendance": {
     "title": "الحضور",
     "today": "اليوم",
+    "ofRequired": "من {{hours}} المطلوبة اليوم",
     "noPunchesToday": "لا يوجد تسجيل حضور اليوم بعد",
     "timeTracker": "متتبع الوقت",
     "workTime": "وقت العمل",

@@ -10,7 +10,6 @@ import WeekCard from "@/components/home/WeekCard";
 import { Plus } from "@/components/icons";
 import type { LayoutContext } from "@/components/layout/Layout";
 import { useHome } from "@/hooks/home/useHome";
-import { useCardOpen } from "@/hooks/useCardOpen";
 
 const Home = () => {
   const { t, i18n } = useTranslation();
@@ -18,12 +17,6 @@ const Home = () => {
   const { user, leaveBalances, myRequests, approvals, approvalsCount, myTasks, tasksFailed } = useHome();
 
   const firstName = user?.fullName?.split(" ")[0] ?? "";
-  // an open card grows downward and only pushes the card under it (see .home-grid in index.css)
-  // (only when the card really has something more to show)
-  const leaveOpen = useCardOpen("leave") && leaveBalances.some((leave) => leave.typeKey !== "annual" && leave.totalAllowed > 0);
-  const requestsOpen = useCardOpen("requests") && myRequests.length > 2;
-  const trackerOpen = useCardOpen("attendance");
-
   const quickRequests = [
     { type: "leave" as const, label: t("buttons.requestLeave") },
     { type: "overtime" as const, label: t("buttons.requestOvertime") },
@@ -31,7 +24,7 @@ const Home = () => {
   ];
 
   return (
-    <div className="home-fit py-1">
+    <div className="py-1">
       {/* Greeting on the left, the quick requests on the right: one line */}
       <header className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <p className="text-caption text-muted-foreground md:hidden">
@@ -58,27 +51,30 @@ const Home = () => {
         </div>
       </header>
 
-      {/* Four columns on a laptop: the card stack takes the last one, the calendar two */}
-      <div className="home-grid stagger mt-4 grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1.05fr]" data-leave={leaveOpen} data-requests={requestsOpen} data-tracker={trackerOpen}>
-        <AttendanceCard attendance={attendance} openAttendanceModal={openAttendanceModal} className="slot-tracker xl:order-3" />
-        <TaskDeck
-          tasks={myTasks?.tasks ?? []}
-          approvals={approvals}
-          approvalsCount={approvalsCount}
-          className="slot-deck xl:order-4 xl:row-span-2"
-        />
-        <LeaveCard balances={leaveBalances} className="slot-leave order-3 xl:order-1" />
-        <WeekCard summary={attendance.summary} className="slot-week order-4 xl:order-2" />
-        <HomeCard
-          title={t("home.myRequests")}
-          to="/requests"
-          id="requests"
-          more={myRequests.length > 2 ? <RequestRows requests={myRequests.slice(2, 4)} /> : undefined}
-          className="slot-requests order-6 xl:order-5"
-        >
-          {myRequests.length ? <RequestRows requests={myRequests.slice(0, 2)} /> : <Empty text={t("home.noRequests")} />}
-        </HomeCard>
-        <CalendarCard tasks={myTasks?.tasks ?? []} failed={tasksFailed} className="slot-calendar order-5 md:col-span-2 xl:order-6" />
+      {/* Laptop: the left column, the middle block and the card stack. Small cards, details on demand.
+          A card that opens grows downward and only pushes the card under it.
+          Below a laptop the wrappers disappear (contents) and the cards stack in their own order. */}
+      <div className="stagger mt-4 grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-[1fr_2fr_1.05fr]">
+        <div className="contents xl:flex xl:flex-col xl:gap-4">
+          <LeaveCard balances={leaveBalances} className="order-3 xl:order-1 xl:min-h-[15.5rem]" />
+          <HomeCard
+            title={t("home.myRequests")}
+            to="/requests"
+            id="requests"
+            more={myRequests.length > 2 ? <RequestRows requests={myRequests.slice(2, 4)} /> : undefined}
+            className="order-6 xl:order-2 xl:min-h-[16.5rem]"
+          >
+            {myRequests.length ? <RequestRows requests={myRequests.slice(0, 2)} /> : <Empty text={t("home.noRequests")} />}
+          </HomeCard>
+        </div>
+
+        <div className="contents xl:grid xl:grid-cols-2 xl:content-start xl:gap-4">
+          <WeekCard summary={attendance.summary} className="order-4 xl:order-1 xl:min-h-[15.5rem]" />
+          <AttendanceCard attendance={attendance} openAttendanceModal={openAttendanceModal} className="xl:order-2 xl:min-h-[15.5rem]" />
+          <CalendarCard tasks={myTasks?.tasks ?? []} failed={tasksFailed} className="order-5 md:col-span-2 xl:order-3 xl:min-h-[16.5rem]" />
+        </div>
+
+        <TaskDeck tasks={myTasks?.tasks ?? []} approvals={approvals} approvalsCount={approvalsCount} />
       </div>
     </div>
   );

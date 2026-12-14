@@ -91,7 +91,7 @@ export default function CalendarCard({ tasks, failed, className }: { tasks: MyTa
       ) : (
         <>
           {/* wide screens: bars over the days */}
-          <div ref={barsRef} className="relative mt-2 hidden min-h-[90px] flex-1 overflow-hidden md:block">
+          <div ref={barsRef} className="relative mt-2 hidden min-h-[64px] flex-1 overflow-hidden md:block">
             <div aria-hidden className="absolute inset-0 grid grid-cols-7">
               {keys.map((key) => (
                 <span key={key} className="mx-auto h-full border-s border-dashed border-slate-300/70" />

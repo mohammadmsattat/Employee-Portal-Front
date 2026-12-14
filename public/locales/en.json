@@ -114,6 +114,7 @@
   "attendance": {
     "title": "Attendance",
     "today": "Today",
+    "ofRequired": "of {{hours}} required today",
     "noPunchesToday": "No check-ins yet today",
     "timeTracker": "Time Tracker",
     "workTime": "Work time",

@@ -21,13 +21,13 @@ export default function WeekCard({ summary, className }: { summary: AttendanceSu
   return (
     <HomeCard title={t("home.myWeek")} to="/attendance" className={className}>
       <div className="flex items-end gap-3">
-        <span className="text-[44px] font-light leading-none text-foreground">
+        <span className="text-[36px] font-light leading-none text-foreground">
           <bdi>{t("attendance.units.hoursShort", { n: Math.round(total * 10) / 10 })}</bdi>
         </span>
         <span className="max-w-[8rem] text-caption leading-tight text-muted-foreground">{t("home.workTimeWeek")}</span>
       </div>
 
-      <div className="mt-4 grid min-h-[110px] flex-1 grid-cols-7">
+      <div className="mt-3 grid min-h-[72px] flex-1 grid-cols-7">
         {days.map(({ date, key, worked }) => {
           const isToday = key === today;
           const height = `${Math.max((worked / longest) * 100, 8)}%`;
