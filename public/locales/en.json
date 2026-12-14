@@ -73,7 +73,11 @@
     "title": "Notifications",
     "clearAll": "Clear All",
     "loading": "Loading...",
-    "empty": "No notifications"
+    "empty": "No notifications",
+    "viewAll": "View all notifications",
+    "markAll": "Mark all as read",
+    "new": "New",
+    "earlier": "Earlier"
   },
   "buttons": {
     "close": "Close",
