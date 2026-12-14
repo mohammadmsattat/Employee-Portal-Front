@@ -3,7 +3,6 @@ import { NotificationsIcon, Bell, CheckCheck, X } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { useIsPhone } from "@/components/home/HomeCard";
-import { cn } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -247,34 +246,29 @@ const NotificationsDropdown = ({
         >
           {isLoading ? (
             <p className="py-10 text-center text-label text-muted-foreground">{t("notifications.loading")}</p>
-          ) : notifications.length === 0 ? (
+          ) : unread.length === 0 ? (
             <p className="py-10 text-center text-label text-muted-foreground">{t("notifications.empty")}</p>
           ) : (
             <div className="space-y-2">
-              {notifications.map((n, index) => {
-                const heading = index === 0 ? (n.isRead ? "earlier" : "new") : !n.isRead || notifications[index - 1].isRead === n.isRead ? null : "earlier";
-                return (
-                  <div key={n._id}>
-                    {heading && <h3 className="mb-2 mt-1 px-1 text-caption font-medium uppercase tracking-wide text-muted-foreground">{t(`notifications.${heading}`)}</h3>}
-                    <button
-                      type="button"
-                      onClick={() => handleNotificationClick(n)}
-                      className={cn("flex w-full items-start gap-3 rounded-[20px] p-3 text-start", n.isRead ? "bg-white/60" : "bg-white")}
-                    >
-                      <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-full", n.isRead ? "bg-secondary text-muted-foreground" : "bg-brand/30 text-foreground")}>
-                        <Bell className="h-[18px] w-[18px]" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className={cn("line-clamp-3 block text-label", n.isRead ? "text-muted-foreground" : "font-medium text-foreground")}>{n.message}</span>
-                        <span className="mt-1 block text-caption text-muted-foreground">
-                          <bdi>{new Date(n.createdAt).toLocaleString(i18n.language, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</bdi>
-                        </span>
-                      </span>
-                      {!n.isRead && <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-[hsl(223_52%_42%)]" />}
-                    </button>
-                  </div>
-                );
-              })}
+              {unread.map((n) => (
+                <button
+                  key={n._id}
+                  type="button"
+                  onClick={() => handleNotificationClick(n)}
+                  className="flex w-full items-start gap-3 rounded-[20px] bg-white p-3 text-start"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/30 text-foreground">
+                    <Bell className="h-[18px] w-[18px]" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="line-clamp-3 block text-label font-medium text-foreground">{n.message}</span>
+                    <span className="mt-1 block text-caption text-muted-foreground">
+                      <bdi>{new Date(n.createdAt).toLocaleString(i18n.language, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</bdi>
+                    </span>
+                  </span>
+                  <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-[hsl(223_52%_42%)]" />
+                </button>
+              ))}
             </div>
           )}
         </Modal>
