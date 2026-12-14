@@ -151,17 +151,17 @@ const Requests = () => {
     <button
       type="button"
       onClick={() => setChoosing(true)}
-      className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white shadow-pill transition hover:bg-portal-hover"
+      className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white shadow-pill transition hover:bg-portal-hover max-md:h-10 max-md:w-10 max-md:justify-center max-md:px-0"
     >
       <Plus className="h-5 w-5" />
-      {t("requests.new")}
+      <span className="max-md:sr-only">{t("requests.new")}</span>
     </button>
   );
 
   return (
-    <div className="space-y-4 py-1">
+    <div className="space-y-3 py-1 md:space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="page-title">{t("requests.title")}</h1>
+        <h1 className="page-title max-md:!text-[22px] max-md:!font-light">{t("requests.title")}</h1>
         <div className="lg:hidden">{newButton}</div>
 
         {isApprover && (
@@ -172,7 +172,7 @@ const Requests = () => {
                 type="button"
                 onClick={() => update({ tab: value === "mine" ? null : value })}
                 className={cn(
-                  "flex h-11 items-center justify-center gap-2 rounded-full px-6 text-label font-semibold transition",
+                  "flex h-11 items-center justify-center gap-2 rounded-full px-6 text-label font-semibold transition max-md:h-9 max-md:px-3",
                   (value === "approvals") === approving ? "bg-primary text-white" : "text-muted-foreground",
                 )}
               >
@@ -188,25 +188,28 @@ const Requests = () => {
         )}
       </header>
 
-      <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+      <div className="flex flex-col gap-2 md:gap-4 xl:flex-row xl:items-end xl:justify-between">
         <div className="w-full xl:max-w-2xl">
           <StatusBar counts={counts} active={status} onPick={setStatus} />
         </div>
 
         {!approving && (
           // same shape as the status bar next to it: a label, then a round pill with the value
-          <dl className="grid grid-cols-2 gap-1.5 sm:flex">
+          <dl className="grid grid-cols-2 gap-2 sm:flex sm:gap-1.5">
             {numbers.map((number) => {
               const body = (
                 <>
-                  <span className="truncate">{number.value}</span>
-                  {number.onOpen && <Info className="h-4 w-4 shrink-0 text-muted-foreground" />}
+                  <span className="truncate text-label font-normal text-muted-foreground md:hidden">{number.label}</span>
+                  <span className="flex items-center gap-2">
+                    <span className="truncate">{number.value}</span>
+                    {number.onOpen && <Info className="h-4 w-4 shrink-0 text-muted-foreground" />}
+                  </span>
                 </>
               );
-              const pill = "flex h-12 items-center justify-between gap-3 rounded-full bg-white/60 px-5 text-body font-semibold text-foreground sm:min-w-[9.5rem]";
+              const pill = "flex h-12 items-center justify-between gap-3 rounded-full bg-white/60 px-5 text-body font-semibold text-foreground max-md:h-10 max-md:gap-2 max-md:bg-white max-md:px-3 max-md:text-label sm:min-w-[9.5rem]";
               return (
                 <div key={number.label}>
-                  <dt className="truncate px-3 pb-1.5 text-label text-muted-foreground">{number.label}</dt>
+                  <dt className="truncate px-3 pb-1.5 text-label text-muted-foreground max-md:hidden">{number.label}</dt>
                   <dd>
                     {number.onOpen ? (
                       <button type="button" onClick={number.onOpen} aria-label={t("requests.balancesTitle")} className={cn(pill, "w-full transition hover:bg-white/80")}>
@@ -226,7 +229,7 @@ const Requests = () => {
       <section>
         {/* the filters sit on a tab of the panel, the button in the cut-out next to it */}
         <div className="flex items-stretch">
-          <div className="min-w-0 flex-1 rounded-t-[32px] bg-white/60 p-3 sm:p-4">
+          <div className="min-w-0 flex-1 rounded-t-[32px] bg-white/60 p-3 max-md:bg-transparent max-md:p-0 sm:p-4">
             <div className="flex gap-2 overflow-x-auto lg:flex-wrap lg:overflow-visible">
               <FilterPill
                 label={t("requests.filters.request")}
@@ -252,7 +255,7 @@ const Requests = () => {
               />
               <SearchBox value={search} onChange={setSearch} placeholder={t(approving ? "requests.filters.searchName" : "requests.filters.search")} />
               {filtered && (
-                <button type="button" onClick={clearFilters} className="h-12 shrink-0 rounded-full px-3 text-label font-semibold text-primary">
+                <button type="button" onClick={clearFilters} className="h-12 shrink-0 rounded-full px-3 text-label font-semibold text-primary max-md:h-9">
                   {t("requests.filters.clear")}
                 </button>
               )}
@@ -277,7 +280,7 @@ const Requests = () => {
           </div>
         </div>
 
-        <div className="rounded-b-[32px] bg-white/60 p-3 pt-0 sm:p-4 sm:pt-0 lg:rounded-se-[32px] lg:pt-4">
+        <div className="rounded-b-[32px] bg-white/60 p-3 pt-0 max-md:bg-transparent max-md:p-0 max-md:pt-2 sm:p-4 sm:pt-0 lg:rounded-se-[32px] lg:pt-4">
           {!list.length && <Empty text={t(filtered ? "requests.filters.noMatch" : "requests.empty")} />}
 
           {list.length > 0 && (
