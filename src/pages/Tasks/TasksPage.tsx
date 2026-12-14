@@ -11,6 +11,7 @@ import {
   X,
 } from "@/components/icons";
 
+import { usePageHeader } from "@/hooks/usePageHeader";
 import { useTopbar } from "@/hooks/Topbar/useTopbar";
 import { FilterButton, FilterSheet } from "@/components/requests/Filters";
 import WorkspaceTree from "@/components/Tasks/WorkspaceTree";
@@ -120,6 +121,7 @@ const TasksPage = () => {
 
   // Nothing picked in the sidebar means "My tasks"
   const mine = !selectedList && !overview;
+  usePageHeader(overview ? t("tasks.overview.title") : mine ? t("tasks.myTasks") : selectedList?.name, !mine && !overview ? selectedContext?.folder?.name : undefined);
   const archived = showArchived ? ("all" as const) : undefined;
   const live = { refetchOnFocus: true, refetchOnReconnect: true, refetchOnMountOrArgChange: true };
 
@@ -377,16 +379,17 @@ const TasksPage = () => {
             <>
           <div className="flex flex-wrap items-center gap-2">
             {!isDesktop && (
-              <button type="button" onClick={() => setSidebarOpen(true)} aria-label={t("tasks.lists")} className={cn(control, "max-md:flex max-md:w-10 max-md:items-center max-md:justify-center max-md:px-0")}>
+              <button type="button" onClick={() => setSidebarOpen(true)} aria-label={t("tasks.lists")} className={cn(control, "max-md:flex max-md:flex-1 max-md:items-center max-md:justify-start max-md:gap-2 max-md:px-3 max-md:font-semibold")}>
                 <Menu className="h-5 w-5" />
+                <span className="md:hidden">{t("tasks.lists")}</span>
               </button>
             )}
-            <div className="min-w-0 flex-1">
-              <h1 className="truncate text-xl font-bold text-slate-900 sm:text-2xl max-md:!text-[22px] max-md:!font-light">
+            <div className="min-w-0 flex-1 max-md:hidden">
+              <h1 className="truncate text-xl font-bold text-slate-900 sm:text-2xl max-md:hidden">
                 {mine ? t("tasks.myTasks") : selectedList.name}
               </h1>
               {!mine && (
-                <p className="truncate text-xs text-slate-400">{selectedContext?.folder?.name}</p>
+                <p className="truncate text-xs text-slate-400 max-md:hidden">{selectedContext?.folder?.name}</p>
               )}
             </div>
 

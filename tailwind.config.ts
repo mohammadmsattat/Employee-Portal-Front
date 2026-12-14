@@ -83,7 +83,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Manrope', 'Cairo', 'system-ui', 'sans-serif'],
+        sans: ['Manrope', 'IBM Plex Sans Arabic', 'system-ui', 'sans-serif'],
       },
       fontSize: {
         xs: ['0.8125rem', { lineHeight: '1.125rem' }],

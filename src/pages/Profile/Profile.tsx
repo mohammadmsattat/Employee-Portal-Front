@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { usePageHeader } from "@/hooks/usePageHeader";
 import { Briefcase, Building, Calendar, GraduationCap, Landmark, LogOut, MapPin, ShieldAlert, User } from "@/components/icons";
 import baseURL from "@/Api/GlobalData";
 import { getInitials } from "@/lib/utils";
@@ -11,6 +12,7 @@ type Row = { label: string; value?: string | null; href?: string };
 
 const Profile = () => {
   const { t, i18n } = useTranslation();
+  usePageHeader(t("navigation.myProfile"));
   const navigate = useNavigate();
   const { signOut, isSigningOut } = useSignOut();
 
@@ -105,7 +107,7 @@ const Profile = () => {
   return (
     <div className="space-y-4 py-1">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="page-title">{t("navigation.myProfile")}</h1>
+        <h1 className="page-title max-md:hidden">{t("navigation.myProfile")}</h1>
         <button
           type="button"
           onClick={signOut}

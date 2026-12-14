@@ -18,6 +18,7 @@ import { LeaveBalancesModal } from "@/components/requests/LeaveBalancesModal";
 import type { LayoutContext } from "@/components/layout/Layout";
 import { useRequests, type RequestItem } from "@/hooks/requests/useRequests";
 import { useToast } from "@/hooks/use-toast";
+import { usePageHeader } from "@/hooks/usePageHeader";
 import { cn } from "@/lib/utils";
 
 const KINDS = ["all", "leave", "overtime", "advance"] as const;
@@ -38,6 +39,7 @@ const inPeriod = (item: RequestItem, period: string) => {
 const Requests = () => {
   const { t } = useTranslation();
   const { toast } = useToast();
+  usePageHeader(t("requests.title"));
   const { openModal } = useOutletContext<LayoutContext>();
   const [params, setParams] = useSearchParams();
   const { mine, approvals, balances, isLoading, approvalsLoading, answer, answering } = useRequests();
@@ -164,9 +166,9 @@ const Requests = () => {
 
   return (
     <div className="space-y-3 py-1 md:space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="page-title max-md:!text-[22px] max-md:!font-light">{t("requests.title")}</h1>
-        <div className="lg:hidden">{newButton}</div>
+      <header className={cn("flex flex-wrap items-center justify-between gap-3", !isApprover && "max-md:hidden")}>
+        <h1 className="page-title max-md:hidden">{t("requests.title")}</h1>
+        <div className="lg:hidden max-md:hidden">{newButton}</div>
 
         {isApprover && (
           <div className="grid w-full grid-cols-2 gap-1 rounded-full bg-white p-1 sm:w-auto">
@@ -237,6 +239,7 @@ const Requests = () => {
             <div className="flex items-center gap-2 md:hidden">
               <SearchBox value={search} onChange={setSearch} placeholder={t(approving ? "requests.filters.searchName" : "requests.filters.search")} />
               <FilterButton count={sheetCount} onClick={() => setSheet(true)} />
+              {newButton}
             </div>
 
             <div className="flex gap-2 overflow-x-auto max-md:hidden lg:flex-wrap lg:overflow-visible">

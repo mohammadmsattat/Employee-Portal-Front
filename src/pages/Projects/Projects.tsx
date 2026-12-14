@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { usePageHeader } from "@/hooks/usePageHeader";
 import { AlertCircle, FolderKanban, RefreshCw, Search, X } from "@/components/icons";
 import ProjectCard from "@/components/projects/ProjectCard";
 import { FILTERS, matchesFilter, searchText, sortProjects, type Filter, type Sort } from "@/components/projects/projectMeta";
@@ -10,6 +11,7 @@ const PAGE = 12;
 
 const Projects = () => {
   const { t } = useTranslation();
+  usePageHeader(t("projects.title"));
   const { projects, loading, error, refetch } = useProjects();
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("priority");
@@ -36,7 +38,7 @@ const Projects = () => {
   return (
     <div className="space-y-4 py-1">
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="page-title">{t("projects.title")}</h1>
+        <h1 className="page-title max-md:hidden">{t("projects.title")}</h1>
         <button
           type="button"
           onClick={() => void refetch()}

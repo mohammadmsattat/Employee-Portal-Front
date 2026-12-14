@@ -1,5 +1,6 @@
 // Page title and the one place the month is chosen.
 import { useTranslation } from "react-i18next";
+import { usePageHeader } from "@/hooks/usePageHeader";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 
 type Props = {
@@ -12,6 +13,7 @@ const round =
 
 export const AttendanceHeader = ({ month, onChange }: Props) => {
   const { t, i18n } = useTranslation();
+  usePageHeader(t("attendance.title"));
 
   const now = new Date();
   const isCurrentMonth = month >= new Date(now.getFullYear(), now.getMonth(), 1);
@@ -19,9 +21,9 @@ export const AttendanceHeader = ({ month, onChange }: Props) => {
 
   return (
     <header className="flex items-center justify-between gap-3 sm:items-end">
-      <h1 className="page-title max-md:!text-[22px] max-md:!font-light">{t("attendance.title")}</h1>
+      <h1 className="page-title max-md:hidden">{t("attendance.title")}</h1>
 
-      <div className="flex items-center justify-between gap-1 md:gap-2">
+      <div className="flex items-center justify-between gap-1 max-md:w-full md:gap-2">
         <button type="button" className={round} onClick={() => step(-1)} aria-label={t("attendance.period.previousMonth")}>
           <ChevronLeft className="h-5 w-5 rtl:-scale-x-100" />
         </button>
