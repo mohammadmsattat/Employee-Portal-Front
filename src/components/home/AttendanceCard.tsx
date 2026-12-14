@@ -24,15 +24,16 @@ export default function AttendanceCard({ attendance, openAttendanceModal, classN
 
   useEffect(() => {
     if (!running) return;
-    const timer = window.setInterval(() => setTick((n) => n + 1), 1000);
+    const timer = window.setInterval(() => setTick((n) => n + 1), detailed ? 1000 : 15000);
     return () => window.clearInterval(timer);
-  }, [running]);
+  }, [running, detailed]);
 
   // this shift's hours against the hours required (a night shift started yesterday)
   const today = summary?.dailyDetails.find((day) => day.date === attendance.shiftDate);
   const workedHours = (running ? attendance.getDayDetails(attendance.shiftDate)?.workedHours : today?.workedHours) ?? 0;
   const seconds = Math.floor(workedHours * 3600 + 0.001);
   const clock = [seconds / 3600, (seconds / 60) % 60, seconds % 60].map((n) => String(Math.floor(n)).padStart(2, "0")).join(":");
+  const shortClock = clock.slice(0, 5);
   const progress = today?.requiredHours ? Math.min(workedHours / today.requiredHours, 1) : 0;
 
   const location = locationState(attendance);
@@ -50,6 +51,24 @@ export default function AttendanceCard({ attendance, openAttendanceModal, classN
       <div className="absolute inset-[12%] flex flex-col items-center justify-center rounded-full bg-white/80">
         <span dir="ltr" className="text-[clamp(12px,14cqw,30px)] font-light tabular-nums leading-none text-foreground">{clock}</span>
         <span className="mt-1 text-[clamp(10px,7cqw,13px)] leading-none text-muted-foreground">{t("attendance.workTime")}</span>
+      </div>
+    </div>
+  );
+
+  const percent = Math.round(progress * 100);
+  const smallRing = (
+    <div className="relative h-24 w-24 shrink-0">
+      <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90">
+        <circle cx="18" cy="18" r="16" fill="none" strokeWidth="3" className="stroke-primary/10" />
+        {progress > 0 && (
+          <circle cx="18" cy="18" r="16" fill="none" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${progress * 100.5} 100.5`} className="stroke-primary" />
+        )}
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-section font-semibold leading-none text-foreground"><bdi>{percent}%</bdi></span>
+        {today?.requiredHours ? (
+          <span className="mt-1 text-caption leading-none text-muted-foreground"><bdi>{hoursText(today.requiredHours)}</bdi></span>
+        ) : null}
       </div>
     </div>
   );
@@ -104,21 +123,16 @@ export default function AttendanceCard({ attendance, openAttendanceModal, classN
       to="/attendance"
       id="attendance"
       more={
-        <div className="flex flex-col items-center gap-4">
-          {ring}
-          {today?.requiredHours ? (
-            <p className="text-caption text-muted-foreground">
-              {t("attendance.ofRequired", { hours: hoursText(today.requiredHours) })}
-            </p>
-          ) : null}
-          {times}
+        <div className="flex items-center gap-4">
+          {smallRing}
+          <div className="min-w-0 flex-1">{times}</div>
         </div>
       }
       className={className}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <span dir="ltr" className="block text-[30px] font-light tabular-nums leading-none text-foreground">{clock}</span>
+          <span dir="ltr" className="block text-[34px] font-light tabular-nums leading-none text-foreground">{shortClock}</span>
           <span className="mt-1 block text-caption text-muted-foreground">{t("attendance.workTime")}</span>
         </div>
         <button
@@ -130,7 +144,7 @@ export default function AttendanceCard({ attendance, openAttendanceModal, classN
           {action}
         </button>
       </div>
-      <div className="mt-3">{place}</div>
+      {!location.ok && <div className="mt-3">{place}</div>}
     </HomeCard>
   );
 }
