@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type UIEvent } from "react";
 import { useTranslation } from "react-i18next";
 import StatusDropdown from "@/components/Tasks/StatusDropdown";
 import { PriorityBadge } from "@/components/Tasks/TaskBadges";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 import { Counts, DueDate, People, Place, TaskMenu } from "./parts";
 import { BOARD_STATUSES, STATUS_DOT, type TaskViewProps } from "./taskMeta";
@@ -11,6 +12,9 @@ const BoardView = ({ showCancelled, ...props }: TaskViewProps & { showCancelled:
   const { t } = useTranslation();
   const [dragged, setDragged] = useState<any>(null);
   const [over, setOver] = useState<string | null>(null);
+  // dragging cards is for a mouse; on a phone the board only moves left and right
+  const canDrag = useMediaQuery("(min-width: 1024px)");
+  const [current, setCurrent] = useState(0);
   const columns = showCancelled ? [...BOARD_STATUSES, "cancelled"] : BOARD_STATUSES;
 
   // The left/right scroll bar sits above the columns, so it is reachable without scrolling down
@@ -29,6 +33,11 @@ const BoardView = ({ showCancelled, ...props }: TaskViewProps & { showCancelled:
 
   const follow = (other: HTMLDivElement | null) => (event: UIEvent<HTMLDivElement>) => {
     const left = event.currentTarget.scrollLeft;
+    const first = event.currentTarget.firstElementChild as HTMLElement | null;
+    if (first && event.currentTarget === board.current) {
+      const step = first.offsetWidth + 12;
+      setCurrent(Math.max(0, Math.min(columns.length - 1, Math.round(Math.abs(left) / step))));
+    }
     if (other && Math.abs(other.scrollLeft - left) > 1) other.scrollLeft = left;
   };
 
@@ -45,7 +54,7 @@ const BoardView = ({ showCancelled, ...props }: TaskViewProps & { showCancelled:
         onScroll={(event) => follow(board.current)(event)}
         aria-hidden
         className={cn(
-          "mb-2 overflow-x-auto overflow-y-hidden [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-100 [&::-webkit-scrollbar]:h-2.5",
+          "mb-2 max-md:hidden overflow-x-auto overflow-y-hidden [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-100 [&::-webkit-scrollbar]:h-2.5",
           width.content <= width.visible && "hidden",
         )}
       >
@@ -54,7 +63,7 @@ const BoardView = ({ showCancelled, ...props }: TaskViewProps & { showCancelled:
       <div
         ref={board}
         onScroll={(event) => follow(bar.current)(event)}
-        className="flex snap-x gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x gap-3 overflow-x-auto overscroll-x-contain pb-3 [scrollbar-width:none] max-md:snap-mandatory [&::-webkit-scrollbar]:hidden"
       >
       {columns.map((status) => {
         const tasks = props.tasks.filter((task) => task.status === status);
@@ -68,7 +77,7 @@ const BoardView = ({ showCancelled, ...props }: TaskViewProps & { showCancelled:
             }}
             onDrop={() => drop(status)}
             className={cn(
-              "flex max-h-[70vh] w-[82vw] max-w-[300px] shrink-0 snap-start flex-col gap-2 rounded-[28px] bg-white/45 p-2.5 ring-1 ring-white/70 backdrop-blur-xl sm:w-72",
+              "flex max-h-[70vh] w-[82vw] max-w-[300px] shrink-0 snap-start max-md:max-h-[calc(100dvh-22rem)] max-md:min-h-[12rem] max-md:w-full max-md:max-w-none flex-col gap-2 rounded-[28px] bg-white/45 p-2.5 ring-1 ring-white/70 backdrop-blur-xl sm:w-72",
               over === status && dragged && "ring-2 ring-primary",
             )}
           >
@@ -87,7 +96,7 @@ const BoardView = ({ showCancelled, ...props }: TaskViewProps & { showCancelled:
               return (
                 <article
                   key={task._id}
-                  draggable={!locked}
+                  draggable={!locked && canDrag}
                   onDragStart={() => setDragged(task)}
                   onDragEnd={() => {
                     setDragged(null);
@@ -133,6 +142,14 @@ const BoardView = ({ showCancelled, ...props }: TaskViewProps & { showCancelled:
         );
       })}
       </div>
+
+      {columns.length > 1 && (
+        <div className="flex justify-center gap-1.5 pt-1 md:hidden" aria-hidden>
+          {columns.map((status, index) => (
+            <span key={status} className={cn("h-1.5 rounded-full transition-all", index === current ? "w-5 bg-primary" : "w-1.5 bg-slate-300")} />
+          ))}
+        </div>
+      )}
     </div>
   );
 };
