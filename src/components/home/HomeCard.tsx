@@ -42,21 +42,15 @@ export default function HomeCard({ title, to, more, id, className, children }: H
           )}
         </div>
       </div>
-      <div className={cn("flex min-h-0 flex-1 flex-col", more && open && "xl:flex-row xl:gap-5")}>
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
-        {more && (
-          // closed: no room. Open: under the card on small screens, beside the main part on wide ones.
-          <div
-            aria-hidden={!open}
-            className={cn(
-              "min-h-0 overflow-hidden transition-all duration-500 ease-[var(--ease)]",
-              open ? "mt-4 max-h-[600px] opacity-100 xl:mt-0 xl:max-h-none xl:flex-1" : "max-h-0 opacity-0 xl:max-w-0 xl:flex-none",
-            )}
-          >
-            {more}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
+      {more && (
+        // opens downward: rows 0fr -> 1fr grows the part smoothly without knowing its height
+        <div className={cn("grid shrink-0 transition-[grid-template-rows,opacity] duration-500 ease-[var(--ease)]", open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
+          <div className="min-h-0 overflow-hidden" aria-hidden={!open}>
+            <div className="border-t border-slate-300/50 pt-4 mt-4">{more}</div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   );
 }

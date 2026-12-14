@@ -18,11 +18,11 @@ const Home = () => {
   const { user, leaveBalances, myRequests, approvals, approvalsCount, myTasks, tasksFailed } = useHome();
 
   const firstName = user?.fullName?.split(" ")[0] ?? "";
-  // an open card gets more room: its column grows, the others give a little
-  const leaveOpen = useCardOpen("leave");
-  const requestsOpen = useCardOpen("requests");
+  // an open card grows downward and only pushes the card under it (see .home-grid in index.css)
+  // (only when the card really has something more to show)
+  const leaveOpen = useCardOpen("leave") && leaveBalances.some((leave) => leave.typeKey !== "annual" && leave.totalAllowed > 0);
+  const requestsOpen = useCardOpen("requests") && myRequests.length > 2;
   const trackerOpen = useCardOpen("attendance");
-  const columns = `minmax(0,${leaveOpen || requestsOpen ? 1.7 : 1}fr) minmax(0,1fr) minmax(0,${trackerOpen ? 1.8 : 1}fr) minmax(0,1.05fr)`;
 
   const quickRequests = [
     { type: "leave" as const, label: t("buttons.requestLeave") },
@@ -59,26 +59,26 @@ const Home = () => {
       </header>
 
       {/* Four columns on a laptop: the card stack takes the last one, the calendar two */}
-      <div className="home-grid stagger mt-4 grid items-stretch gap-4 md:grid-cols-2 xl:[grid-template-columns:var(--cols)]" style={{ "--cols": columns } as React.CSSProperties}>
-        <AttendanceCard attendance={attendance} openAttendanceModal={openAttendanceModal} className="xl:order-3" />
+      <div className="home-grid stagger mt-4 grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1.05fr]" data-leave={leaveOpen} data-requests={requestsOpen} data-tracker={trackerOpen}>
+        <AttendanceCard attendance={attendance} openAttendanceModal={openAttendanceModal} className="slot-tracker xl:order-3" />
         <TaskDeck
           tasks={myTasks?.tasks ?? []}
           approvals={approvals}
           approvalsCount={approvalsCount}
-          className="xl:order-4 xl:row-span-2"
+          className="slot-deck xl:order-4 xl:row-span-2"
         />
-        <LeaveCard balances={leaveBalances} className="order-3 xl:order-1" />
-        <WeekCard summary={attendance.summary} className="order-4 xl:order-2" />
+        <LeaveCard balances={leaveBalances} className="slot-leave order-3 xl:order-1" />
+        <WeekCard summary={attendance.summary} className="slot-week order-4 xl:order-2" />
         <HomeCard
           title={t("home.myRequests")}
           to="/requests"
           id="requests"
           more={myRequests.length > 2 ? <RequestRows requests={myRequests.slice(2, 4)} /> : undefined}
-          className="order-6 xl:order-5"
+          className="slot-requests order-6 xl:order-5"
         >
           {myRequests.length ? <RequestRows requests={myRequests.slice(0, 2)} /> : <Empty text={t("home.noRequests")} />}
         </HomeCard>
-        <CalendarCard tasks={myTasks?.tasks ?? []} failed={tasksFailed} className="order-5 md:col-span-2 xl:order-6" />
+        <CalendarCard tasks={myTasks?.tasks ?? []} failed={tasksFailed} className="slot-calendar order-5 md:col-span-2 xl:order-6" />
       </div>
     </div>
   );

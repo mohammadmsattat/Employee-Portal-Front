@@ -13,7 +13,7 @@ export default function LeaveCard({ balances, className }: { balances: LeaveBala
       to="/requests?kind=leave"
       id="leave"
       more={others.length ? (
-      <ul className="max-h-40 space-y-1 overflow-y-auto">
+      <ul className="space-y-1">
         {others.map((leave) => (
           <li key={leave._id} className="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-2.5">
             <span className="truncate text-label font-medium text-foreground">

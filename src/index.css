@@ -262,7 +262,22 @@ svg.lucide {
      Smaller screens keep the normal flow. */
   @media (min-width: 1280px) and (min-height: 740px) {
     .home-fit { display: flex; flex-direction: column; height: calc(100dvh - 164px); }
-    .home-fit .home-grid { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); transition: grid-template-columns 500ms var(--ease); }
+    .home-fit .home-grid { flex: 1; min-height: 0; grid-template-rows: repeat(20, minmax(0, 1fr)); }
+    /* Each card sits in its own rows (20 small rows). Left column and the middle/right columns are independent:
+       an open card grows downward and only pushes the card under it. */
+    .home-fit .slot-leave { grid-area: 1 / 1 / 11 / 2; }
+    .home-fit .slot-requests { grid-area: 11 / 1 / 21 / 2; }
+    .home-fit .slot-week { grid-area: 1 / 2 / 11 / 3; }
+    .home-fit .slot-tracker { grid-area: 1 / 3 / 11 / 4; }
+    .home-fit .slot-calendar { grid-area: 11 / 2 / 21 / 4; }
+    .home-fit .slot-deck { grid-area: 1 / 4 / 21 / 5; }
+    .home-fit .home-grid[data-leave="true"] .slot-leave { grid-row: 1 / 14; }
+    .home-fit .home-grid[data-leave="true"] .slot-requests { grid-row: 14 / 21; }
+    .home-fit .home-grid[data-requests="true"] .slot-requests { grid-row: 8 / 21; }
+    .home-fit .home-grid[data-requests="true"] .slot-leave { grid-row: 1 / 8; }
+    .home-fit .home-grid[data-tracker="true"] .slot-tracker,
+    .home-fit .home-grid[data-tracker="true"] .slot-week { grid-row: 1 / 14; }
+    .home-fit .home-grid[data-tracker="true"] .slot-calendar { grid-row: 14 / 21; }
     .home-fit .home-grid > * { min-height: 0; overflow: hidden; }
     .home-fit .home-grid > section { padding: 1.1rem 1.3rem; }
     .home-fit .home-tracker { flex-direction: row; align-items: center; gap: 1rem; min-height: 0; }
