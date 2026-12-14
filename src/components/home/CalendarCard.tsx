@@ -1,4 +1,5 @@
 // A week of my tasks: bars across the days on wide screens, a day list on phones.
+import { useFitCount } from "@/hooks/useFitCount";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -7,7 +8,7 @@ import { addDays, dayKey, weekStart } from "./dates";
 import type { MyTask } from "@/rtk/Tasks/globalDashboardApi";
 import { cn } from "@/lib/utils";
 
-const MAX_ROWS = 4;
+const MAX_ROWS = 6;
 
 // a task runs from its start date to its due date; with only one of them it takes one day
 const span = (task: MyTask) => {
@@ -36,6 +37,9 @@ export default function CalendarCard({ tasks, failed, className }: { tasks: MyTa
   });
   const thisWeek = dated.filter((item) => item.from <= keys[6] && item.to >= keys[0]);
   const selectedKey = dayKey(selected);
+  // as many bars as fit, the rest is "+N more"
+  const { ref: barsRef, shown } = useFitCount(thisWeek.length, 41, 28);
+  const barRows = Math.min(shown, MAX_ROWS);
   const onSelected = dated.filter((item) => item.from <= selectedKey && item.to >= selectedKey);
 
   const pill = "rounded-full bg-white px-4 py-2 text-caption font-semibold text-foreground transition hover:text-primary";
@@ -87,14 +91,14 @@ export default function CalendarCard({ tasks, failed, className }: { tasks: MyTa
       ) : (
         <>
           {/* wide screens: bars over the days */}
-          <div className="relative mt-2 hidden min-h-[180px] flex-1 md:block">
+          <div ref={barsRef} className="relative mt-2 hidden min-h-[90px] flex-1 overflow-hidden md:block">
             <div aria-hidden className="absolute inset-0 grid grid-cols-7">
               {keys.map((key) => (
                 <span key={key} className="mx-auto h-full border-s border-dashed border-slate-300/70" />
               ))}
             </div>
             <div className="relative grid grid-cols-7 content-start gap-y-2 py-2">
-              {thisWeek.slice(0, MAX_ROWS).map(({ task, from, to }, row) => {
+              {thisWeek.slice(0, barRows).map(({ task, from, to }, row) => {
                 const first = from < keys[0] ? 0 : keys.indexOf(from);
                 const last = to > keys[6] ? 6 : keys.indexOf(to);
 
@@ -114,9 +118,9 @@ export default function CalendarCard({ tasks, failed, className }: { tasks: MyTa
               })}
             </div>
             {!thisWeek.length && <p className="relative py-10 text-center text-label text-muted-foreground">{t("home.noTasksWeek")}</p>}
-            {thisWeek.length > MAX_ROWS && (
+            {thisWeek.length > barRows && (
               <Link to="/tasks" className="relative block text-center text-caption font-semibold text-primary">
-                {t("home.more", { count: thisWeek.length - MAX_ROWS })}
+                {t("home.more", { count: thisWeek.length - barRows })}
               </Link>
             )}
           </div>

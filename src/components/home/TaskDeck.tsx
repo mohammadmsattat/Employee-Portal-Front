@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { TasksIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
+import { useFitCount } from "@/hooks/useFitCount";
 import { addDays, dayKey } from "./dates";
 import RequestRows from "./RequestRows";
 import type { HomeRequest } from "@/hooks/home/useHome";
@@ -16,6 +17,10 @@ type Props = {
   approvalsCount: number;
   className?: string;
 };
+
+// one colour per card, all from the portal palette (see .deck-tone-* in index.css)
+// full class names written out, so the build keeps them
+const TONES: Record<string, string> = { overdue: "deck-tone-0", dueSoon: "deck-tone-1", approvals: "deck-tone-2", noDate: "deck-tone-3" };
 
 const FAR = 90; // how far to drag before the card goes to the back
 
@@ -73,7 +78,7 @@ export default function TaskDeck({ tasks, approvals, approvalsCount, className }
   return (
     <div className={cn("flex min-w-0 flex-col pt-7", className)}>
       {/* every card sits in the same place; the position decides how it shows */}
-      <div className="grid flex-1">
+      <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]">
         {cards.map((card, i) => {
           const pos = (i - current + n) % n; // 0 = front
           const front = pos === 0;
@@ -103,7 +108,8 @@ export default function TaskDeck({ tasks, approvals, approvalsCount, className }
                 transition: dragging && front ? "none" : "transform 600ms var(--press), opacity 400ms var(--ease)",
               }}
               className={cn(
-                "flex min-h-[360px] touch-pan-y select-none flex-col rounded-[28px] bg-gradient-to-br from-primary to-portal-hover p-5 text-white dark:from-[#2b2b30] dark:to-[#151517] dark:ring-1 dark:ring-white/10 sm:p-6",
+                "flex min-h-[320px] touch-pan-y select-none flex-col rounded-[28px] p-5 text-white xl:min-h-0 sm:p-6",
+                TONES[card.key] ?? "deck-tone-0",
                 front && "cursor-grab active:cursor-grabbing",
               )}
             >
@@ -112,36 +118,7 @@ export default function TaskDeck({ tasks, approvals, approvalsCount, className }
                 <span className="text-[40px] font-light leading-none">{count}</span>
               </div>
 
-              <div className="mt-4 min-h-0 flex-1 overflow-y-auto">
-                {card.key === "approvals" ? (
-                  <div className="text-foreground">
-                    <RequestRows requests={approvals} approvals />
-                  </div>
-                ) : !card.tasks.length ? (
-                  <p className="py-10 text-center text-label text-white/80">{t("home.nothingHere")}</p>
-                ) : (
-                  <ul className="max-h-[300px] space-y-1 overflow-y-auto">
-                    {card.tasks.map((task) => (
-                      <li key={task._id}>
-                        <Link to="/tasks" draggable={false} className="flex items-center gap-3 rounded-2xl p-2 transition hover:bg-white/10">
-                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-primary">
-                            <TasksIcon className="h-5 w-5" />
-                          </span>
-                          <span className="min-w-0">
-                            <span className="block truncate text-label font-semibold">{task.title}</span>
-                            <span className="block truncate text-caption text-white/70">
-                              {task.dueDate
-                                ? new Date(task.dueDate).toLocaleDateString(i18n.language, { day: "numeric", month: "short" })
-                                : t("home.noDueDate")}
-                              {task.workspace?.name ? ` · ${task.workspace.name}` : ""}
-                            </span>
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+              <DeckList card={card} approvals={approvals} approvalsCount={approvalsCount} />
 
               <div className="mt-4 flex justify-center gap-2">
                 {cards.map((item, k) => (
@@ -158,6 +135,57 @@ export default function TaskDeck({ tasks, approvals, approvalsCount, className }
           );
         })}
       </div>
+    </div>
+  );
+}
+
+type Card = { key: string; tasks: MyTask[] };
+
+// The rows of one card: as many as fit, then a "+N more" link. No scrollbar.
+function DeckList({ card, approvals, approvalsCount }: { card: Card; approvals: HomeRequest[]; approvalsCount: number }) {
+  const { t, i18n } = useTranslation();
+  const isApprovals = card.key === "approvals";
+  const total = isApprovals ? approvals.length : card.tasks.length;
+  const { ref, shown } = useFitCount(total, isApprovals ? 76 : 64, 44);
+  const hidden = isApprovals ? Math.max(approvalsCount, total) - shown : total - shown;
+
+  return (
+    <div ref={ref} className="mt-3 min-h-0 flex-1 overflow-hidden">
+      {isApprovals ? (
+        <div className="text-foreground">
+          <RequestRows requests={approvals.slice(0, shown)} approvals />
+        </div>
+      ) : !card.tasks.length ? (
+        <p className="py-10 text-center text-label text-white/80">{t("home.nothingHere")}</p>
+      ) : (
+        <ul className="space-y-1">
+          {card.tasks.slice(0, shown).map((task) => (
+            <li key={task._id}>
+              <Link to="/tasks" draggable={false} className="flex items-center gap-3 rounded-2xl p-2 transition hover:bg-white/10">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#fff] text-[#111]">
+                  <TasksIcon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-label font-semibold">{task.title}</span>
+                  <span className="block truncate text-caption text-white/70">
+                    {task.dueDate ? new Date(task.dueDate).toLocaleDateString(i18n.language, { day: "numeric", month: "short" }) : t("home.noDueDate")}
+                    {task.workspace?.name ? ` · ${task.workspace.name}` : ""}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      {hidden > 0 && (
+        <Link
+          to={isApprovals ? "/requests" : "/tasks"}
+          draggable={false}
+          className="mt-2 flex h-10 items-center justify-center rounded-full bg-white/15 text-label font-semibold transition hover:bg-white/25"
+        >
+          {t("home.more", { count: hidden })}
+        </Link>
+      )}
     </div>
   );
 }

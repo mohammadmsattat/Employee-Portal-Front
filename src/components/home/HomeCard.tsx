@@ -1,9 +1,9 @@
 // The rounded card every home section sits in.
 // `more` is the extra part: closed by default, opened with the round arrow. The choice is remembered.
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowUpRight, ChevronDown } from "@/components/icons";
+import { toggleCard, useCardOpen } from "@/hooks/useCardOpen";
 import { cn } from "@/lib/utils";
 
 type HomeCardProps = {
@@ -18,31 +18,12 @@ type HomeCardProps = {
   children: React.ReactNode;
 };
 
-const useOpen = (id?: string) => {
-  const key = `homeCard.${id}`;
-  const [open, setOpen] = useState(() => {
-    try {
-      return !!id && localStorage.getItem(key) === "1";
-    } catch {
-      return false;
-    }
-  });
-  const toggle = () => {
-    setOpen(!open);
-    try {
-      if (id) localStorage.setItem(key, open ? "0" : "1");
-    } catch {
-      /* the choice then lasts until reload */
-    }
-  };
-  return [open, toggle] as const;
-};
-
 const roundButton = "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-foreground transition hover:bg-primary hover:text-white";
 
 export default function HomeCard({ title, to, more, id, className, children }: HomeCardProps) {
   const { t } = useTranslation();
-  const [open, toggle] = useOpen(more ? id : undefined);
+  const open = useCardOpen(more ? id : undefined);
+  const toggle = () => id && toggleCard(id);
 
   return (
     <section className={cn("lift flex min-w-0 flex-col surface p-5 sm:p-6", className)}>
@@ -61,15 +42,21 @@ export default function HomeCard({ title, to, more, id, className, children }: H
           )}
         </div>
       </div>
-      {children}
-      {more && (
-        // grid rows 0fr -> 1fr opens the part smoothly without knowing its height
-        <div className={cn("grid transition-[grid-template-rows,opacity] duration-500 ease-[var(--ease)]", open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
-          <div className="min-h-0 overflow-hidden" aria-hidden={!open}>
-            <div className="pt-4">{more}</div>
+      <div className={cn("flex min-h-0 flex-1 flex-col", more && open && "xl:flex-row xl:gap-5")}>
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
+        {more && (
+          // closed: no room. Open: under the card on small screens, beside the main part on wide ones.
+          <div
+            aria-hidden={!open}
+            className={cn(
+              "min-h-0 overflow-hidden transition-all duration-500 ease-[var(--ease)]",
+              open ? "mt-4 max-h-[600px] opacity-100 xl:mt-0 xl:max-h-none xl:flex-1" : "max-h-0 opacity-0 xl:max-w-0 xl:flex-none",
+            )}
+          >
+            {more}
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </section>
   );
 }

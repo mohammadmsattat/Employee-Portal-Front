@@ -10,6 +10,7 @@ import WeekCard from "@/components/home/WeekCard";
 import { Plus } from "@/components/icons";
 import type { LayoutContext } from "@/components/layout/Layout";
 import { useHome } from "@/hooks/home/useHome";
+import { useCardOpen } from "@/hooks/useCardOpen";
 
 const Home = () => {
   const { t, i18n } = useTranslation();
@@ -17,6 +18,12 @@ const Home = () => {
   const { user, leaveBalances, myRequests, approvals, approvalsCount, myTasks, tasksFailed } = useHome();
 
   const firstName = user?.fullName?.split(" ")[0] ?? "";
+  // an open card gets more room: its column grows, the others give a little
+  const leaveOpen = useCardOpen("leave");
+  const requestsOpen = useCardOpen("requests");
+  const trackerOpen = useCardOpen("attendance");
+  const columns = `minmax(0,${leaveOpen || requestsOpen ? 1.7 : 1}fr) minmax(0,1fr) minmax(0,${trackerOpen ? 1.8 : 1}fr) minmax(0,1.05fr)`;
+
   const quickRequests = [
     { type: "leave" as const, label: t("buttons.requestLeave") },
     { type: "overtime" as const, label: t("buttons.requestOvertime") },
@@ -24,7 +31,7 @@ const Home = () => {
   ];
 
   return (
-    <div className="py-1">
+    <div className="home-fit py-1">
       {/* Greeting on the left, the quick requests on the right: one line */}
       <header className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <p className="text-caption text-muted-foreground md:hidden">
@@ -52,7 +59,7 @@ const Home = () => {
       </header>
 
       {/* Four columns on a laptop: the card stack takes the last one, the calendar two */}
-      <div className="stagger mt-5 grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="home-grid stagger mt-4 grid items-stretch gap-4 md:grid-cols-2 xl:[grid-template-columns:var(--cols)]" style={{ "--cols": columns } as React.CSSProperties}>
         <AttendanceCard attendance={attendance} openAttendanceModal={openAttendanceModal} className="xl:order-3" />
         <TaskDeck
           tasks={myTasks?.tasks ?? []}

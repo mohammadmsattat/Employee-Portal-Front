@@ -248,6 +248,30 @@ svg.lucide {
     @apply rounded-[22px] bg-white;
   }
 
+  /* Task stack: every card has its own colour, all from the portal palette (ink, blue, slate) */
+  .deck-tone-0 { background-image: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--portal-hover))); }
+  .deck-tone-1 { background-image: linear-gradient(135deg, hsl(223 46% 40%), hsl(223 50% 24%)); }
+  .deck-tone-2 { background-image: linear-gradient(135deg, hsl(222 14% 38%), hsl(222 16% 22%)); }
+  .deck-tone-3 { background-image: linear-gradient(135deg, hsl(223 24% 54%), hsl(223 28% 36%)); }
+  .dark .deck-tone-0 { background-image: linear-gradient(135deg, #2b2b30, #151517); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); }
+  .dark .deck-tone-1 { background-image: linear-gradient(135deg, #343c55, #181c2b); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+  .dark .deck-tone-2 { background-image: linear-gradient(135deg, #3a3a40, #1c1c20); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+  .dark .deck-tone-3 { background-image: linear-gradient(135deg, #46495a, #22242d); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+
+  /* Home on a laptop screen or bigger: the whole page fits, no scrolling.
+     Smaller screens keep the normal flow. */
+  @media (min-width: 1280px) and (min-height: 740px) {
+    .home-fit { display: flex; flex-direction: column; height: calc(100dvh - 164px); }
+    .home-fit .home-grid { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); transition: grid-template-columns 500ms var(--ease); }
+    .home-fit .home-grid > * { min-height: 0; overflow: hidden; }
+    .home-fit .home-grid > section { padding: 1.1rem 1.3rem; }
+    .home-fit .home-tracker { flex-direction: row; align-items: center; gap: 1rem; min-height: 0; }
+    .home-fit .home-ring-wrap { flex: none; height: 100%; max-height: 7.75rem; align-items: center; }
+    .home-fit .home-ring { height: 100%; width: auto; aspect-ratio: 1; min-height: 6.5rem; }
+    .home-fit .home-tracker-controls button { padding-inline: 0.75rem; }
+    .home-fit .home-tracker-controls { flex: 1; min-width: 0; margin-top: 0; padding-top: 0; }
+  }
+
   /* Page title (the big line at the top of every page) */
   .page-title {
     @apply text-[32px] font-bold leading-tight tracking-[-0.03em] text-foreground sm:text-[40px];

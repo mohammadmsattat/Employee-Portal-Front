@@ -27,7 +27,7 @@ export default function WeekCard({ summary, className }: { summary: AttendanceSu
         <span className="max-w-[8rem] text-caption leading-tight text-muted-foreground">{t("home.workTimeWeek")}</span>
       </div>
 
-      <div className="mt-4 grid min-h-[190px] flex-1 grid-cols-7">
+      <div className="mt-4 grid min-h-[110px] flex-1 grid-cols-7">
         {days.map(({ date, key, worked }) => {
           const isToday = key === today;
           const height = `${Math.max((worked / longest) * 100, 8)}%`;
