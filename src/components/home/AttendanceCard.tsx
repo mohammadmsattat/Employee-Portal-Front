@@ -1,7 +1,7 @@
 // Today's work time with the check-in button.
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import HomeCard from "./HomeCard";
+import HomeCard, { useIsPhone } from "./HomeCard";
 import { hoursText, shortTime } from "./dates";
 import { locationState } from "@/components/attendance/locationState";
 import { AttendanceTimes } from "@/components/attendance/AttendanceTimes";
@@ -17,6 +17,7 @@ type Props = Pick<LayoutContext, "attendance" | "openAttendanceModal"> & {
 export default function AttendanceCard({ attendance, openAttendanceModal, className, detailed }: Props) {
   const { t } = useTranslation();
   const { summary, mode } = attendance;
+  const phone = useIsPhone();
 
   // redraw every second while checked in
   const running = mode === "Check-out";
@@ -112,6 +113,22 @@ export default function AttendanceCard({ attendance, openAttendanceModal, classN
           </button>
         </div>
         <div className="mt-3">{place}</div>
+      </HomeCard>
+    );
+  }
+
+  // phone: the time and today's progress. Check in is in the bottom bar.
+  if (phone) {
+    return (
+      <HomeCard title={t("attendance.timeTracker")} to="/attendance" className={className}>
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <span dir="ltr" className="block text-[40px] font-light tabular-nums leading-none text-foreground">{shortClock}</span>
+            <span className="mt-1.5 block text-caption text-muted-foreground">{t("attendance.workTime")}</span>
+          </div>
+          {smallRing}
+        </div>
+        {!location.ok && <div className="mt-3">{place}</div>}
       </HomeCard>
     );
   }

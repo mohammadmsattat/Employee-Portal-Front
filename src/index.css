@@ -129,7 +129,7 @@
 /* Phones: everything sized in rem is about 12% smaller */
 @media (max-width: 767px) {
   html {
-    font-size: 14px;
+    font-size: 15px;
   }
 }
 

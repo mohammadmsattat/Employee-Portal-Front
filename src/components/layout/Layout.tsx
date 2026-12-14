@@ -75,6 +75,7 @@ const Layout = () => {
       <Bottombar
         openModal={openModal}
         onAttendanceAction={openAttendance}
+        checkedIn={mode === "Check-out"}
         attendanceLabel={
           t(mode === "Check-in" ? "attendance.actions.checkInShort" : "attendance.actions.checkOutShort")
         }

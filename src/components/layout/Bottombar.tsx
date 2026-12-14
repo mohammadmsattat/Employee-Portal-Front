@@ -24,6 +24,7 @@ interface BottombarProps {
   openModal: (type: "leave" | "advance" | "overtime") => void;
   onAttendanceAction?: () => void;
   attendanceLabel?: string;
+  checkedIn?: boolean;
 }
 
 type Sheet = "requests" | "more" | null;
@@ -42,7 +43,7 @@ const Tile = ({ icon: Icon }: { icon: typeof ProfileIcon }) => (
   </span>
 );
 
-const Bottombar = ({ openModal, onAttendanceAction, attendanceLabel }: BottombarProps) => {
+const Bottombar = ({ openModal, onAttendanceAction, attendanceLabel, checkedIn }: BottombarProps) => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { signOut } = useSignOut();
@@ -164,9 +165,12 @@ const Bottombar = ({ openModal, onAttendanceAction, attendanceLabel }: Bottombar
             onAttendanceAction?.();
           }}
           aria-label={attendanceLabel || t("navigation.attendance")}
-          className="mx-auto -my-3 flex h-14 w-14 items-center justify-center rounded-full border-4 border-white bg-brand text-white shadow-pill"
+          className={`relative mx-auto -my-5 flex h-[68px] w-[68px] items-center justify-center rounded-full border-4 border-white text-white shadow-[0_14px_30px_-8px_rgba(54,76,128,0.6)] transition active:scale-95 ${
+            checkedIn ? "bg-destructive" : "bg-[hsl(223_52%_42%)]"
+          }`}
         >
-          <CheckInIcon className="h-6 w-6" />
+          {!checkedIn && <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-[hsl(223_52%_42%)]/40" />}
+          <CheckInIcon className="h-8 w-8" />
         </button>
 
         <Link to="/tasks" aria-label={t("navigation.tasks")} className={itemClass(!sheet && pathname.startsWith("/tasks"))}>

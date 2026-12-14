@@ -27,7 +27,7 @@ const Home = () => {
     <div className="py-1">
       {/* Greeting on the left, the quick requests on the right: one line */}
       <header className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <p className="text-caption text-muted-foreground md:hidden">
+        <p className="hidden text-caption text-muted-foreground">
           {new Date().toLocaleDateString(i18n.language, { weekday: "long", day: "numeric", month: "long" })}
         </p>
         {/* phones already greet in the top header */}
