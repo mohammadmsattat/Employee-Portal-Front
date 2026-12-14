@@ -67,11 +67,14 @@ export const PhoneAttendanceTop = ({ month, onChange, summary, today, current }:
         </div>
       </div>
 
-      <div className="grid grid-cols-[1.5fr_1fr_1fr] gap-1.5">
+      {/* label above, slim pill below; the wider the count, the wider the pill */}
+      <div className="flex gap-1.5">
         {pills.map(({ label, value, box }) => (
-          <div key={label} className={cn("flex h-16 min-w-0 flex-col justify-between rounded-[20px] px-3 py-2", box)}>
-            <span className="truncate text-caption opacity-80">{label}</span>
-            <span className="text-[20px] font-light leading-none"><bdi>{value ?? "–"}</bdi></span>
+          <div key={label} className="min-w-0" style={{ flex: `${Math.max(value ?? 0, 8)} 1 0%` }}>
+            <p className="truncate px-1 pb-1 text-caption text-muted-foreground">{label}</p>
+            <div className={cn("flex h-11 items-center rounded-full px-4 text-label font-semibold", box)}>
+              <bdi>{value ?? "–"}</bdi>
+            </div>
           </div>
         ))}
       </div>
