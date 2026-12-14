@@ -33,12 +33,12 @@ export default function LeaveCard({ balances, className }: { balances: LeaveBala
       {annual && (
         <>
           <div className="flex items-baseline gap-2">
-            <span className="text-[56px] font-light leading-none text-foreground">{annual.remainingDays}</span>
+            <span className="text-[44px] font-light leading-none text-foreground">{annual.remainingDays}</span>
             <span className="text-label text-muted-foreground">
               {t("home.annualDaysLeft", { total: annual.totalAllowed })}
             </span>
           </div>
-          <div className="mt-4 h-3 overflow-hidden rounded-full bg-secondary">
+          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-secondary">
             <div
               className="h-full rounded-full bg-brand animate-bar ltr:origin-left rtl:origin-right"
               style={{ width: `${annual.totalAllowed ? (annual.remainingDays / annual.totalAllowed) * 100 : 0}%` }}

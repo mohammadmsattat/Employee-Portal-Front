@@ -61,14 +61,14 @@ export default function CalendarCard({ tasks, failed, className }: { tasks: MyTa
 
   if (!open && !failed) {
     return (
-      <section className={cn("flex min-w-0 flex-col surface p-5 sm:p-6", className)}>
+      <section className={cn("flex min-w-0 flex-col surface p-4 sm:p-5", className)}>
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-section font-semibold text-foreground">
             {selected.toLocaleDateString(i18n.language, { month: "long", year: "numeric" })}
           </h2>
           {toggle}
         </div>
-        <div className="mt-4 grid grid-cols-7 text-center">
+        <div className="mt-3 grid grid-cols-7 text-center">
           {days.map((date, i) => {
             const busy = thisWeek.some((item) => item.from <= keys[i] && item.to >= keys[i]);
             const isToday = keys[i] === today;
@@ -82,7 +82,7 @@ export default function CalendarCard({ tasks, failed, className }: { tasks: MyTa
             );
           })}
         </div>
-        <div className="mt-auto pt-4">
+        <div className="mt-auto pt-3">
           <p className="text-body font-semibold text-foreground">{dueToday ? t("home.dueTodayCount", { count: dueToday }) : t("home.nothingDueToday")}</p>
           {next && (
             <p className="truncate text-caption text-muted-foreground">
@@ -101,7 +101,7 @@ export default function CalendarCard({ tasks, failed, className }: { tasks: MyTa
   const arrow = "flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-white";
 
   return (
-    <section className={cn("flex min-w-0 flex-col surface p-5 sm:p-6", className)}>
+    <section className={cn("flex min-w-0 flex-col surface p-4 sm:p-5", className)}>
       <div className="flex items-center justify-between gap-2">
         <button type="button" onClick={() => setSelected(month(-1))} className={pill}>{monthName(month(-1))}</button>
         <div className="flex items-center gap-1">

@@ -26,8 +26,8 @@ export default function HomeCard({ title, to, more, id, className, children }: H
   const toggle = () => id && toggleCard(id);
 
   return (
-    <section className={cn("lift flex min-w-0 flex-col surface p-5 sm:p-6", className)}>
-      <div className="mb-4 flex items-center justify-between gap-3">
+    <section className={cn("lift flex min-w-0 flex-col surface p-4 sm:p-5", className)}>
+      <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="text-section font-semibold text-foreground">{title}</h2>
         <div className="flex items-center gap-2">
           {more && (
