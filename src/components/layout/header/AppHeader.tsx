@@ -3,7 +3,7 @@ import DesktopHeader from "./DesktopHeader.tsx";
 
 const AppHeader = () => (
   <>
-    <div className="md:hidden">
+    <div className="contents md:hidden">
       <MobileHeader />
     </div>
 

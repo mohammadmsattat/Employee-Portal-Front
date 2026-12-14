@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { LeaveIcon } from "@/components/icons";
 import HomeCard, { Empty } from "./HomeCard";
 import type { LeaveBalance } from "@/lib/leaveBalance";
 
@@ -12,6 +13,8 @@ export default function LeaveCard({ balances, className }: { balances: LeaveBala
       title={t("home.leaveBalance")}
       to="/requests?kind=leave"
       id="leave"
+      icon={LeaveIcon}
+      summary={annual ? <bdi>{annual.remainingDays} / {annual.totalAllowed}</bdi> : "—"}
       more={others.length ? (
       <ul className="space-y-1">
         {others.map((leave) => (

@@ -1,5 +1,6 @@
 // Hours worked on each day of this week.
 import { useTranslation } from "react-i18next";
+import { BarChart3 } from "@/components/icons";
 import HomeCard from "./HomeCard";
 import { addDays, dayKey, hoursText, weekStart } from "./dates";
 import type { AttendanceSummary } from "@/lib/attendanceCalculator";
@@ -31,6 +32,8 @@ export default function WeekCard({ summary, className }: { summary: AttendanceSu
       title={t("home.myWeek")}
       to="/attendance"
       id="week"
+      icon={BarChart3}
+      summary={<bdi>{target > 0 ? `${hours(total)} / ${hours(target)}` : hours(total)}</bdi>}
       more={
         <div>
           <div className="grid h-36 grid-cols-7">

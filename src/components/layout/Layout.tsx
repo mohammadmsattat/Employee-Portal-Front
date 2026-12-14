@@ -58,7 +58,7 @@ const Layout = () => {
     <div className="min-h-screen bg-[image:var(--page-gradient)] text-foreground">
       <AppHeader />
 
-      <main className="relative min-h-screen w-full md:min-h-[calc(100dvh-92px)] px-4 pb-28 pt-5 sm:px-6 md:px-8 md:pb-10 md:pt-8 xl:px-10">
+      <main className="relative min-h-screen w-full md:min-h-[calc(100dvh-92px)] px-3 pb-28 pt-3 sm:px-6 md:px-8 md:pb-10 md:pt-8 xl:px-10">
         <div key={pathname} className="mx-auto max-w-[1600px] animate-rise">
           <Outlet
             context={

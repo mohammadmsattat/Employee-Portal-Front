@@ -132,7 +132,7 @@ export default function AttendanceCard({ attendance, openAttendanceModal, classN
     >
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <span dir="ltr" className="block text-[34px] font-light tabular-nums leading-none text-foreground">{shortClock}</span>
+          <span dir="ltr" className="block text-[28px] font-light md:text-[34px] tabular-nums leading-none text-foreground">{shortClock}</span>
           <span className="mt-1 block text-caption text-muted-foreground">{t("attendance.workTime")}</span>
         </div>
         <button

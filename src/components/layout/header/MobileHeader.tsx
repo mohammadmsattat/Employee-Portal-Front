@@ -15,24 +15,18 @@ const MobileHeader = () => {
 
   const [notificationOpen, setNotificationOpen] = useState(false);
 
-  // Position and department, when the account has them
-  const nameOf = (value: any): string =>
-    typeof value === "string" ? value : value?.name || value?.title || value?.jobTitle || value?.AlternativeName || "";
-  const details = [nameOf(user?.position), nameOf(user?.department)].filter(Boolean).join(" · ");
-
   return (
-    <header className="sticky top-0 z-50 border-b border-white/60 bg-white/70 backdrop-blur-xl md:hidden">
-      <div className="flex items-center justify-between gap-3 px-4 py-3">
-        <Link to="/profile" className="flex min-w-0 items-center gap-3">
-          <PersonAvatar name={userName} image={user?.profileImage} className="h-12 w-12" />
+    <header className="sticky top-2 z-50 mx-3 mt-2 md:hidden">
+      <div className="flex items-center justify-between gap-2 rounded-full border border-white/70 bg-white/70 py-1.5 pe-1.5 ps-1.5 shadow-[0_12px_34px_-12px_rgba(54,76,128,0.35)] backdrop-blur-xl">
+        <Link to="/profile" className="flex min-w-0 items-center gap-2.5">
+          <PersonAvatar name={userName} image={user?.profileImage} className="h-9 w-9" />
           <div className="min-w-0">
-            <p className="text-caption font-medium text-primary">{t("homePage.welcome")}</p>
-            <p className="truncate text-body font-bold text-foreground">{userName}</p>
-            {details && <p className="truncate text-caption text-muted-foreground">{details}</p>}
+            <p className="text-caption leading-tight text-muted-foreground">{t("homePage.welcome")}</p>
+            <p className="truncate text-label font-bold leading-tight text-foreground">{userName}</p>
           </div>
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <ThemeToggle className="border-0 bg-white" />
           <NotificationsDropdown open={notificationOpen} onOpenChange={setNotificationOpen} />
         </div>

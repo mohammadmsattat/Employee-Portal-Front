@@ -1,5 +1,6 @@
 // The rounded card every home section sits in.
 // `more` is the extra part: closed by default, opened with the round arrow. The choice is remembered.
+import { useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowUpRight, ChevronDown } from "@/components/icons";
@@ -15,15 +16,65 @@ type HomeCardProps = {
   /** Name used to remember if the card is open. */
   id?: string;
   className?: string;
+  /** Phones: the card becomes one row with this short value; it opens to show everything. */
+  summary?: React.ReactNode;
+  icon?: React.ComponentType<{ className?: string }>;
   children: React.ReactNode;
 };
 
+const phoneQuery = "(max-width: 767px)";
+export const useIsPhone = () =>
+  useSyncExternalStore(
+    (notify) => {
+      const media = window.matchMedia(phoneQuery);
+      media.addEventListener("change", notify);
+      return () => media.removeEventListener("change", notify);
+    },
+    () => window.matchMedia(phoneQuery).matches,
+    () => false,
+  );
+
 const roundButton = "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-foreground transition hover:bg-primary hover:text-white";
 
-export default function HomeCard({ title, to, more, id, className, children }: HomeCardProps) {
+export default function HomeCard({ title, to, more, id, className, summary, icon: Icon, children }: HomeCardProps) {
   const { t } = useTranslation();
   const open = useCardOpen(more ? id : undefined);
   const toggle = () => id && toggleCard(id);
+  const phone = useIsPhone();
+  const rowId = summary != null && id ? `m.${id}` : undefined;
+  const rowOpen = useCardOpen(rowId);
+
+  // phone: one short row, tap to see everything
+  if (phone && rowId) {
+    return (
+      <section className={cn("min-w-0 surface px-3", className)}>
+        <button type="button" onClick={() => toggleCard(rowId)} aria-expanded={rowOpen} className="flex h-12 w-full items-center gap-3 text-start">
+          {Icon && (
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
+              <Icon className="h-4 w-4" />
+            </span>
+          )}
+          <span className="min-w-0 flex-1 truncate text-label font-semibold text-foreground">{title}</span>
+          <span className="shrink-0 text-caption text-muted-foreground">{summary}</span>
+          <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-500", rowOpen && "rotate-180")} />
+        </button>
+        <div className={cn("grid transition-[grid-template-rows,opacity] duration-500 ease-[var(--ease)]", rowOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
+          <div className="min-h-0 overflow-hidden" aria-hidden={!rowOpen}>
+            <div className="border-t border-slate-300/50 pb-3 pt-3">
+              {children}
+              {more && <div className="mt-3">{more}</div>}
+              {to && (
+                <Link to={to} className="mt-3 flex items-center gap-1 text-caption font-semibold text-foreground">
+                  {title}
+                  <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className={cn("lift flex min-w-0 flex-col surface p-4 sm:p-5", className)}>

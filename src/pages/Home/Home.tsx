@@ -7,7 +7,7 @@ import LeaveCard from "@/components/home/LeaveCard";
 import RequestRows from "@/components/home/RequestRows";
 import TaskDeck from "@/components/home/TaskDeck";
 import WeekCard from "@/components/home/WeekCard";
-import { Plus } from "@/components/icons";
+import { Plus, RequestsIcon } from "@/components/icons";
 import type { LayoutContext } from "@/components/layout/Layout";
 import { useHome } from "@/hooks/home/useHome";
 
@@ -54,13 +54,15 @@ const Home = () => {
       {/* Laptop: the left column, the middle block and the card stack. Small cards, details on demand.
           A card that opens grows downward and only pushes the card under it.
           Below a laptop the wrappers disappear (contents) and the cards stack in their own order. */}
-      <div className="stagger mt-4 grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-[1fr_2fr_1.05fr]">
+      <div className="stagger mt-3 grid items-stretch gap-2.5 md:mt-4 md:gap-4 md:grid-cols-2 xl:grid-cols-[1fr_2fr_1.05fr]">
         <div className="contents xl:flex xl:flex-col xl:gap-4">
           <LeaveCard balances={leaveBalances} className="order-3 xl:order-1" />
           <HomeCard
             title={t("home.myRequests")}
             to="/requests"
             id="requests"
+            icon={RequestsIcon}
+            summary={<bdi>{myRequests.length}</bdi>}
             more={myRequests.length > 2 ? <RequestRows requests={myRequests.slice(2, 4)} /> : undefined}
             className="order-6 xl:order-2"
           >
