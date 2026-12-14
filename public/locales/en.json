@@ -363,6 +363,14 @@
       "priority": "Priority",
       "person": "Person",
       "alsoShow": "Also show"
+    },
+    "phone": {
+      "overdue": "Overdue",
+      "today": "Due today",
+      "open": "Open",
+      "later": "Later",
+      "done": "Done",
+      "showMore": "Show more"
     }
   },
   "auth": {

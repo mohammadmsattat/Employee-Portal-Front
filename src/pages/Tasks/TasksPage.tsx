@@ -44,6 +44,8 @@ import {
 } from "@/components/Tasks/TasksPageStates";
 import { hasPermission, resolveEffectiveListRole } from "@/lib/permissions";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { useIsPhone } from "@/components/home/HomeCard";
+import { isClosed, isDueToday, isOverdue } from "@/components/Tasks/views/taskMeta";
 import { cn } from "@/lib/utils";
 
 const VIEWS = [
@@ -96,6 +98,8 @@ const TasksPage = () => {
   const [showArchived, setShowArchived] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [filterSheet, setFilterSheet] = useState(false);
+  const phone = useIsPhone();
+  const [quick, setQuick] = useState<"" | "overdue" | "today" | "open">("");
 
   const [addTo, setAddTo] = useState<any>(null);
   const [subTaskParent, setSubTaskParent] = useState<any>(null);
@@ -183,13 +187,19 @@ const TasksPage = () => {
 
   const actions = useTaskActions((task) => contextOf(task).listId, query.refetch);
 
-  const visible = tasks.filter(
+  const base = tasks.filter(
     (task) =>
       (showCancelled || task.status !== "cancelled") &&
       (!priority || task.priority === priority) &&
       (!person || task.assignedTo?.some((p) => p._id === person)) &&
       (!search || task.title?.toLowerCase().includes(search.trim().toLowerCase())),
   );
+
+  // phone: the three pills count what is left and pick one group
+  const quickCounts = { overdue: base.filter(isOverdue).length, today: base.filter(isDueToday).length, open: base.filter((task) => !isClosed(task)).length };
+  const visible = quick
+    ? base.filter((task) => (quick === "overdue" ? isOverdue(task) : quick === "today" ? isDueToday(task) : !isClosed(task)))
+    : base;
 
   const people = useMemo(() => {
     const byId = new Map<string, any>();
@@ -321,6 +331,41 @@ const TasksPage = () => {
   // phone: what is on in the filter sheet
   const sheetCount = [priority, person].filter(Boolean).length + Number(showCancelled) + Number(showArchived);
 
+  const addControl = canAdd && (
+
+              <Popover open={pickingList} onOpenChange={(open) => !open && setPickingList(false)}>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={addTask}
+                    className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-white hover:bg-portal-hover shadow-pill max-md:h-11 max-md:w-11 max-md:justify-center max-md:px-0"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span className="max-md:sr-only">{t("tasks.newTask")}</span>
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent align="end" className="max-h-72 w-64 overflow-y-auto rounded-2xl p-1.5">
+                  <p className="px-3 py-2 text-xs font-semibold text-slate-400">{t("tasks.selectList")}</p>
+                  {creatable.map((list) => (
+                    <button
+                      key={list._id}
+                      type="button"
+                      onClick={() => {
+                        setPickingList(false);
+                        setSubTaskParent(null);
+                        setAddTo({ listId: list._id, workspaceId: list.workspace._id });
+                      }}
+                      className="block w-full rounded-xl px-3 py-2 text-start hover:bg-slate-100"
+                    >
+                      <span className="block truncate text-sm text-slate-800">{list.name}</span>
+                      <span className="block truncate text-xs text-slate-400">{list.folderName}</span>
+                    </button>
+                  ))}
+                </PopoverContent>
+              </Popover>
+            
+  );
+
   const control = "h-10 rounded-full bg-white px-3 text-sm text-slate-700 focus:border-primary focus:outline-none";
   const chip = (active: boolean) =>
     cn(control, "font-medium", active && "border-primary bg-blue-50 text-primary");
@@ -377,7 +422,7 @@ const TasksPage = () => {
             )
           ) : (
             <>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 max-md:hidden">
             {!isDesktop && (
               <button type="button" onClick={() => setSidebarOpen(true)} aria-label={t("tasks.lists")} className={cn(control, "max-md:flex max-md:flex-1 max-md:items-center max-md:justify-start max-md:gap-2 max-md:px-3 max-md:font-semibold")}>
                 <Menu className="h-5 w-5" />
@@ -393,42 +438,40 @@ const TasksPage = () => {
               )}
             </div>
 
-            {canAdd && (
-              <Popover open={pickingList} onOpenChange={(open) => !open && setPickingList(false)}>
-                <PopoverTrigger asChild>
-                  <button
-                    type="button"
-                    onClick={addTask}
-                    className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-white hover:bg-portal-hover shadow-pill max-md:w-10 max-md:justify-center max-md:px-0"
-                  >
-                    <Plus className="h-4 w-4" />
-                    <span className="max-md:sr-only">{t("tasks.newTask")}</span>
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent align="end" className="max-h-72 w-64 overflow-y-auto rounded-2xl p-1.5">
-                  <p className="px-3 py-2 text-xs font-semibold text-slate-400">{t("tasks.selectList")}</p>
-                  {creatable.map((list) => (
-                    <button
-                      key={list._id}
-                      type="button"
-                      onClick={() => {
-                        setPickingList(false);
-                        setSubTaskParent(null);
-                        setAddTo({ listId: list._id, workspaceId: list.workspace._id });
-                      }}
-                      className="block w-full rounded-xl px-3 py-2 text-start hover:bg-slate-100"
-                    >
-                      <span className="block truncate text-sm text-slate-800">{list.name}</span>
-                      <span className="block truncate text-xs text-slate-400">{list.folderName}</span>
-                    </button>
-                  ))}
-                </PopoverContent>
-              </Popover>
-            )}
+            {!phone && addControl}
           </div>
 
+          {phone && (
+            <div className="flex items-end gap-1.5 pt-2">
+              {(["overdue", "today", "open"] as const).map((key) => {
+                const box = key === "overdue" ? "bg-destructive/15 text-destructive" : key === "today" ? "bg-brand/30 text-foreground" : "bg-[hsl(223_52%_42%)] text-[#fff]";
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={quick === key}
+                    onClick={() => setQuick(quick === key ? "" : key)}
+                    className="min-w-0 text-start"
+                    style={{ flex: `${quickCounts[key]} 1 4.75rem` }}
+                  >
+                    <span className="block truncate px-1 pb-1 text-caption text-muted-foreground">{t(`tasks.phone.${key}`)}</span>
+                    <span className={cn("flex h-11 items-center rounded-full px-4 text-label font-semibold transition", box, quick === key && "ring-2 ring-foreground")}>
+                      <bdi>{quickCounts[key]}</bdi>
+                    </span>
+                  </button>
+                );
+              })}
+              {addControl}
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex rounded-full bg-white p-1 max-md:w-full">
+            {phone && (
+              <button type="button" onClick={() => setSidebarOpen(true)} aria-label={t("tasks.lists")} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-foreground">
+                <Menu className="h-5 w-5" />
+              </button>
+            )}
+            <div className="flex rounded-full bg-white p-1 max-md:min-w-0 max-md:flex-1 max-md:basis-[calc(100%-3.5rem)]">
               {VIEWS.map(({ key, icon: Icon }) => (
                 <button
                   key={key}
@@ -440,13 +483,13 @@ const TasksPage = () => {
                     view === key ? "bg-primary text-white" : "text-slate-600 hover:bg-slate-50",
                   )}
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4 max-md:hidden" />
                   {t(`tasks.views.${key}`)}
                 </button>
               ))}
             </div>
 
-            <label className="relative min-w-[160px] flex-1 sm:max-w-xs max-md:min-w-0">
+            <label className="relative min-w-[160px] flex-1 sm:max-w-xs max-md:min-w-0 max-md:basis-[calc(100%-3.5rem)]">
               <Search className="pointer-events-none absolute top-3 h-4 w-4 text-slate-400 ltr:left-3 rtl:right-3" />
               <input
                 value={search}

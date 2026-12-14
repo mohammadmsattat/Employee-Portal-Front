@@ -30,6 +30,16 @@ export const isOverdue = (task: any) => {
   return new Date(task.dueDate) < today;
 };
 
+export const isDueToday = (task: any) => {
+  if (!task.dueDate || isClosed(task)) return false;
+  return new Date(task.dueDate).toDateString() === new Date().toDateString();
+};
+
+/** The groups of the phone list, in the order they are shown. */
+export const TASK_GROUPS = ["overdue", "today", "later", "done"] as const;
+export const taskGroup = (task: any): (typeof TASK_GROUPS)[number] =>
+  isClosed(task) ? "done" : isOverdue(task) ? "overdue" : isDueToday(task) ? "today" : "later";
+
 export const countDone = (items: any[] = [], done: (item: any) => boolean) =>
   items.filter(done).length;
 

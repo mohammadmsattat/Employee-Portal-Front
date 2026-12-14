@@ -4,14 +4,23 @@ import { ChevronDown, ChevronRight, Trash2 } from "@/components/icons";
 import StatusDropdown from "@/components/Tasks/StatusDropdown";
 import PriorityDropdown from "@/components/Tasks/PriorityDropdown";
 import { StatusBadge, PriorityBadge } from "@/components/Tasks/TaskBadges";
+import { useIsPhone } from "@/components/home/HomeCard";
 import { cn } from "@/lib/utils";
 import { Counts, DueDate, People, Place, TaskMenu } from "./parts";
-import type { TaskViewProps } from "./taskMeta";
+import { TASK_GROUPS, taskGroup, type TaskViewProps } from "./taskMeta";
+
+const PHONE_STEP = 8;
 
 /** A table on wide screens, rows of cards on small ones. */
 const ListView = (props: TaskViewProps) => {
   const { t } = useTranslation();
   const [openIds, setOpenIds] = useState<Record<string, boolean>>({});
+  const phone = useIsPhone();
+  const [shown, setShown] = useState(PHONE_STEP);
+
+  // phone: overdue first, then today, later and done; only a few at a time
+  const ordered = phone ? [...props.tasks].sort((a, b) => TASK_GROUPS.indexOf(taskGroup(a)) - TASK_GROUPS.indexOf(taskGroup(b))) : props.tasks;
+  const rows = phone ? ordered.slice(0, shown) : ordered;
 
   return (
     <div className="max-h-[70vh] overflow-y-auto rounded-3xl border border-slate-200 bg-white max-md:max-h-none max-md:overflow-visible max-md:rounded-none max-md:border-0 max-md:bg-transparent">
@@ -24,7 +33,7 @@ const ListView = (props: TaskViewProps) => {
         <span />
       </div>
 
-      {props.tasks.map((task) => {
+      {rows.map((task, index) => {
         const perms = props.permsFor(task);
         const subTasks = task.subTasks || [];
         const expanded = openIds[task._id];
@@ -32,10 +41,13 @@ const ListView = (props: TaskViewProps) => {
 
         return (
           <Fragment key={task._id}>
+            {phone && (index === 0 || taskGroup(rows[index - 1]) !== taskGroup(task)) && (
+              <p className="px-1.5 pb-1.5 pt-3 text-caption font-medium uppercase tracking-wide text-muted-foreground">{t(`tasks.phone.${taskGroup(task)}`)}</p>
+            )}
             <div
               onClick={() => props.onOpen(task)}
               className={cn(
-                "grid cursor-pointer grid-cols-[minmax(0,1fr)_40px] items-center gap-x-3 gap-y-2 max-md:gap-y-1 border-b border-slate-100 px-4 py-3 hover:bg-slate-50 max-md:mb-2 max-md:rounded-2xl max-md:border-0 max-md:bg-white max-md:px-3 lg:grid-cols-[minmax(0,1fr)_130px_130px_140px_190px_40px]",
+                "grid cursor-pointer grid-cols-[minmax(0,1fr)_40px] items-center gap-x-3 gap-y-2 max-md:gap-y-1 border-b border-slate-100 px-4 py-3 hover:bg-slate-50 max-md:mb-2 max-md:rounded-[22px] max-md:border-0 max-md:bg-white max-md:px-4 max-md:py-4 lg:grid-cols-[minmax(0,1fr)_130px_130px_140px_190px_40px]",
                 props.highlightedTaskId === task._id && "bg-blue-50",
               )}
             >
@@ -126,6 +138,12 @@ const ListView = (props: TaskViewProps) => {
           </Fragment>
         );
       })}
+
+      {phone && ordered.length > shown && (
+        <button type="button" onClick={() => setShown(shown + PHONE_STEP)} className="mt-1 block h-12 w-full rounded-full bg-white text-label font-semibold text-primary">
+          {t("tasks.phone.showMore")}
+        </button>
+      )}
     </div>
   );
 };
