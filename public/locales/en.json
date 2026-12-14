@@ -607,7 +607,13 @@
       "all": "All",
       "show": "Show results"
     },
-    "noOvertime": "No approved overtime yet"
+    "noOvertime": "No approved overtime yet",
+    "phone": {
+      "waiting": "Waiting for approval",
+      "waitingForYou": "Waiting for your answer",
+      "week": "This week",
+      "earlier": "Earlier"
+    }
   },
   "taskForms": {
     "deleteItem": "Delete item",

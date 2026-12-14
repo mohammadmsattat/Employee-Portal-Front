@@ -24,14 +24,14 @@ export const RequestCard = ({ item, approving, onOpen }: Props) => {
         type="button"
         onClick={onOpen}
         className={cn(
-          "flex w-full items-center gap-3 rounded-3xl bg-white px-3 py-3 text-start transition hover:bg-secondary max-md:rounded-2xl max-md:py-2.5 sm:px-4",
+          "flex w-full items-center gap-3 rounded-3xl bg-white px-3 py-3 text-start transition hover:bg-secondary max-md:rounded-[22px] max-md:px-4 max-md:py-4 sm:px-4",
           approving && item.canAct && "ring-2 ring-primary/30",
         )}
       >
         {approving ? (
           <PersonAvatar name={item.person} image={item.personImage} />
         ) : (
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary text-primary max-md:h-10 max-md:w-10">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary text-primary max-md:h-11 max-md:w-11">
             <Icon className="h-5 w-5" />
           </span>
         )}

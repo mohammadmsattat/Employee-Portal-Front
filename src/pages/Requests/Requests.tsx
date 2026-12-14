@@ -1,8 +1,9 @@
 // One place for leave, overtime and advance: my requests, and the ones waiting for me.
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useOutletContext, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Info, LeaveIcon, Plus } from "@/components/icons";
+import { Info, LeaveIcon, OvertimeIcon, Plus } from "@/components/icons";
+import { useIsPhone } from "@/components/home/HomeCard";
 import LoadingFull from "@/components/ui/LoadingSkeleton";
 import { Empty } from "@/components/home/HomeCard";
 import { hoursText } from "@/components/home/dates";
@@ -25,6 +26,7 @@ const KINDS = ["all", "leave", "overtime", "advance"] as const;
 const STATUSES = ["pending", "approved", "rejected"];
 const PERIODS = ["thisMonth", "lastMonth", "thisYear"];
 const STEP = 20;
+const PHONE_STEP = 8;
 
 /** Is the date of the request (or the day it was sent) inside the chosen period? */
 const inPeriod = (item: RequestItem, period: string) => {
@@ -53,7 +55,9 @@ const Requests = () => {
   const [period, setPeriod] = useState("all");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<Sort>(null);
-  const [shown, setShown] = useState(STEP);
+  const phone = useIsPhone();
+  const step = phone ? PHONE_STEP : STEP;
+  const [shown, setShown] = useState(step);
   const [selected, setSelected] = useState<{ id: string; approving: boolean } | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [showBalances, setShowBalances] = useState(false);
@@ -64,7 +68,7 @@ const Requests = () => {
     const next = new URLSearchParams(params);
     Object.entries(changes).forEach(([key, value]) => (value ? next.set(key, value) : next.delete(key)));
     setParams(next, { replace: true });
-    setShown(STEP);
+    setShown(step);
   };
 
   // coming from a notification or the home page: open that request
@@ -194,7 +198,60 @@ const Requests = () => {
         )}
       </header>
 
-      <div className="flex flex-col gap-2 md:gap-4 xl:flex-row xl:items-end xl:justify-between">
+      {/* phone: the number that matters, the status pills and the balances */}
+      <div className="space-y-3 md:hidden">
+        <div className="flex items-end justify-between gap-3 px-1.5 pt-2">
+          <div className="min-w-0">
+            <p className="text-[40px] font-light leading-none tracking-[-0.02em] text-foreground">
+              <bdi>{approving ? waitingForMe : mine.filter((item) => item.status === "pending").length}</bdi>
+            </p>
+            <p className="mt-1.5 truncate text-caption text-muted-foreground">{t(approving ? "requests.phone.waitingForYou" : "requests.phone.waiting")}</p>
+          </div>
+          {newButton}
+        </div>
+
+        <div className="flex gap-1.5">
+          {STATUSES.map((value) => {
+            const box = value === "pending" ? "bg-brand/30 text-foreground" : value === "approved" ? "bg-[hsl(223_52%_42%)] text-[#fff]" : "bg-destructive/15 text-destructive";
+            return (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setStatus(status === value ? "all" : value)}
+                aria-pressed={status === value}
+                className="min-w-0 text-start"
+                style={{ flex: `${Math.max(counts[value] ?? 0, 8)} 1 0%` }}
+              >
+                <span className="block truncate px-1 pb-1 text-caption text-muted-foreground">{t(`home.status.${value}`)}</span>
+                <span className={cn("flex h-11 items-center rounded-full px-4 text-label font-semibold transition", box, status === value && "ring-2 ring-foreground")}>
+                  <bdi>{counts[value] ?? 0}</bdi>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {!approving && (
+          <div className="grid grid-cols-2 gap-1.5">
+            {[
+              { icon: LeaveIcon, value: annual ? annual.remainingDays : "—", label: t("requests.numbers.leaveLeft"), onOpen: () => setShowBalances(true) },
+              { icon: OvertimeIcon, value: hoursText(overtimeHours), label: t("requests.numbers.overtime"), onOpen: () => setShowOvertime(true) },
+            ].map(({ icon: Icon, value, label, onOpen }) => (
+              <button key={label} type="button" onClick={onOpen} className="flex min-w-0 items-center gap-2.5 rounded-[20px] bg-white p-3 text-start transition active:scale-[0.98]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
+                  <Icon className="h-[18px] w-[18px]" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-body font-semibold leading-tight text-foreground"><bdi>{value}</bdi></span>
+                  <span className="block truncate text-caption text-muted-foreground">{label}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-2 max-md:hidden md:gap-4 xl:flex-row xl:items-end xl:justify-between">
         <div className="w-full xl:max-w-2xl">
           <StatusBar counts={counts} active={status} onPick={setStatus} />
         </div>
@@ -239,7 +296,6 @@ const Requests = () => {
             <div className="flex items-center gap-2 md:hidden">
               <SearchBox value={search} onChange={setSearch} placeholder={t(approving ? "requests.filters.searchName" : "requests.filters.search")} />
               <FilterButton count={sheetCount} onClick={() => setSheet(true)} />
-              {newButton}
             </div>
 
             <div className="flex gap-2 overflow-x-auto max-md:hidden lg:flex-wrap lg:overflow-visible">
@@ -298,9 +354,17 @@ const Requests = () => {
           {list.length > 0 && (
             <>
               <ul className="stagger grid gap-2 md:grid-cols-2 lg:hidden">
-                {list.slice(0, shown).map((item) => (
-                  <RequestCard key={item.id} item={item} approving={approving} onOpen={() => openItem(item)} />
-                ))}
+                {list.slice(0, shown).map((item, index, all) => {
+                  // phone: a small heading where "this week" ends
+                  const group = (entry: RequestItem) => (Date.now() - new Date(entry.createdAt).getTime() < 7 * 864e5 ? "week" : "earlier");
+                  const heading = phone && !sort && (index === 0 || group(all[index - 1]) !== group(item)) ? group(item) : null;
+                  return (
+                    <Fragment key={item.id}>
+                      {heading && <li className="px-1.5 pt-2 text-caption font-medium uppercase tracking-wide text-muted-foreground">{t(`requests.phone.${heading}`)}</li>}
+                      <RequestCard item={item} approving={approving} onOpen={() => openItem(item)} />
+                    </Fragment>
+                  );
+                })}
               </ul>
               <div className="hidden lg:block">
                 <RequestTable
@@ -317,8 +381,8 @@ const Requests = () => {
           {list.length > shown && (
             <button
               type="button"
-              onClick={() => setShown(shown + STEP)}
-              className="mx-auto mt-3 block h-10 rounded-full bg-white px-5 text-label font-semibold text-primary"
+              onClick={() => setShown(shown + step)}
+              className="mx-auto mt-3 block h-10 rounded-full bg-white px-5 text-label font-semibold text-primary max-md:h-12 max-md:w-full"
             >
               {t("requests.showMore")}
             </button>
