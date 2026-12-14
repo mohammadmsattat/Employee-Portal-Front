@@ -19,6 +19,8 @@ type HomeCardProps = {
   /** Phones: the card becomes one row with this short value; it opens to show everything. */
   summary?: React.ReactNode;
   icon?: React.ComponentType<{ className?: string }>;
+  /** Phones: a small mark on the row when something waits for the user. */
+  attention?: boolean;
   children: React.ReactNode;
 };
 
@@ -36,7 +38,7 @@ export const useIsPhone = () =>
 
 const roundButton = "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-foreground transition hover:bg-primary hover:text-white";
 
-export default function HomeCard({ title, to, more, id, className, summary, icon: Icon, children }: HomeCardProps) {
+export default function HomeCard({ title, to, more, id, className, summary, icon: Icon, attention, children }: HomeCardProps) {
   const { t } = useTranslation();
   const open = useCardOpen(more ? id : undefined);
   const toggle = () => id && toggleCard(id);
@@ -47,7 +49,13 @@ export default function HomeCard({ title, to, more, id, className, summary, icon
   // phone: one short row, tap to see everything
   if (phone && rowId) {
     return (
-      <section className={cn("min-w-0 surface px-3", className)}>
+      <section
+        className={cn(
+          "relative min-w-0 surface px-3 max-md:!bg-white",
+          attention && "before:absolute before:inset-y-3 before:start-0 before:w-1 before:rounded-full before:bg-amber-400",
+          className,
+        )}
+      >
         <div className="flex h-12 items-center gap-3">
           {Icon &&
             (to ? (

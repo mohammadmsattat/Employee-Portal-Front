@@ -464,7 +464,14 @@
     "hours_two": "ساعتان",
     "hours_few": "{{count}} ساعات",
     "hours_many": "{{count}} ساعة",
-    "hours_other": "{{count}} ساعة"
+    "hours_other": "{{count}} ساعة",
+    "strip": {
+      "title": "اليوم",
+      "tasksDue": "مهام مستحقة",
+      "pending": "قيد الانتظار",
+      "leaveLeft": "أيام الإجازة"
+    },
+    "pendingCount": "{{count}} قيد الانتظار"
   },
   "requests": {
     "title": "الطلبات",

@@ -63,7 +63,7 @@ export default function CalendarCard({ tasks, failed, className }: { tasks: MyTa
 
   if (!open && !failed && phone) {
     return (
-      <section className={cn("min-w-0 surface px-3", className)}>
+      <section className={cn("min-w-0 surface px-3 max-md:!bg-white", className)}>
         <button type="button" onClick={() => toggleCard("calendar")} aria-expanded={false} className="flex h-12 w-full items-center gap-3 text-start">
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
             <Calendar className="h-4 w-4" />

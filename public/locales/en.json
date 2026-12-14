@@ -454,7 +454,14 @@
       "noDate": "Without a date"
     },
     "days_one": "{{count}} day",
-    "hours_one": "{{count}} hour"
+    "hours_one": "{{count}} hour",
+    "strip": {
+      "title": "Today",
+      "tasksDue": "Tasks due",
+      "pending": "Pending",
+      "leaveLeft": "Leave days"
+    },
+    "pendingCount": "{{count}} pending"
   },
   "requests": {
     "title": "Requests",

@@ -1,6 +1,7 @@
 // Today's work time with the check-in button.
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { cn } from "@/lib/utils";
 import HomeCard, { useIsPhone } from "./HomeCard";
 import { hoursText, shortTime } from "./dates";
 import { locationState } from "@/components/attendance/locationState";
@@ -58,7 +59,7 @@ export default function AttendanceCard({ attendance, openAttendanceModal, classN
 
   const percent = Math.round(progress * 100);
   const smallRing = (
-    <div className={`relative shrink-0 ${phone ? "h-[68px] w-[68px]" : "h-24 w-24"}`}>
+    <div className={`relative shrink-0 ${phone ? "h-14 w-14" : "h-24 w-24"}`}>
       <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90">
         <circle cx="18" cy="18" r="16" fill="none" strokeWidth="3" className="stroke-primary/10" />
         {progress > 0 && (
@@ -137,7 +138,7 @@ export default function AttendanceCard({ attendance, openAttendanceModal, classN
   // phone: the time and today's progress. Check in is in the bottom bar.
   if (phone) {
     return (
-      <HomeCard title={t("attendance.timeTracker")} to="/attendance" className={className}>
+      <HomeCard title={t("attendance.timeTracker")} to="/attendance" className={cn("max-md:!bg-white", className)}>
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <span dir="ltr" className="block text-[34px] font-light tabular-nums leading-none text-foreground">{shortClock}</span>
