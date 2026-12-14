@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { NotificationsIcon, Bell, CheckCheck, X } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
@@ -28,6 +28,62 @@ type Notification = {
 type NotificationsDropdownProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+};
+
+/** A card that can be swiped away, to either side, to mark it as read. A tap opens it. */
+const SwipeCard = ({ onOpen, onDismiss, children }: { onOpen: () => void; onDismiss: () => void; children: ReactNode }) => {
+  const [dx, setDx] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const [gone, setGone] = useState(false);
+  const start = useRef<number | null>(null);
+  const moved = useRef(false);
+
+  if (gone) return null;
+
+  const finish = () => {
+    if (start.current === null) return;
+    start.current = null;
+    setDragging(false);
+    if (Math.abs(dx) > 90) {
+      setDx(dx > 0 ? 400 : -400);
+      window.setTimeout(() => {
+        setGone(true);
+        onDismiss();
+      }, 180);
+    } else {
+      setDx(0);
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onPointerDown={(e) => {
+        start.current = e.clientX;
+        moved.current = false;
+      }}
+      onPointerMove={(e) => {
+        if (start.current === null) return;
+        const distance = e.clientX - start.current;
+        if (!moved.current && Math.abs(distance) > 8) {
+          moved.current = true;
+          setDragging(true);
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }
+        if (moved.current) setDx(distance);
+      }}
+      onPointerUp={finish}
+      onPointerCancel={finish}
+      onClick={() => {
+        if (moved.current) return;
+        onOpen();
+      }}
+      style={{ transform: `translateX(${dx}px)`, opacity: 1 - Math.min(Math.abs(dx), 300) / 400, touchAction: "pan-y", transition: dragging ? "none" : "transform 180ms ease, opacity 180ms ease" }}
+      className="flex w-full items-start gap-3 rounded-[20px] bg-white p-3 text-start"
+    >
+      {children}
+    </button>
+  );
 };
 
 const NotificationsDropdown = ({
@@ -250,13 +306,9 @@ const NotificationsDropdown = ({
             <p className="py-10 text-center text-label text-muted-foreground">{t("notifications.empty")}</p>
           ) : (
             <div className="space-y-2">
+              <p className="px-1 text-caption text-muted-foreground">{t("notifications.swipeHint")}</p>
               {unread.map((n) => (
-                <button
-                  key={n._id}
-                  type="button"
-                  onClick={() => handleNotificationClick(n)}
-                  className="flex w-full items-start gap-3 rounded-[20px] bg-white p-3 text-start"
-                >
+                <SwipeCard key={n._id} onOpen={() => handleNotificationClick(n)} onDismiss={() => handleMarkAsRead(n._id)}>
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/30 text-foreground">
                     <Bell className="h-[18px] w-[18px]" />
                   </span>
@@ -267,7 +319,7 @@ const NotificationsDropdown = ({
                     </span>
                   </span>
                   <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-[hsl(223_52%_42%)]" />
-                </button>
+                </SwipeCard>
               ))}
             </div>
           )}

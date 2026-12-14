@@ -77,7 +77,8 @@
     "viewAll": "View all notifications",
     "markAll": "Mark all as read",
     "new": "New",
-    "earlier": "Earlier"
+    "earlier": "Earlier",
+    "swipeHint": "Swipe a notification to mark it as read"
   },
   "buttons": {
     "close": "Close",
