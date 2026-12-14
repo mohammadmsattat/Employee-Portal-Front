@@ -33,7 +33,7 @@ const ProjectCard = ({ project, today }: { project: Project; today: Date }) => {
   return (
     <Link
       to={`/projects/${project._id}`}
-      className="group flex min-w-0 flex-col surface p-5 lift hover:bg-white/80 sm:p-6"
+      className="group flex min-w-0 flex-col surface p-5 lift hover:bg-white/80 max-md:rounded-[22px] max-md:bg-white max-md:p-4 sm:p-6"
     >
       <div className="flex items-center justify-between gap-3">
         <span className="flex min-w-0 items-center gap-2 text-label font-semibold text-foreground">
@@ -57,7 +57,7 @@ const ProjectCard = ({ project, today }: { project: Project; today: Date }) => {
       )}
 
       {stage && (
-        <p className="mt-3 flex items-center gap-1.5 text-label text-slate-600" title={t("projects.currentStage")}>
+        <p className="mt-3 flex items-center gap-1.5 text-label text-slate-600 max-md:mt-2.5 max-md:inline-flex max-md:max-w-full max-md:self-start max-md:rounded-full max-md:bg-secondary max-md:px-2.5 max-md:py-1 max-md:text-caption max-md:text-foreground" title={t("projects.currentStage")}>
           <Layers3 className="h-4 w-4 shrink-0 text-primary" />
           <span className="truncate">
             <bdi>{stage}</bdi>
@@ -65,13 +65,16 @@ const ProjectCard = ({ project, today }: { project: Project; today: Date }) => {
         </p>
       )}
 
-      <div className="mt-auto pt-5">
-        <div className="mb-1.5 flex items-center justify-between text-caption text-muted-foreground">
+      <div className="mt-auto pt-5 max-md:pt-4">
+        <div className="mb-1.5 flex items-center justify-between text-caption text-muted-foreground max-md:hidden">
           <span>{t("projects.progress")}</span>
           <span className="font-semibold text-foreground">{progress === null ? "—" : `${progress}%`}</span>
         </div>
-        <div className="h-2 overflow-hidden rounded-full bg-blue-100/70">
-          <div className="h-full rounded-full bg-brand animate-bar ltr:origin-left rtl:origin-right" style={{ width: `${progress ?? 0}%` }} />
+        <div className="flex items-center gap-3">
+          <div className="h-2 flex-1 overflow-hidden rounded-full bg-blue-100/70">
+            <div className="h-full rounded-full bg-brand animate-bar max-md:bg-[hsl(223_52%_42%)] ltr:origin-left rtl:origin-right" style={{ width: `${progress ?? 0}%` }} />
+          </div>
+          <span className="text-label font-semibold text-foreground md:hidden">{progress === null ? "—" : `${progress}%`}</span>
         </div>
 
         <div className="mt-4 flex items-center justify-between gap-3">

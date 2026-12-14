@@ -96,3 +96,13 @@ export const managerOf = (project: Project) => {
   const manager: any = typeof project.managerId === "object" ? project.managerId : null;
   return { name: manager?.fullName || manager?.name || "", image: manager?.profileImage as string | undefined };
 };
+
+// Phone list: the ones that need a look first, then the running ones, then the finished
+export const GROUPS = ["attention", "active", "done", "other"] as const;
+export type Group = (typeof GROUPS)[number];
+
+export const projectGroup = (project: Project, today: Date): Group => {
+  if (isOverdue(project, today) || ATTENTION.includes(project.status || "")) return "attention";
+  if (isActive(project)) return "active";
+  return COMPLETED.includes(project.status || "") ? "done" : "other";
+};

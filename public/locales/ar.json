@@ -829,7 +829,11 @@
       "active": "النشطة",
       "attention": "تحتاج متابعة",
       "overdue": "المتأخرة",
-      "completed": "المكتملة"
+      "completed": "المكتملة",
+      "title": "تصفية وترتيب",
+      "show": "عرض المشاريع",
+      "clear": "مسح",
+      "label": "عرض"
     },
     "sort": {
       "label": "ترتيب المشاريع",
@@ -877,7 +881,15 @@
     "emptyText": "ستظهر هنا المشاريع التي تديرها.",
     "noMatch": "لا توجد مشاريع مطابقة",
     "clearFilters": "عرض كل المشاريع",
-    "showMore": "عرض المزيد"
+    "showMore": "عرض المزيد",
+    "phone": {
+      "attention": "تحتاج متابعة",
+      "active": "نشطة",
+      "done": "مكتملة",
+      "other": "أخرى",
+      "pillAttention": "متابعة",
+      "search": "ابحث في المشاريع"
+    }
   },
   "projectDetails": {
     "back": "المشاريع",

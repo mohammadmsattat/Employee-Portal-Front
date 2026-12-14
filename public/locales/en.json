@@ -816,7 +816,11 @@
       "active": "Active",
       "attention": "Needs attention",
       "overdue": "Late",
-      "completed": "Completed"
+      "completed": "Completed",
+      "title": "Filter and sort",
+      "show": "Show projects",
+      "clear": "Clear",
+      "label": "Show"
     },
     "sort": {
       "label": "Sort projects",
@@ -856,7 +860,15 @@
     "emptyText": "Projects you manage will appear here.",
     "noMatch": "No projects match",
     "clearFilters": "Show all projects",
-    "showMore": "Show more"
+    "showMore": "Show more",
+    "phone": {
+      "attention": "Needs attention",
+      "active": "Active",
+      "done": "Completed",
+      "other": "Other",
+      "pillAttention": "Attention",
+      "search": "Search projects"
+    }
   },
   "projectDetails": {
     "back": "Projects",
