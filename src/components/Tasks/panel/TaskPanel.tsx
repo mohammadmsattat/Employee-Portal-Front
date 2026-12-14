@@ -42,7 +42,7 @@ type Props = {
 
 /** The one place to read and change a task or subtask. Every change saves at once. */
 const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: Props) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { toast } = useToast();
   const phone = useIsPhone();
   useScrollLock();
@@ -173,7 +173,7 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
                     <MoreHorizontal className="h-[18px] w-[18px]" />
                   </button>
                 </PopoverTrigger>
-                <PopoverContent align="end" className="w-48 rounded-2xl p-1.5">
+                <PopoverContent align="end" className="z-[70] w-48 rounded-2xl p-1.5">
                   <button type="button" onClick={() => props.onDelete(entity)} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-start text-sm font-semibold text-red-600 hover:bg-red-50">
                     <Trash2 className="h-4 w-4" />
                     {t("tasks.delete")}
@@ -246,24 +246,38 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
                     </div>
                   )}
                   <div className="grid grid-cols-2 gap-1.5 pt-1.5">
-                    {(["dueDate", "startDate"] as const).map((key) => (
-                      <label key={key} className="flex min-w-0 items-center gap-2.5 rounded-[20px] bg-white p-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
-                          <CalendarDays className="h-[18px] w-[18px]" />
-                        </span>
-                        <span className="min-w-0">
+                    {(["dueDate", "startDate"] as const).map((key) => {
+                      const value = toDay(entity[key]);
+                      const late = key === "dueDate" && isOverdue(entity);
+                      const when = value ? new Date(`${value}T12:00:00`) : null;
+                      return (
+                        // the picker is the invisible input on top, so the date reads the same in both languages
+                        <label key={key} className="relative flex min-w-0 items-center gap-3 rounded-[20px] bg-white p-3">
+                          <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-full", late ? "bg-destructive/15 text-destructive" : "bg-secondary text-primary")}>
+                            <CalendarDays className="h-[18px] w-[18px]" />
+                          </span>
+                          <span className="min-w-0 text-start">
+                            <span className="block truncate text-caption text-muted-foreground">{t(`tasks.${key}`)}</span>
+                            <span className={cn("block truncate text-[17px] font-medium leading-tight", late ? "text-destructive" : "text-foreground", !when && "text-muted-foreground")}>
+                              <bdi>{when ? when.toLocaleDateString(i18n.language, { day: "numeric", month: "short" }) : "—"}</bdi>
+                            </span>
+                            {when && (
+                              <span className="block text-caption text-muted-foreground">
+                                <bdi>{`${when.toLocaleDateString(i18n.language, { weekday: "short" })} · ${when.getFullYear()}`}</bdi>
+                              </span>
+                            )}
+                          </span>
                           <input
                             type="date"
-                            value={toDay(entity[key])}
+                            value={value}
                             disabled={!canDates}
                             onChange={(event) => saveDate(key, event.target.value)}
                             aria-label={t(`tasks.${key}`)}
-                            className={cn("block w-full min-w-0 bg-transparent text-[14px] font-semibold text-foreground outline-none [&::-webkit-calendar-picker-indicator]:hidden", key === "dueDate" && isOverdue(entity) && "text-red-600")}
+                            className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-default"
                           />
-                          <span className="block truncate text-caption text-muted-foreground">{t(`tasks.${key}`)}</span>
-                        </span>
-                      </label>
-                    ))}
+                        </label>
+                      );
+                    })}
                     <div className="col-span-2 rounded-[20px] bg-white p-3">
                       <p className="pb-1.5 text-caption text-muted-foreground">{t("tasks.assignTo")}</p>
                       <Assignees listId={listId} people={entity.assignedTo || []} canEdit={canEdit} onChange={(assignedTo) => save({ assignedTo })} />
