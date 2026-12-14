@@ -117,7 +117,7 @@ export const AttendanceCalendar = ({ month, details, logs, leaves, currentDate, 
             aria-label={[item.when.toLocaleDateString(i18n.language, { day: "numeric", month: "long" }), ...labels(item).map((label) => label.text)].join(", ")}
             onClick={() => setPicked(item.date)}
             className={cn(
-              "flex h-11 items-center justify-center rounded-2xl text-[19px] font-semibold transition sm:h-14 sm:text-[22px]",
+              "flex h-10 items-center justify-center rounded-2xl text-[16px] font-semibold transition sm:h-14 sm:text-[22px]",
               item.records.length ? "bg-white text-foreground" : "text-muted-foreground",
               item.off && (item.day?.isHoliday ? colors.holiday : colors.off),
               item.leave && colors.leave,
@@ -134,8 +134,8 @@ export const AttendanceCalendar = ({ month, details, logs, leaves, currentDate, 
         ))}
       </div>
 
-      <div className="mt-4 flex items-center gap-2">
-        <ul className="flex flex-1 flex-wrap justify-center gap-x-3 gap-y-1.5 sm:gap-x-4">
+      <div className="mt-3 flex items-center gap-2 max-sm:justify-end sm:mt-4">
+        <ul className="flex flex-1 flex-wrap max-sm:hidden justify-center gap-x-3 gap-y-1.5 sm:gap-x-4">
           {legend.map(({ text, color }) => (
             <li key={text} className="flex items-center gap-1.5 whitespace-nowrap text-caption text-muted-foreground">
               <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", color)} />

@@ -96,6 +96,23 @@ export default function AttendanceCard({ attendance, openAttendanceModal, classN
     </p>
   );
 
+  // the attendance page on a phone: time, ring, today's check-ins. Check in is in the bottom bar.
+  if (detailed && phone) {
+    return (
+      <HomeCard title={t("attendance.today")} className={className}>
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <span dir="ltr" className="block text-[34px] font-light tabular-nums leading-none text-foreground">{shortClock}</span>
+            <span className="mt-1.5 block text-caption text-muted-foreground">{t("attendance.workTime")}</span>
+          </div>
+          {smallRing}
+        </div>
+        <div className="mt-3 [&>div]:items-start">{times}</div>
+        {!location.ok && <div className="mt-3">{place}</div>}
+      </HomeCard>
+    );
+  }
+
   // the attendance page: the full picture at once
   if (detailed) {
     return (

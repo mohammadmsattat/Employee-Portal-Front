@@ -28,14 +28,14 @@ export const AttendanceNumbers = ({ summary, today }: { summary: AttendanceSumma
   ];
 
   return (
-    <dl className="stagger grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <dl className="stagger grid grid-cols-4 gap-0 rounded-3xl bg-white/60 py-2 sm:gap-2 sm:bg-transparent sm:py-0">
       {numbers.map(({ label, value, note, color }) => (
-        <div key={label} className="flex flex-col items-center rounded-3xl bg-white/60 px-2 py-3 text-center sm:py-4">
-          <dt className="text-caption text-muted-foreground">{label}</dt>
-          <dd className={cn("flex min-h-[2.5rem] items-center whitespace-nowrap text-[30px] font-light leading-tight text-foreground sm:text-display", color)}>
+        <div key={label} className="flex flex-col items-center justify-start px-1 text-center max-sm:border-s max-sm:border-slate-300/50 first:max-sm:border-s-0 sm:rounded-3xl sm:bg-white/60 sm:px-2 sm:py-4">
+          <dt className="text-caption leading-tight text-muted-foreground max-sm:order-2 max-sm:mt-0.5">{label}</dt>
+          <dd className={cn("flex min-h-[1.75rem] items-center whitespace-nowrap text-[20px] font-light leading-tight text-foreground max-sm:order-1 sm:min-h-[2.5rem] sm:text-display", color)}>
             <bdi>{value ?? "–"}</bdi>
           </dd>
-          {note && <dd className="text-caption text-muted-foreground">{note}</dd>}
+          {note && <dd className="text-caption text-muted-foreground max-sm:hidden">{note}</dd>}
         </div>
       ))}
     </dl>

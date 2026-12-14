@@ -37,7 +37,7 @@ const Attendance = () => {
   const logs = new Map(normalizeDailyFingerprints(attendance.dailyRecords).map((day) => [day.date, day.logs]));
 
   return (
-    <div className="space-y-4 py-1">
+    <div className="space-y-3 py-1 md:space-y-4">
       <AttendanceHeader month={month} onChange={setMonth} />
 
       <div className="grid items-start gap-3 sm:gap-4 lg:grid-cols-3">
