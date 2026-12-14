@@ -48,27 +48,30 @@ export default function HomeCard({ title, to, more, id, className, summary, icon
   if (phone && rowId) {
     return (
       <section className={cn("min-w-0 surface px-3", className)}>
-        <button type="button" onClick={() => toggleCard(rowId)} aria-expanded={rowOpen} className="flex h-12 w-full items-center gap-3 text-start">
-          {Icon && (
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
-              <Icon className="h-4 w-4" />
-            </span>
+        <div className="flex h-12 items-center gap-2">
+          <button type="button" onClick={() => toggleCard(rowId)} aria-expanded={rowOpen} className="flex min-w-0 items-center gap-3 text-start">
+            {Icon && (
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
+                <Icon className="h-4 w-4" />
+              </span>
+            )}
+            <span className="min-w-0 truncate text-caption font-medium uppercase tracking-wide text-foreground">{title}</span>
+          </button>
+          {to && (
+            <Link to={to} aria-label={title} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-foreground">
+              <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
+            </Link>
           )}
-          <span className="min-w-0 flex-1 truncate text-caption font-medium uppercase tracking-wide text-foreground">{title}</span>
-          <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-label font-semibold text-foreground">{summary}</span>
-          <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-500", rowOpen && "rotate-180")} />
-        </button>
+          <button type="button" onClick={() => toggleCard(rowId)} tabIndex={-1} aria-hidden className="flex h-full min-w-0 flex-1 items-center justify-end gap-2">
+            <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-label font-semibold text-foreground">{summary}</span>
+            <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-500", rowOpen && "rotate-180")} />
+          </button>
+        </div>
         <div className={cn("grid transition-[grid-template-rows,opacity] duration-500 ease-[var(--ease)]", rowOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
           <div className="min-h-0 overflow-hidden" aria-hidden={!rowOpen}>
             <div className="border-t border-slate-300/50 pb-3 pt-3">
               {children}
               {more && <div className="mt-3">{more}</div>}
-              {to && (
-                <Link to={to} className="mt-3 flex items-center gap-1 text-caption font-semibold text-foreground">
-                  {title}
-                  <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
-                </Link>
-              )}
             </div>
           </div>
         </div>
