@@ -15,7 +15,9 @@ import {
   SignOutIcon,
   TasksIcon,
   X,
+  ChevronRight,
 } from "@/components/icons";
+import { PersonAvatar } from "@/components/people/PersonAvatar";
 import LanguageToggle from "@/components/LanguageToggle";
 import { isPathActive, NAV_ITEMS } from "@/config/navigation";
 import { useSignOut } from "@/hooks/Auth/useSignOut";
@@ -35,10 +37,10 @@ const itemClass = (active: boolean) =>
   }`;
 
 const tileClass =
-  "flex flex-col items-center gap-2 rounded-2xl border border-slate-200 px-2 py-4 text-center text-caption font-semibold text-foreground transition active:scale-[0.98]";
+  "flex flex-col items-center gap-2 rounded-[20px] bg-secondary px-2 py-4 text-center text-caption font-semibold text-foreground transition active:scale-[0.98]";
 
 const Tile = ({ icon: Icon }: { icon: typeof ProfileIcon }) => (
-  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-primary">
+  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-foreground">
     <Icon className="h-5 w-5" />
   </span>
 );
@@ -47,6 +49,7 @@ const Bottombar = ({ openModal, onAttendanceAction, attendanceLabel, checkedIn }
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { signOut } = useSignOut();
+  const user = JSON.parse(localStorage.getItem("user") || "null");
   const [sheet, setSheet] = useState<Sheet>(null);
 
   useEffect(() => setSheet(null), [pathname]);
@@ -61,13 +64,13 @@ const Bottombar = ({ openModal, onAttendanceAction, attendanceLabel, checkedIn }
     { type: "advance" as const, label: t("buttons.requestAdvance"), icon: AdvanceIcon },
   ];
 
+  // the profile is opened from the person's own card at the top of the sheet
   const moreLinks = [
     { to: "/attendance", label: t("navigation.attendance"), icon: AttendanceIcon },
     { to: "/projects", label: t("navigation.projects"), icon: ProjectsIcon },
-    { to: "/profile", label: t("navigation.myProfile"), icon: ProfileIcon },
   ];
 
-  const moreActive = moreLinks.some((link) => pathname.startsWith(link.to));
+  const moreActive = [...moreLinks.map((link) => link.to), "/profile"].some((to) => pathname.startsWith(to));
 
   return (
     <div className="md:hidden">
@@ -75,16 +78,16 @@ const Bottombar = ({ openModal, onAttendanceAction, attendanceLabel, checkedIn }
         <>
           <div className="fixed inset-0 z-40 bg-[#020617]/30 backdrop-blur-[2px]" onClick={() => setSheet(null)} />
 
-          <div className="fixed inset-x-3 bottom-28 z-50 rounded-3xl bg-white p-4 shadow-[0_20px_50px_rgba(15,23,42,0.18)] animate-rise">
+          <div className="fixed inset-x-3 bottom-28 z-50 rounded-[28px] bg-white p-4 shadow-[0_20px_50px_rgba(15,23,42,0.18)] animate-rise">
             <div className="mb-3 flex items-center justify-between">
-              <p className="text-section font-bold text-foreground">
+              <p className="text-section font-medium text-foreground">
                 {t(sheet === "requests" ? "navigation.requests" : "navigation.more")}
               </p>
               <button
                 type="button"
                 onClick={() => setSheet(null)}
                 aria-label={t("navigation.close")}
-                className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-foreground"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -111,14 +114,26 @@ const Bottombar = ({ openModal, onAttendanceAction, attendanceLabel, checkedIn }
                 <Link
                   to={requestsItem.to}
                   onClick={() => setSheet(null)}
-                  className="mt-3 flex h-12 items-center justify-center rounded-2xl bg-secondary text-label font-semibold text-primary"
+                  className="mt-3 flex h-12 items-center justify-center rounded-full bg-[#14161C] text-label font-semibold text-[#fff]"
                 >
                   {t("navigation.myRequests")}
                 </Link>
               </>
             ) : (
               <>
-                <div className="grid grid-cols-3 gap-2">
+                {user && (
+                  <Link to="/profile" onClick={() => setSheet(null)} className="mb-2 flex items-center gap-3 rounded-[20px] bg-secondary p-3 transition active:scale-[0.98]">
+                    <PersonAvatar name={user.fullName} image={user.profileImage} className="h-12 w-12 ring-0" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-body font-medium text-foreground">
+                        <bdi>{user.fullName}</bdi>
+                      </span>
+                      <span className="block truncate text-caption text-muted-foreground">{user.position?.name ? <bdi>{user.position.name}</bdi> : t("navigation.myProfile")}</span>
+                    </span>
+                    <ChevronRight className="h-5 w-5 text-muted-foreground rtl:rotate-180" />
+                  </Link>
+                )}
+                <div className="grid grid-cols-2 gap-2">
                   {moreLinks.map(({ to, label, icon }) => (
                     <Link key={to} to={to} onClick={() => setSheet(null)} className={tileClass}>
                       <Tile icon={icon} />
@@ -127,11 +142,11 @@ const Bottombar = ({ openModal, onAttendanceAction, attendanceLabel, checkedIn }
                   ))}
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2">
-                  <LanguageToggle className="h-12 justify-center rounded-2xl" />
+                  <LanguageToggle className="h-12 justify-center rounded-full border-0 bg-secondary" />
                   <button
                     type="button"
                     onClick={signOut}
-                    className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-red-50 text-label font-semibold text-destructive"
+                    className="flex h-12 items-center justify-center gap-2 rounded-full bg-destructive/15 text-label font-semibold text-destructive"
                   >
                     <SignOutIcon className="h-4 w-4" />
                     {t("navigation.signOut")}
