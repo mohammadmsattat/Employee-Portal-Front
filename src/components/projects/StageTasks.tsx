@@ -129,7 +129,7 @@ const StageTasks = ({
     );
 
   return (
-    <section className="min-w-0 surface p-4 sm:p-5">
+    <section className="min-w-0 surface p-4 sm:p-5 max-md:rounded-[22px] max-md:bg-white max-md:p-4">
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="me-auto text-section font-semibold text-foreground">
           {t("projectDetails.stageTasks")}

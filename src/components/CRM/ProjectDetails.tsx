@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { useSlidingPill } from "@/hooks/useSlidingPill";
+import { usePageHeader } from "@/hooks/usePageHeader";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -209,13 +210,13 @@ function StatusEditor({
         type="button"
         disabled={disabled}
         onClick={() => setOpen(true)}
-        className="inline-flex min-h-10 items-center justify-center rounded-full bg-white px-4 text-label font-semibold text-foreground transition hover:bg-white/70 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex min-h-10 items-center justify-center rounded-full bg-white px-4 text-label font-semibold text-foreground transition hover:bg-white/70 disabled:cursor-not-allowed disabled:opacity-50 max-md:min-h-9 max-md:bg-secondary max-md:px-3.5"
       >
         {t("projectDetails.changeStatus")}
       </button>
 
       <Dialog open={open} onOpenChange={(v) => (v ? setOpen(true) : close())}>
-        <DialogContent className="max-w-sm rounded-[28px] p-6">
+        <DialogContent className="max-w-sm rounded-[28px] p-6 max-md:!bottom-0 max-md:!left-0 max-md:!top-auto max-md:!w-full max-md:!max-w-none max-md:!translate-x-0 max-md:!translate-y-0 max-md:!rounded-b-none">
           <DialogHeader>
             <DialogTitle className="text-section font-semibold">{label}</DialogTitle>
           </DialogHeader>
@@ -1238,6 +1239,7 @@ export default function ProjectDetails() {
     },
   ];
 
+  usePageHeader(project?.title || t("projectDetails.back"), project?.number || undefined);
   const tabPill = useSlidingPill(section);
 
   const duration = (days?: number) => (days == null ? "—" : t("projectDetails.days", { count: days }));
@@ -1351,7 +1353,7 @@ export default function ProjectDetails() {
   // ====================================================
 
   const description = project?.description ? (
-    <section className="surface p-5 sm:p-6">
+    <section className="surface p-5 sm:p-6 max-md:rounded-[22px] max-md:bg-white max-md:p-4">
       <Heading icon={<Info className="h-4 w-4" />}>
         {t("projectDetails.descriptionLabel")}
       </Heading>
@@ -1378,17 +1380,18 @@ export default function ProjectDetails() {
 
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <Link to="/projects" className={outline}>
+            <Link to="/projects" aria-label={t("projectDetails.back")} className={`${outline} max-md:h-11 max-md:w-11 max-md:min-h-0 max-md:p-0`}>
               <ArrowLeft className="rtl:rotate-180 h-4 w-4" />
 
-              {t("projectDetails.back")}
+              <span className="max-md:hidden">{t("projectDetails.back")}</span>
             </Link>
 
           </div>
 
           <button
             type="button"
-            className={outline}
+            aria-label={t("projectDetails.refresh")}
+            className={`${outline} max-md:h-11 max-md:w-11 max-md:min-h-0 max-md:p-0`}
             disabled={refreshing || savingStatus || loading}
             onClick={() => void refresh()}
           >
@@ -1396,7 +1399,7 @@ export default function ProjectDetails() {
               className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`}
             />
 
-            {t("projectDetails.refresh")}
+            <span className="max-md:hidden">{t("projectDetails.refresh")}</span>
           </button>
         </div>
 
@@ -1512,18 +1515,18 @@ export default function ProjectDetails() {
             <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:items-start">
               {/* ---------- SIDEBAR: everything about the project, once ---------- */}
               <aside className="min-w-0 space-y-4">
-                <section className="surface p-5">
-                  <p dir="ltr" className="text-start text-caption font-semibold text-slate-500">
+                <section className="surface p-5 max-md:rounded-[22px] max-md:bg-white max-md:p-4">
+                  <p dir="ltr" className="text-start text-caption font-semibold text-slate-500 max-md:hidden">
                     {project.number || "—"}
                   </p>
                   <h1
                     dir={isArabic ? "rtl" : "ltr"}
-                    className="mt-1 text-start text-section font-semibold leading-snug text-foreground [overflow-wrap:anywhere]"
+                    className="mt-1 text-start text-section font-semibold leading-snug text-foreground [overflow-wrap:anywhere] max-md:hidden"
                   >
                     {project.title || "—"}
                   </h1>
 
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <div className="mt-3 flex flex-wrap items-center gap-2 max-md:mt-0">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-semibold ring-1 ${statusColor(
                         project.status,
@@ -1548,7 +1551,7 @@ export default function ProjectDetails() {
                       aria-valuenow={progress ?? 0}
                       className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-200"
                     >
-                      <div className="h-full rounded-full bg-brand animate-bar ltr:origin-left rtl:origin-right" style={{ width: `${progress ?? 0}%` }} />
+                      <div className="h-full rounded-full bg-brand animate-bar max-md:bg-[hsl(223_52%_42%)] ltr:origin-left rtl:origin-right" style={{ width: `${progress ?? 0}%` }} />
                     </div>
                     {(() => {
                       const deadline = deadlineOf(project as any, today, t);
@@ -1626,7 +1629,7 @@ export default function ProjectDetails() {
               {/* ---------- MAIN: stages, then the work ---------- */}
               <div className="min-w-0 space-y-4">
                 {stages && stages.length > 0 && selected && (
-                  <section className="surface px-3 py-3">
+                  <section className="surface px-3 py-3 max-md:rounded-[22px] max-md:bg-white max-md:pt-4">
                     <StageTrack
                       stages={stages}
                       selectedId={selected._id}
@@ -1677,7 +1680,7 @@ export default function ProjectDetails() {
                 {section === "execution" &&
                   (selected ? (
                     <>
-                      <section className="min-w-0 surface p-4 sm:p-5">
+                      <section className="min-w-0 surface p-4 sm:p-5 max-md:rounded-[22px] max-md:bg-white max-md:p-4">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="min-w-0 flex-1">
                             <h2
@@ -1776,7 +1779,7 @@ export default function ProjectDetails() {
                           refreshVersion={refreshVersion}
                         />
                       ) : (
-                        <section className="surface p-5 sm:p-6">
+                        <section className="surface p-5 sm:p-6 max-md:rounded-[22px] max-md:bg-white max-md:p-4">
                           <div className="flex flex-wrap items-center gap-2 text-label text-slate-600">
                             {treeQuery.isLoading || treeQuery.isFetching ? (
                               <>
@@ -1803,7 +1806,7 @@ export default function ProjectDetails() {
                       )}
                     </>
                   ) : (
-                    <section className="surface p-6 text-label text-slate-500">
+                    <section className="surface p-6 text-label text-slate-500 max-md:rounded-[22px] max-md:bg-white max-md:p-4">
                       {t("projectDetails.noStageManage")}
                     </section>
                   ))}
@@ -1820,7 +1823,7 @@ export default function ProjectDetails() {
                 {/* ---------- DETAILS ---------- */}
                 {section === "details" && (
                   <>
-                    <section className="surface p-5">
+                    <section className="surface p-5 max-md:rounded-[22px] max-md:bg-white max-md:p-4">
                       <h2 className="text-section font-semibold text-foreground">{t("projectDetails.projectInfo")}</h2>
 
                       <dl className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">
