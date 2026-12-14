@@ -804,7 +804,12 @@
     "institution": "Institution",
     "graduationYear": "Graduation year",
     "licenseNumbers": "License numbers",
-    "complete": "Profile complete"
+    "complete": "Profile complete",
+    "mobile": {
+      "complete": "Profile {{percent}} complete",
+      "call": "Call",
+      "email": "Email"
+    }
   },
   "projects": {
     "title": "My Projects",

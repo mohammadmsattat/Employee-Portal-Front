@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { useTopbar } from "@/hooks/Topbar/useTopbar";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { LogOut } from "@/components/icons";
+import { useSignOut } from "@/hooks/Auth/useSignOut";
 import { useTranslation } from "react-i18next";
 import { useHeaderContent } from "@/hooks/usePageHeader";
 import NotificationsDropdown from "@/components/NotificationsDropdown";
@@ -19,6 +21,9 @@ const MobileHeader = () => {
   const page = useHeaderContent();
   const date = new Date().toLocaleDateString(i18n.language, { weekday: "long", day: "numeric", month: "long" });
   const [notificationOpen, setNotificationOpen] = useState(false);
+  // on the profile page the avatar would only open the page you are on: sign out takes its place
+  const onProfile = useLocation().pathname === "/profile";
+  const { signOut, isSigningOut } = useSignOut();
 
   return (
     <header className="px-3 pt-3 md:hidden">
@@ -33,9 +38,21 @@ const MobileHeader = () => {
         <div className="flex shrink-0 items-center gap-2">
           <ThemeToggle className="border-0 bg-white" />
           <NotificationsDropdown open={notificationOpen} onOpenChange={setNotificationOpen} />
-          <Link to="/profile" aria-label={userName}>
-            <PersonAvatar name={userName} image={user?.profileImage} className="h-11 w-11 ring-2 ring-white/50" />
-          </Link>
+          {onProfile ? (
+            <button
+              type="button"
+              onClick={signOut}
+              disabled={isSigningOut}
+              aria-label={t("navigation.signOut")}
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-destructive disabled:opacity-60"
+            >
+              <LogOut className="h-[18px] w-[18px] rtl:rotate-180" />
+            </button>
+          ) : (
+            <Link to="/profile" aria-label={userName}>
+              <PersonAvatar name={userName} image={user?.profileImage} className="h-11 w-11 ring-2 ring-white/50" />
+            </Link>
+          )}
         </div>
       </div>
     </header>

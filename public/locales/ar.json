@@ -817,7 +817,12 @@
     "institution": "الجهة التعليمية",
     "graduationYear": "سنة التخرج",
     "licenseNumbers": "أرقام التراخيص",
-    "complete": "اكتمال الملف"
+    "complete": "اكتمال الملف",
+    "mobile": {
+      "complete": "اكتمل الملف بنسبة {{percent}}",
+      "call": "اتصال",
+      "email": "بريد"
+    }
   },
   "projects": {
     "title": "مشاريعي",

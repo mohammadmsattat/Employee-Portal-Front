@@ -1,7 +1,10 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { usePageHeader } from "@/hooks/usePageHeader";
-import { Briefcase, Building, Calendar, GraduationCap, Landmark, LogOut, MapPin, ShieldAlert, User } from "@/components/icons";
+import { Briefcase, Building, Calendar, ChevronDown, GraduationCap, Landmark, LogOut, Mail, MapPin, Phone, ShieldAlert, User } from "@/components/icons";
+import { PersonAvatar } from "@/components/people/PersonAvatar";
+import { useIsPhone } from "@/components/home/HomeCard";
 import baseURL from "@/Api/GlobalData";
 import { getInitials } from "@/lib/utils";
 import { useSignOut } from "@/hooks/Auth/useSignOut";
@@ -15,6 +18,9 @@ const Profile = () => {
   usePageHeader(t("navigation.myProfile"));
   const navigate = useNavigate();
   const { signOut, isSigningOut } = useSignOut();
+  const phone = useIsPhone();
+  // phone: personal and job stay open, the rest opens on a tap
+  const [open, setOpen] = useState<string[]>([]);
 
   const user = JSON.parse(localStorage.getItem("user") || "null");
   if (!user) {
@@ -106,7 +112,7 @@ const Profile = () => {
 
   return (
     <div className="space-y-4 py-1">
-      <header className="flex items-center justify-between gap-3">
+      <header className="flex items-center justify-between gap-3 max-md:hidden">
         <h1 className="page-title max-md:hidden">{t("navigation.myProfile")}</h1>
         <button
           type="button"
@@ -120,8 +126,55 @@ const Profile = () => {
       </header>
 
       <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
+        {/* phone: the person first, small and round, then who they are and how to reach them */}
+        <section className="rounded-[22px] bg-white px-4 py-5 text-center md:hidden">
+          <PersonAvatar name={user.fullName} image={user.profileImage} className="mx-auto h-20 w-20 text-[28px] ring-0" />
+          <h2 className="mt-3 text-[20px] font-medium text-foreground">
+            <bdi>{user.fullName}</bdi>
+          </h2>
+          {user.position?.name && (
+            <p className="text-label text-muted-foreground">
+              <bdi>{user.position.name}</bdi>
+            </p>
+          )}
+          <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+            <span className={cn("rounded-full px-2.5 py-1 text-caption font-medium", user.isActive ? "bg-emerald-50 text-emerald-700" : "bg-destructive/15 text-destructive")}>
+              {t(user.isActive ? "profile.active" : "profile.inactive")}
+            </span>
+            {chips.map(({ icon: Icon, text }) => (
+              <span key={text} className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-caption text-foreground">
+                <Icon className="h-3.5 w-3.5" />
+                <bdi>{text}</bdi>
+              </span>
+            ))}
+          </div>
+          <div className="mt-4 flex items-center gap-3">
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-blue-100/70">
+              <div className="h-full rounded-full bg-[hsl(223_52%_42%)]" style={{ width: `${complete}%` }} />
+            </div>
+            <span className="text-caption text-muted-foreground">{t("profile.mobile.complete", { percent: `\u2066${complete}%\u2069` })}</span>
+          </div>
+        </section>
+
+        {(user.phoneNumber || user.email) && (
+          <div className="flex gap-2 md:hidden">
+            {user.phoneNumber && (
+              <a href={`tel:${user.phoneNumber}`} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-white text-label font-semibold text-foreground">
+                <Phone className="h-[18px] w-[18px]" />
+                {t("profile.mobile.call")}
+              </a>
+            )}
+            {user.email && (
+              <a href={`mailto:${user.email}`} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-white text-label font-semibold text-foreground">
+                <Mail className="h-[18px] w-[18px]" />
+                {t("profile.mobile.email")}
+              </a>
+            )}
+          </div>
+        )}
+
         {/* Photo card: the person first, the rest of the page is their details */}
-        <section className="flex shrink-0 flex-col overflow-hidden surface sm:flex-row xl:w-[320px] xl:flex-col">
+        <section className="flex shrink-0 flex-col overflow-hidden surface max-md:hidden sm:flex-row xl:w-[320px] xl:flex-col">
           <div className="relative aspect-[4/3] bg-gradient-to-br from-blue-400 to-primary dark:from-[#3a3d46] dark:to-[#0f1013] sm:aspect-auto sm:w-1/2 xl:aspect-[4/4.2] xl:w-full">
             {photo ? (
               <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -173,15 +226,23 @@ const Profile = () => {
         {sections.map(({ key, icon: Icon, rows }) => {
           const filled = rows.filter((row) => row.value);
           if (!filled.length) return null;
+          const folded = phone && !["personal", "job"].includes(key) && !open.includes(key);
+          const foldable = phone && !["personal", "job"].includes(key);
           return (
-            <section key={key} className="surface p-5 sm:p-6">
-              <div className="mb-3 flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-50 text-primary">
+            <section key={key} className="surface p-5 max-md:rounded-[22px] max-md:bg-white max-md:px-4 max-md:py-3 sm:p-6">
+              <div
+                className={cn("mb-3 flex items-center gap-3 max-md:mb-1", folded && "max-md:mb-0", foldable && "max-md:cursor-pointer")}
+                onClick={foldable ? () => setOpen(open.includes(key) ? open.filter((item) => item !== key) : [...open, key]) : undefined}
+                role={foldable ? "button" : undefined}
+                aria-expanded={foldable ? !folded : undefined}
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-50 text-primary max-md:rounded-full max-md:bg-secondary max-md:text-foreground">
                   <Icon className="h-5 w-5" />
                 </span>
-                <h2 className="text-section font-semibold text-foreground">{t(`profile.sections.${key}`)}</h2>
+                <h2 className="flex-1 text-section font-semibold text-foreground max-md:text-body max-md:font-medium">{t(`profile.sections.${key}`)}</h2>
+                {foldable && <ChevronDown className={cn("h-5 w-5 text-muted-foreground transition-transform md:hidden", !folded && "rotate-180")} />}
               </div>
-              <dl>
+              <dl className={cn(folded && "hidden")}>
                 {filled.map(({ label, value, href }) => (
                   <div key={label} className="border-t border-slate-100 py-3 first:border-t-0">
                     <dt className="text-caption text-muted-foreground">{label}</dt>
