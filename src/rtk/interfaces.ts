@@ -151,6 +151,7 @@ export interface PolicyLeaveType {
   sickRules?: LeaveRule[];
   maternityRules?: LeaveRule[];
   singleRules?: LeaveRule;
+  requiresAttachment?: boolean;
 }
 
 export interface LeavesResponse {

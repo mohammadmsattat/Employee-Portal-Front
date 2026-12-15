@@ -193,7 +193,6 @@ export const TasksSidebarModals = ({
         loading={deleteLoading}
         title={deleteState.type ? i18n.t(`taskForms.deleteType.${deleteState.type}`) : ""}
         description={i18n.t("taskForms.deleteTree", { name: deleteState.name })}
-        stateName={deleteState.name}
         onClose={() => setDeleteState({ open: false })}
         onConfirm={() => {
           handleDelete();

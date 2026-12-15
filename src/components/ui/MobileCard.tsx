@@ -88,7 +88,7 @@ const MobileCardEmpty = ({
 // ================= Root Card =================
 
 interface MobileCardProps
-  extends React.HTMLAttributes<HTMLDivElement>,
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "dir">,
     BaseCardProps {
   spacing?: SpacingSize;
   touchSize?: TouchSize;

@@ -79,7 +79,6 @@ export const ListMembersModal = ({
         id: listId,
         userId: selectedUser,
         role,
-        notificationsEnabled: role === "manager",
       }).unwrap();
 
       setSelectedUser("");

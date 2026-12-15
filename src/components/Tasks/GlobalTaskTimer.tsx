@@ -21,7 +21,7 @@ const GlobalTaskTimer = ({ tasksMap }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
-  const [timers, setTimers] = useState({});
+  const [timers, setTimers] = useState<Record<string, any>>({});
 
   const panelRef = useRef(null);
 

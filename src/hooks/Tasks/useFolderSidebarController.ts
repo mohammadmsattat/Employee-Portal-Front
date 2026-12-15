@@ -98,7 +98,7 @@ export const useFolderSidebarController = ({ refetchTree }) => {
 
       refetchTree?.();
     } catch (err) {
-      console.log(err);
+      console.error(err);
 
       toast({
         title: i18n.t("taskForms.renameFailed"),
@@ -206,7 +206,7 @@ export const useFolderSidebarController = ({ refetchTree }) => {
 
       refetchTree?.();
     } catch (err) {
-      console.log(err);
+      console.error(err);
 
       toast({
         title: i18n.t("taskForms.deleteFailed"),

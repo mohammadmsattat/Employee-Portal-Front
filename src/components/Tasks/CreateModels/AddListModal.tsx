@@ -21,9 +21,6 @@ export const AddListModal = ({
   refetchTree,
 }) => {
   const { t } = useTranslation();
-  console.log(workspaceId);
-  console.log(folderId);
-  
   const {
     name,
     setName,

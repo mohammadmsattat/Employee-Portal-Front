@@ -152,7 +152,7 @@ export const useCreateSubTask = ({
 
   // ===== Validate all fields =====
   const validateAll = (): boolean => {
-    const fieldsToValidate = [
+    const fieldsToValidate: { field: string; value: any }[] = [
       { field: "title", value: formData.title },
       { field: "status", value: formData.status },
       { field: "priority", value: formData.priority },
@@ -292,7 +292,6 @@ export const useCreateSubTask = ({
       };
 
       await createSubTask({
-        workspaceId,
         taskId,
         data: payload,
       }).unwrap();

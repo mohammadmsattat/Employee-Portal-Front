@@ -65,7 +65,6 @@ export const ManageMembersModal = ({ isOpen, onClose, workspace }: Props) => {
           id: workspaceId,
           userId: selectedUser,
           role,
-          notificationsEnabled: role === "manager",
         }).unwrap();
 
         toast({ title: t("taskForms.memberAdded") });

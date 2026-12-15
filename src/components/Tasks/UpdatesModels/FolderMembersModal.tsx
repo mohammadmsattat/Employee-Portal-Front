@@ -75,7 +75,6 @@ export const FolderMembersModal = ({ isOpen, onClose, folder, workspace }) => {
           folderId,
           userId: selectedUser,
           role,
-          notificationsEnabled: role === "manager",
         }).unwrap();
       }
 

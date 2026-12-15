@@ -41,7 +41,7 @@ const getTimeAgo = (date) => {
 };
 
 // ===== ACTIVITY ITEM =====
-const ActivityItem = memo(({ item, isOwn, isMobile }) => {
+const ActivityItem = memo(({ item, isOwn, isMobile }: { item: any; isOwn: boolean; isMobile: boolean }) => {
   const d = item.data;
 
   // ✅ تحديث عشان نجيب الاسم من الـ Actor كمان
@@ -223,9 +223,6 @@ function TaskActivity({
   // ===== HANDLERS =====
   const handleFileAttach = useCallback((e) => {
     const file = e.target.files?.[0];
-    if (file) {
-      console.log("📎 File selected:", file);
-    }
   }, []);
 
   const handleSendComment = useCallback(

@@ -224,7 +224,7 @@ export const useAddTaskModal = ({
 
   // ✅ Validate all fields
   const validateAll = (): boolean => {
-    const fieldsToValidate = [
+    const fieldsToValidate: { field: string; value: any }[] = [
       { field: "title", value: formData.title },
       { field: "list", value: formData.list },
       { field: "status", value: formData.status },
@@ -436,7 +436,7 @@ export const useAddTaskModal = ({
         variant: "destructive",
       });
 
-      console.log(error);
+      console.error(error);
     }
   };
 

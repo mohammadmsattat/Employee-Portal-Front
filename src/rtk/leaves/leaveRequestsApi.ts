@@ -41,8 +41,6 @@ export const leaveRequestsApi = createApi({
         endDate,
         search,
       }) => {
-        console.log(leaveType);
-
         const params = new URLSearchParams({
           companyId: getCompanyId()!,
           page: page.toString(),

@@ -38,6 +38,11 @@ const UpdateTaskTimeLogModal = ({
   onClose,
   entity,
   refetchTimeLogs,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  entity: any;
+  refetchTimeLogs?: () => unknown;
 }) => {
   const { toast } = useToast();
 
@@ -155,7 +160,7 @@ const UpdateTaskTimeLogModal = ({
         from: session.from,
         to: session.to,
         note: sessionNotes[session.id]?.trim() || "",
-        type: "tracked",
+        type: "tracked" as const,
       };
 
       await createTimeLog(payload).unwrap();
@@ -240,7 +245,7 @@ const UpdateTaskTimeLogModal = ({
         from: convertLocalDateToISO(manualForm.from),
         to: convertLocalDateToISO(manualForm.to),
         note: manualForm.note.trim(),
-        type: "manual",
+        type: "manual" as const,
       };
 
       await createTimeLog(payload).unwrap();

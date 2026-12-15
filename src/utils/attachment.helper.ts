@@ -88,7 +88,7 @@ export const validateFile = (
     return { valid: false, error: i18n.t("taskForms.fileTooLarge") };
   }
 
-  if (!ALLOWED_MIME_TYPES.includes(file.mimetype || file.type)) {
+  if (!ALLOWED_MIME_TYPES.includes((file as any).mimetype || file.type)) {
     return { valid: false, error: i18n.t("taskForms.fileType") };
   }
 

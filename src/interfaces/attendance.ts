@@ -13,4 +13,7 @@ export interface AttendanceFingerprint {
   companyId: string;
   createdAt: string;
   updatedAt: string;
+  latitude?: number;
+  longitude?: number;
+  fullName?: string;
 }

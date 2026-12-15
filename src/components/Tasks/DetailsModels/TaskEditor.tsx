@@ -41,12 +41,12 @@ interface EditorForm {
 interface TaskEditorProps {
   form: EditorForm;
   updateField: (key: string, value: unknown) => void;
-  saveTask: () => void | Promise<void>;
+  saveTask: () => void | Promise<unknown>;
   entity: any;
   entityType?: EntityType;
   openPanel: string | null;
   handleOpen: (event: MouseEvent<HTMLButtonElement>, panel: string) => void;
-  popoverStyle: () => CSSProperties;
+  popoverStyle: () => Record<string, any>;
   closeSubModal: () => void;
   workspaceId: string;
   listId: string;
@@ -102,7 +102,7 @@ const formatStatus = (status?: string) => {
     pending: "Pending",
     on_hold: "On Hold",
   };
-  return statuses[status || ""] || status?.replaceAll("_", " ") || "To Do";
+  return statuses[status || ""] || status?.replace(/_/g, " ") || "To Do";
 };
 
 const formatPriority = (priority?: string) => {
