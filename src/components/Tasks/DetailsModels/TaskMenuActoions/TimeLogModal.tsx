@@ -10,31 +10,14 @@ import {
   StickyNote,
   Trash2,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 
 import { useToast } from "@/hooks/use-toast";
 
 import { usePersistentTaskTimer } from "@/hooks/Tasks/DetailsModels/TaskMenuActions/usePersistentTaskTimer";
 
 import { useCreateTimeLogMutation } from "@/rtk/Tasks/timeTrackingApi";
-
-const formatDate = (value) => {
-  if (!value) return "-";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return "-";
-  }
-
-  return date.toLocaleString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-};
+import { formatDateTime as formatDate } from "@/lib/format";
 
 const convertLocalDateToISO = (value) => {
   if (!value) {
@@ -55,6 +38,11 @@ const UpdateTaskTimeLogModal = ({
   onClose,
   entity,
   refetchTimeLogs,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  entity: any;
+  refetchTimeLogs?: () => unknown;
 }) => {
   const { toast } = useToast();
 
@@ -172,7 +160,7 @@ const UpdateTaskTimeLogModal = ({
         from: session.from,
         to: session.to,
         note: sessionNotes[session.id]?.trim() || "",
-        type: "tracked",
+        type: "tracked" as const,
       };
 
       await createTimeLog(payload).unwrap();
@@ -257,7 +245,7 @@ const UpdateTaskTimeLogModal = ({
         from: convertLocalDateToISO(manualForm.from),
         to: convertLocalDateToISO(manualForm.to),
         note: manualForm.note.trim(),
-        type: "manual",
+        type: "manual" as const,
       };
 
       await createTimeLog(payload).unwrap();
@@ -348,7 +336,7 @@ const UpdateTaskTimeLogModal = ({
                 : "Task Time Tracker"}
             </h2>
 
-            <p className="truncate text-[11px] text-slate-400">
+            <p className="truncate text-caption text-slate-400">
               {data.title || "Track working time"}
             </p>
           </div>
@@ -426,7 +414,7 @@ const UpdateTaskTimeLogModal = ({
               <div className="text-center">
                 <p
                   className="
-                    text-[10px] font-medium uppercase
+                    text-caption font-medium uppercase
                     tracking-[0.16em] text-slate-400
                   "
                 >
@@ -443,7 +431,7 @@ const UpdateTaskTimeLogModal = ({
                   {formattedTime}
                 </div>
 
-                <div className="mt-1 text-[11px] text-slate-400">
+                <div className="mt-1 text-caption text-slate-400">
                   Unsaved total: {totalTrackedFormatted}
                 </div>
               </div>
@@ -457,10 +445,10 @@ const UpdateTaskTimeLogModal = ({
                     className="
                       flex h-10 flex-1
                       items-center justify-center gap-2
-                      rounded-xl bg-blue-600
+                      rounded-xl bg-primary
                       text-sm font-medium text-white
                       transition
-                      hover:bg-blue-700
+                      hover:bg-portal-hover
                       active:scale-[0.98]
                       disabled:cursor-not-allowed
                       disabled:opacity-60
@@ -530,7 +518,7 @@ const UpdateTaskTimeLogModal = ({
                 className="
                   rounded-full bg-blue-50
                   px-2 py-0.5
-                  text-[10px] font-semibold
+                  text-caption font-semibold
                   text-blue-600
                 "
               >
@@ -571,7 +559,7 @@ const UpdateTaskTimeLogModal = ({
                             {formatDuration(session.duration)}
                           </div>
 
-                          <div className="mt-1 space-y-0.5 text-[10px] text-slate-400">
+                          <div className="mt-1 space-y-0.5 text-caption text-slate-400">
                             <p>From: {formatDate(session.from)}</p>
 
                             <p>To: {formatDate(session.to)}</p>
@@ -630,7 +618,7 @@ const UpdateTaskTimeLogModal = ({
                         <div className="mb-1.5 flex items-center gap-1.5">
                           <StickyNote className="h-3.5 w-3.5 text-slate-400" />
 
-                          <span className="text-[11px] text-slate-400">
+                          <span className="text-caption text-slate-400">
                             Session note
                           </span>
                         </div>
@@ -778,10 +766,10 @@ const UpdateTaskTimeLogModal = ({
             className="
               flex h-10 w-full
               items-center justify-center gap-2
-              rounded-xl bg-blue-600
+              rounded-xl bg-primary
               text-sm font-medium text-white
               transition
-              hover:bg-blue-700
+              hover:bg-portal-hover
               active:scale-[0.98]
               disabled:cursor-not-allowed
               disabled:opacity-50

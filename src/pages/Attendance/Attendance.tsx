@@ -1,263 +1,70 @@
-import { useState, useEffect, useMemo } from "react";
-import { useTranslation } from "react-i18next";
+import { useState } from "react";
+import { useOutletContext } from "react-router-dom";
+import type { LayoutContext } from "@/components/layout/Layout";
 
-import Layout from "@/components/layout/Layout";
 import LoadingFull from "@/components/ui/LoadingSkeleton";
-
-// Import hooks
-import { useAttendance } from "@/hooks/Attendance/useAttendance";
-import { useAttendanceFilters } from "@/hooks/Attendance/useAttendanceFilters";
-
-// Import utilities
-import {
-  formatDate,
-  getTodayDate,
-  normalizeDailyFingerprints,
-} from "@/lib/attendanceHelpers";
-
-// Import components
+import AttendanceCard from "@/components/home/AttendanceCard";
+import { PhoneAttendanceTop } from "@/components/attendance/PhoneAttendanceTop";
+import { useIsPhone } from "@/components/home/HomeCard";
 import { AttendanceHeader } from "@/components/attendance/AttendanceHeader";
-import { AttendanceHistory } from "@/components/attendance/AttendanceHistory";
-import { TodayTimelineCard } from "@/components/attendance/TodayTimelineCard";
-import { MonthSummaryCard } from "@/components/attendance/MonthSummaryCard";
+import { AttendanceNumbers } from "@/components/attendance/AttendanceNumbers";
+import { AttendanceCalendar } from "@/components/attendance/AttendanceCalendar";
+import { dayKey } from "@/components/home/dates";
 
-// Import attendance calculator
-import {
-  type Period,
-  type FingerprintRecord,
-} from "@/lib/attendanceCalculator";
+import { useAttendance } from "@/hooks/Attendance/useAttendance";
+import { getTodayDate, normalizeDailyFingerprints } from "@/lib/attendanceHelpers";
+import { hasSession } from "@/rtk/session";
 
 const Attendance = () => {
-  const token = localStorage.getItem("token");
+  const signedIn = hasSession();
+  const phone = useIsPhone();
+  const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
 
-  const { i18n } = useTranslation();
-
-  // ===== State =====
-  const [page, setPage] = useState(1);
-
-  const [expandedDay, setExpandedDay] = useState<string | null>(null);
-
-  // ===== Filters Hook =====
-  const filters = useAttendanceFilters();
-
-  // ===== Attendance Hook (with period) =====
+  // the chosen month
   const attendance = useAttendance({
-    startDate: filters.periodStartDate,
-    endDate: filters.periodEndDate,
+    startDate: dayKey(month),
+    endDate: dayKey(new Date(month.getFullYear(), month.getMonth() + 1, 0)),
   });
 
-  // ===== Derived Data =====
-  const allDayGroups = normalizeDailyFingerprints(attendance.dailyRecords);
+  // today (does not follow the chosen month)
+  const { attendance: current, openAttendanceModal } = useOutletContext<LayoutContext>();
 
-  // ===== Filter day groups based on filter type =====
-  const filteredDayGroups = useMemo(() => {
-    const { filterType, selectedMonth, selectedYear, startDate, endDate } =
-      filters;
-
-    if (filterType === "all") {
-      return allDayGroups;
-    }
-
-    if (filterType === "month") {
-      return allDayGroups.filter((group) => {
-        const date = new Date(group.date);
-
-        return (
-          date.getMonth() === selectedMonth &&
-          date.getFullYear() === selectedYear
-        );
-      });
-    }
-
-    if (filterType === "custom" && startDate && endDate) {
-      const start = new Date(startDate);
-
-      const end = new Date(endDate);
-
-      end.setHours(23, 59, 59, 999);
-
-      return allDayGroups.filter((group) => {
-        const date = new Date(group.date);
-
-        return date >= start && date <= end;
-      });
-    }
-
-    return allDayGroups;
-  }, [allDayGroups, filters]);
-
-  // ===== Today's Data =====
-  const todayDate = getTodayDate(
-    attendance.groupSettings?.locationId?.timezone || "Asia/Damascus",
-  );
-
-  const todayGroup = allDayGroups.find((group) => group.date === todayDate);
-
-  const todayLogs = todayGroup?.logs || [];
-
-  // ===== Monthly Statistics using Attendance Calculator =====
-  const monthlyStats = useMemo(() => {
-    const summary = attendance.summary;
-
-    if (!summary) {
-      return {
-        totalCalendarDays: 0,
-        totalWorkingDays: 0,
-        totalNonWorkingDays: 0,
-        workedDays: 0,
-        absentDays: 0,
-        lateArrivals: 0,
-        extraWorkedDays: 0,
-        totalHoursFormatted: "0h 0m",
-        avgPerDayFormatted: "0h 0m",
-      };
-    }
-
-    /**
-     * IMPORTANT:
-     *
-     * Use the calculator's dailyDetails as the
-     * single source of truth.
-     *
-     * Do NOT calculate hours again from
-     * allDayGroups because that would create
-     * a second attendance calculation.
-     */
-    const elapsedWorkingDays = summary.dailyDetails.filter(
-      (day) =>
-        day.isWorkingDay &&
-        day.date <=
-          getTodayDate(
-            attendance.groupSettings?.locationId?.timezone || "Asia/Damascus",
-          ),
-    );
-
-    const totalWorkedMinutes = elapsedWorkingDays.reduce(
-      (total, day) => total + Math.round(day.workedHours * 60),
-      0,
-    );
-
-    const totalHours = Math.floor(totalWorkedMinutes / 60);
-
-    const totalMinutes = totalWorkedMinutes % 60;
-
-    const totalHoursFormatted = `${totalHours}h ${totalMinutes}m`;
-
-    const avgMinutes =
-      elapsedWorkingDays.length > 0
-        ? Math.round(totalWorkedMinutes / elapsedWorkingDays.length)
-        : 0;
-
-    const avgHours = Math.floor(avgMinutes / 60);
-
-    const avgRemainingMinutes = avgMinutes % 60;
-
-    const avgPerDayFormatted = `${avgHours}h ${avgRemainingMinutes}m`;
-
-    return {
-      totalCalendarDays: summary.totalCalendarDays,
-
-      totalWorkingDays: summary.totalWorkingDays,
-
-      totalNonWorkingDays: summary.totalNonWorkingDays,
-
-      workedDays: summary.workedDays,
-
-      absentDays: summary.absentDays,
-
-      lateArrivals: summary.lateArrivals,
-
-      // New metric: worked days during additional holidays.
-      extraWorkedDays: summary.extraWorkedDays,
-
-      totalHoursFormatted,
-
-      avgPerDayFormatted,
-    };
-  }, [attendance.summary, attendance.groupSettings]);
-
-  // ===== Reset page when filters change =====
-  useEffect(() => {
-    setPage(1);
-  }, [
-    filters.filterType,
-    filters.selectedMonth,
-    filters.selectedYear,
-    filters.startDate,
-    filters.endDate,
-  ]);
-
-  // ===== Loading State =====
-  if (!token || attendance.isLoading) {
-    return (
-      <Layout>
-        <LoadingFull
-          titleLines={token ? 2 : 1}
-          cardLines={token ? 4 : 2}
-          className="min-h-[60vh]"
-        />
-      </Layout>
-    );
+  if (!signedIn || attendance.isLoading) {
+    return <LoadingFull titleLines={signedIn ? 2 : 1} cardLines={signedIn ? 4 : 2} className="min-h-[60vh]" />;
   }
 
-  const dateFormatter = (date: Date) =>
-    formatDate(date.toISOString().split("T")[0], i18n.language);
+  const timezone = attendance.groupSettings?.locationId?.timezone;
+  const today = getTodayDate(timezone);
+
+  const details = new Map((attendance.summary?.dailyDetails ?? []).map((day) => [day.date, day]));
+  const logs = new Map(normalizeDailyFingerprints(attendance.dailyRecords).map((day) => [day.date, day.logs]));
 
   return (
-    <Layout>
-      <div className="min-h-screen">
-        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
-          <div className="space-y-6">
-            {/* Header */}
-            <AttendanceHeader
-              {...filters}
-              filteredCount={filteredDayGroups.length}
-              i18n={i18n}
-              today={todayDate}
-            />
+    <div className="space-y-3 py-1 md:space-y-4">
+      <AttendanceHeader month={month} onChange={setMonth} />
+      {phone && (
+        <div className={`transition-opacity ${attendance.isFetching ? "pointer-events-none opacity-40" : ""}`}>
+          <PhoneAttendanceTop month={month} onChange={setMonth} summary={attendance.summary} today={today} current={current} />
+        </div>
+      )}
 
-            {/* Main Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              {/* Left Column - History */}
-              <div className="lg:col-span-2">
-                <AttendanceHistory
-                  filteredDayGroups={filteredDayGroups}
-                  expandedDay={expandedDay}
-                  setExpandedDay={setExpandedDay}
-                  dateFormatter={dateFormatter}
-                  i18n={i18n}
-                  filters={filters}
-                />
-              </div>
+      <div className="grid items-start gap-3 sm:gap-4 lg:grid-cols-3">
+        {!phone && <AttendanceCard attendance={current} openAttendanceModal={openAttendanceModal} detailed />}
 
-              {/* Right Column */}
-              <div className="space-y-4 lg:col-span-1">
-                <TodayTimelineCard
-                  dateFormatter={dateFormatter}
-                  todayLogs={todayLogs}
-                  calculateWorkingHours={() => attendance.workedTimeText}
-                />
-
-                <MonthSummaryCard
-                  selectedYear={filters.selectedYear}
-                  selectedMonth={filters.selectedMonth}
-                  i18n={i18n}
-                  totalWorkedDays={monthlyStats.workedDays}
-                  absentDays={monthlyStats.absentDays}
-                  lateArrivals={monthlyStats.lateArrivals}
-                  extraWorkedDays={monthlyStats.extraWorkedDays}
-                  totalHoursFormatted={monthlyStats.totalHoursFormatted}
-                  avgPerDayFormatted={monthlyStats.avgPerDayFormatted}
-                  totalCalendarDays={monthlyStats.totalCalendarDays}
-                  totalWorkingDays={monthlyStats.totalWorkingDays}
-                  totalNonWorkingDays={monthlyStats.totalNonWorkingDays}
-                />
-              </div>
-            </div>
-          </div>
+        {/* faded while another month is loading, the old numbers are not for it */}
+        <div className={`min-w-0 space-y-3 transition-opacity sm:space-y-4 lg:col-span-2 ${attendance.isFetching ? "pointer-events-none opacity-40" : ""}`}>
+          {!phone && <AttendanceNumbers summary={attendance.summary} today={today} />}
+          <AttendanceCalendar
+            month={month}
+            details={details}
+            logs={logs}
+            leaves={attendance.leaves}
+            currentDate={current.shiftDate}
+            group={attendance.groupSettings}
+          />
         </div>
       </div>
-    </Layout>
+    </div>
   );
 };
 

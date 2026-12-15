@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { memo } from "react";
 import { Download, Eye, Trash2 } from "lucide-react";
 import {
@@ -13,6 +14,7 @@ const AttachmentItem = ({
   onDelete,
   canDelete = false,
 }) => {
+  const { t } = useTranslation();
   const Icon = getFileIcon(attachment.fileCategory);
   const canPreview = isPreviewable(attachment.fileCategory);
 
@@ -39,7 +41,7 @@ const AttachmentItem = ({
             type="button"
             onClick={() => onPreview(attachment)}
             className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-blue-600"
-            title="Preview"
+            title={t("tasks.preview")}
           >
             <Eye className="h-4 w-4" />
           </button>
@@ -49,7 +51,7 @@ const AttachmentItem = ({
           type="button"
           onClick={() => onDownload(attachment)}
           className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-blue-600"
-          title="Download"
+          title={t("tasks.download")}
         >
           <Download className="h-4 w-4" />
         </button>
@@ -59,7 +61,7 @@ const AttachmentItem = ({
             type="button"
             onClick={() => onDelete(attachment)}
             className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-red-50 hover:text-red-600"
-            title="Delete"
+            title={t("tasks.delete")}
           >
             <Trash2 className="h-4 w-4" />
           </button>

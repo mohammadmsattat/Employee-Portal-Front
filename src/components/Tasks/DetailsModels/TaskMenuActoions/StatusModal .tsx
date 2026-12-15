@@ -1,6 +1,6 @@
 import { useStatusModal } from "@/hooks/Tasks/DetailsModels/TaskMenuActions/useStatusModal ";
 import { Task, TaskStatus } from "@/interfaces/tasks";
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 import { useState, useEffect } from "react";
 
 const statusColors: Record<TaskStatus, string> = {
@@ -94,8 +94,8 @@ const UpdateTaskStatusModal = ({
           disabled={isSaving}
           onClick={handleSave}
           className={`
-    bg-blue-600 text-white rounded-md font-medium
-    hover:bg-blue-700 transition active:scale-[0.98]
+    bg-primary text-white rounded-md font-medium
+    hover:bg-portal-hover transition active:scale-[0.98]
     disabled:cursor-not-allowed disabled:opacity-60
     ${isMobile ? "py-3 text-sm" : "flex-1 py-2 text-xs"}
   `}

@@ -1,20 +1,12 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import baseURL, { StaffEndPoint } from "../../Api/GlobalData";
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { StaffEndPoint } from "../../Api/GlobalData";
 import { StaffsResponse, GetAllStaffParams } from "../interfaces";
-
-const getJWT = () => localStorage.getItem("token");
-const getCompanyId = () => localStorage.getItem("company");
+import { baseQueryWithReauth } from "@/rtk/Auth/baseQuery";
+import { getCompanyId } from "@/rtk/session";
 
 export const staffApi = createApi({
   reducerPath: "staffApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: baseURL,
-    prepareHeaders: (headers) => {
-      const jwt = getJWT();
-      if (jwt) headers.set("Authorization", `Bearer ${jwt}`);
-      return headers;
-    },
-  }),
+  baseQuery: baseQueryWithReauth,
   tagTypes: ["Staff"],
   endpoints: (builder) => ({
     getAllStaff: builder.query<

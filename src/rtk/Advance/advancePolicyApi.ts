@@ -1,23 +1,16 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import baseURL, { advancePolicyEndPoint } from "@/Api/GlobalData";
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { advancePolicyEndPoint } from "@/Api/GlobalData";
 import {
   AdvancePolicy,
   AdvancePoliciesResponse,
   AdvancePolicyResponse,
 } from "../interfaces";
-
-const getCompanyId = () => localStorage.getItem("company");
+import { baseQueryWithReauth } from "@/rtk/Auth/baseQuery";
+import { getCompanyId } from "@/rtk/session";
 
 export const advancePolicyApi = createApi({
   reducerPath: "advancePolicyApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: baseURL,
-    prepareHeaders: (headers) => {
-      const jwt = localStorage.getItem("token");
-      if (jwt) headers.set("Authorization", `Bearer ${jwt}`);
-      return headers;
-    },
-  }),
+  baseQuery: baseQueryWithReauth,
   tagTypes: ["AdvancePolicies"],
   endpoints: (builder) => ({
     getAllPolicies: builder.query<

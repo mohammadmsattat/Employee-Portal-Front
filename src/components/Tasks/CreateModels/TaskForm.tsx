@@ -1,3 +1,4 @@
+import { useState } from "react";
 // TaskForm.jsx - نسخة محدثة مع دعم المرفقات
 
 import { Label } from "@/components/ui/label";
@@ -22,13 +23,16 @@ import {
   AlertCircle,
   UserMinus,
   Paperclip,
-} from "lucide-react";
+} from "@/components/icons";
 import { Calendar } from "@/components/ui/calendar";
 import MemberSearchSelect from "@/components/ui/MemberSearchSelect";
 
 // ✅ NEW: Attachment imports
-import AttachmentUploader from "@/components/tasks/Attachments/AttachmentUploader";
-import PendingAttachmentList from "@/components/tasks/Attachments/PendingAttachmentList";
+import AttachmentUploader from "@/components/Tasks/Attachments/AttachmentUploader";
+import PendingAttachmentList from "@/components/Tasks/Attachments/PendingAttachmentList";
+import { formatDate as formatDateBase } from "@/lib/format";
+import { useGetAssignableQuery } from "@/rtk/Tasks/tasksApi";
+import { ListMembersModal } from "@/components/Tasks/UpdatesModels/ManageListMembersModal";
 
 type Mode = "task" | "subtask";
 
@@ -47,7 +51,7 @@ interface Props {
   onSubmit: () => void;
   isLoading?: boolean;
   t: any;
-  staffData?: any[];
+  listId?: string;
   lists?: any[];
   onClose?: () => void;
   errors?: any;
@@ -72,7 +76,7 @@ const TaskForm = ({
   onSubmit,
   isLoading,
   t,
-  staffData = [],
+  listId,
   lists = [],
   onClose,
   errors = {},
@@ -84,14 +88,8 @@ const TaskForm = ({
   canUpload = false,
 }: Props) => {
   // Format date for display
-  const formatDate = (date: Date | null) => {
-    if (!date) return "";
-    return new Date(date).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
+  const formatDate = (value?: string | Date | null) =>
+    formatDateBase(value, "");
 
   // Use handleFieldChange from props or fallback to direct setFormData
   const onFieldChange =
@@ -106,7 +104,12 @@ const TaskForm = ({
       ? formData.assignedTo
       : [];
 
-  const staffList = Array.isArray(staffData) ? staffData : [];
+  // Only members of this list can be assigned
+  const { data: assignable, refetch: refetchAssignable } =
+    useGetAssignableQuery(listId, { skip: !listId, refetchOnMountOrArgChange: true });
+  const [membersOpen, setMembersOpen] = useState(false);
+
+  const staffList: any[] = assignable?.data || [];
 
   const availableStaff = staffList.filter(
     (staff) => !assignedMemberIds.includes(staff._id),
@@ -155,14 +158,14 @@ const TaskForm = ({
                 errors.list
                   ? "border-red-300 focus:border-red-400 focus:ring-red-100"
                   : "border-slate-200"
-              } bg-white text-slate-900 focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:rounded-lg`}
+              } bg-white text-slate-900 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10`}
             >
               <SelectValue
                 placeholder={t("tasks.selectList") || "Select a list..."}
               />
             </SelectTrigger>
 
-            <SelectContent className="z-[9999] rounded-2xl border-slate-200 bg-white sm:rounded-lg max-h-[300px]">
+            <SelectContent className="z-[9999] rounded-2xl border-slate-200 bg-white max-h-[300px]">
               {lists.length === 0 ? (
                 <div className="px-4 py-8 text-center text-sm text-slate-500">
                   {t("tasks.noListsFound") || "No lists found"}
@@ -175,7 +178,7 @@ const TaskForm = ({
                       <span>{list.name}</span>
                       {list._id === formData.list && (
                         <span className="ml-auto text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
-                          Selected
+                          {t("taskForms.selected")}
                         </span>
                       )}
                     </div>
@@ -205,7 +208,7 @@ const TaskForm = ({
             errors.title
               ? "border-red-300 focus:border-red-400 focus:ring-red-100"
               : "border-slate-200"
-          } bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:rounded-lg`}
+          } bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10`}
           placeholder={t("tasks.titlePlaceholder") || "Enter task title..."}
           value={formData.title}
           onChange={(e) => onFieldChange("title", e.target.value)}
@@ -236,12 +239,12 @@ const TaskForm = ({
                 errors.status
                   ? "border-red-300 focus:border-red-400 focus:ring-red-100"
                   : "border-slate-200"
-              } bg-white text-slate-900 focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:rounded-lg`}
+              } bg-white text-slate-900 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10`}
             >
               <SelectValue />
             </SelectTrigger>
 
-            <SelectContent className="z-[9999] rounded-2xl border-slate-200 bg-white sm:rounded-lg">
+            <SelectContent className="z-[9999] rounded-2xl border-slate-200 bg-white">
               {[
                 "todo",
                 "in_progress",
@@ -300,12 +303,12 @@ const TaskForm = ({
                 errors.priority
                   ? "border-red-300 focus:border-red-400 focus:ring-red-100"
                   : "border-slate-200"
-              } bg-white text-slate-900 focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:rounded-lg`}
+              } bg-white text-slate-900 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10`}
             >
               <SelectValue />
             </SelectTrigger>
 
-            <SelectContent className="z-[9999] rounded-2xl border-slate-200 bg-white sm:rounded-lg">
+            <SelectContent className="z-[9999] rounded-2xl border-slate-200 bg-white">
               {["low", "medium", "high", "urgent"].map((priority) => (
                 <SelectItem
                   key={priority}
@@ -357,18 +360,18 @@ const TaskForm = ({
                   errors.startDate
                     ? "border-red-300 focus:border-red-400 focus:ring-red-100"
                     : "border-slate-200"
-                } bg-white text-slate-900 hover:bg-slate-50 focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:rounded-lg`}
+                } bg-white text-slate-900 hover:bg-slate-50 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10`}
               >
                 <CalendarIcon className="mr-2 h-4 w-4 text-blue-600" />
                 {formData.startDate ? (
                   formatDate(formData.startDate)
                 ) : (
-                  <span className="text-slate-400">Select start date</span>
+                  <span className="text-slate-400">{t("taskForms.selectStart")}</span>
                 )}
               </Button>
             </PopoverTrigger>
 
-            <PopoverContent className="z-[9999] w-auto rounded-2xl border-slate-200 bg-white p-2 shadow-lg sm:rounded-lg">
+            <PopoverContent className="z-[9999] w-auto rounded-2xl border-slate-200 bg-white p-2 shadow-lg">
               <Calendar
                 mode="single"
                 selected={formData.startDate}
@@ -400,18 +403,18 @@ const TaskForm = ({
                   errors.dueDate
                     ? "border-red-300 focus:border-red-400 focus:ring-red-100"
                     : "border-slate-200"
-                } bg-white text-slate-900 hover:bg-slate-50 focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:rounded-lg`}
+                } bg-white text-slate-900 hover:bg-slate-50 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10`}
               >
                 <CalendarIcon className="mr-2 h-4 w-4 text-blue-600" />
                 {formData.dueDate ? (
                   formatDate(formData.dueDate)
                 ) : (
-                  <span className="text-slate-400">Select due date</span>
+                  <span className="text-slate-400">{t("taskForms.selectDue")}</span>
                 )}
               </Button>
             </PopoverTrigger>
 
-            <PopoverContent className="z-[9999] w-auto rounded-2xl border-slate-200 bg-white p-2 shadow-lg sm:rounded-lg">
+            <PopoverContent className="z-[9999] w-auto rounded-2xl border-slate-200 bg-white p-2 shadow-lg">
               <Calendar
                 mode="single"
                 selected={formData.dueDate}
@@ -438,11 +441,21 @@ const TaskForm = ({
 
             {t("tasks.assignTo")}
 
-            <span className="ml-1 text-red-500">*</span>
+            {mode !== "task" && <span className="ml-1 text-red-500">*</span>}
           </Label>
 
+          {assignable?.canManage && (
+            <button
+              type="button"
+              onClick={() => setMembersOpen(true)}
+              className="ml-auto text-xs font-semibold text-blue-600 hover:underline"
+            >
+              {t("tasks.addMember")}
+            </button>
+          )}
+
           {assignedMemberIds.length > 0 && (
-            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-600">
+            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-caption font-semibold text-blue-600">
               {assignedMemberIds.length}
             </span>
           )}
@@ -457,7 +470,7 @@ const TaskForm = ({
               rounded-2xl border border-red-300
               focus-within:ring-4
               focus-within:ring-red-100
-              sm:rounded-lg
+             
             `
                 : ""
             }
@@ -470,14 +483,14 @@ const TaskForm = ({
                   handleAddAssignee(userId);
                 }
               }}
-              placeholder="Search employee..."
+              placeholder={t("tasks.searchEmployee")}
             />
           </div>
         ) : (
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3 text-xs text-slate-500 sm:rounded-lg">
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3 text-xs text-slate-500">
             {staffList.length === 0
-              ? "No employees available"
-              : "All employees are assigned"}
+              ? t("tasks.noMembers")
+              : t("tasks.allMembersAssigned")}
           </div>
         )}
 
@@ -488,7 +501,7 @@ const TaskForm = ({
               const staff = staffList.find((item) => item._id === userId);
 
               const displayName =
-                staff?.fullName || staff?.email || "Selected employee";
+                staff?.fullName || staff?.email || t("taskForms.selectedEmployee");
 
               return (
                 <div
@@ -506,7 +519,7 @@ const TaskForm = ({
                     type="button"
                     disabled={isLoading}
                     onClick={() => handleRemoveAssignee(userId)}
-                    aria-label={`Remove ${displayName}`}
+                    aria-label={`${t("taskForms.remove")} ${displayName}`}
                     className="
                 flex h-5 w-5 shrink-0
                 items-center justify-center
@@ -527,6 +540,25 @@ const TaskForm = ({
           </div>
         )}
 
+        {mode === "task" && assignedMemberIds.length === 0 && (
+          <p className="mt-1.5 text-xs text-slate-500">
+            {t("tasks.assignToMeHint")}
+          </p>
+        )}
+
+        {membersOpen && (
+          <ListMembersModal
+            isOpen
+            onClose={() => {
+              setMembersOpen(false);
+              refetchAssignable();
+            }}
+            list={assignable?.list}
+            workspace={{ _id: assignable?.workspaceId }}
+            folderId={assignable?.folderId}
+          />
+        )}
+
         {errors.assignedTo && (
           <p className="mt-1.5 flex items-center gap-1 text-sm text-red-500">
             <AlertCircle className="h-3.5 w-3.5" />
@@ -544,7 +576,7 @@ const TaskForm = ({
 
         <Textarea
           rows={4}
-          className="min-h-[100px] resize-none rounded-2xl border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:rounded-lg"
+          className="min-h-[100px] resize-none rounded-2xl border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10"
           placeholder={
             t("tasks.descriptionPlaceholder") || "Enter task description..."
           }
@@ -568,7 +600,7 @@ const TaskForm = ({
             </Label>
 
             {pendingFiles.length > 0 && (
-              <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-600">
+              <span className="rounded-full bg-blue-50 px-2 py-0.5 text-caption font-semibold text-blue-600">
                 {pendingFiles.length}
               </span>
             )}
@@ -598,21 +630,21 @@ const TaskForm = ({
             variant="outline"
             onClick={onClose}
             disabled={isLoading}
-            className="h-11 w-full rounded-2xl border border-slate-200 font-medium text-slate-700 hover:bg-slate-50 focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:rounded-lg"
+            className="h-11 w-full rounded-2xl border border-slate-200 font-medium text-slate-700 hover:bg-slate-50 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
-            {t("buttons.cancel") || "Cancel"}
+            {t("buttons.cancel") || t("taskForms.cancel")}
           </Button>
         )}
 
         <Button
           onClick={onSubmit}
           disabled={isLoading}
-          className="h-11 w-full rounded-2xl bg-blue-600 px-6 font-medium text-white hover:bg-blue-700 disabled:opacity-60 sm:w-auto sm:rounded-lg"
+          className="h-11 w-full rounded-full bg-primary px-6 font-medium text-white hover:bg-portal-hover disabled:opacity-60 sm:w-auto shadow-pill"
         >
           {isLoading ? (
             <span className="flex items-center gap-2">
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-              {t("buttons.creating") || "Creating..."}
+              {t("buttons.creating") || t("taskForms.creating")}
             </span>
           ) : mode === "task" ? (
             t("buttons.create") || "Create Task"

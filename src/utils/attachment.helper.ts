@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import {
   FileText,
   FileSpreadsheet,
@@ -7,7 +8,7 @@ import {
   Presentation,
   Archive,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/icons";
 
 // =========================
 // FILE SIZE
@@ -84,11 +85,11 @@ export const validateFile = (
   file: File,
 ): { valid: boolean; error?: string } => {
   if (file.size > MAX_FILE_SIZE) {
-    return { valid: false, error: "File is too large (max 15MB)" };
+    return { valid: false, error: i18n.t("taskForms.fileTooLarge") };
   }
 
-  if (!ALLOWED_MIME_TYPES.includes(file.mimetype || file.type)) {
-    return { valid: false, error: "File type is not allowed" };
+  if (!ALLOWED_MIME_TYPES.includes((file as any).mimetype || file.type)) {
+    return { valid: false, error: i18n.t("taskForms.fileType") };
   }
 
   return { valid: true };

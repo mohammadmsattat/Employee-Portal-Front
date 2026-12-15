@@ -46,6 +46,8 @@ export interface LoginResponse {
   needCompanySelection?: boolean;
 
   companies?: StaffCompany[];
+
+  selectionToken?: string;
 }
 
 // ===== SWITCH COMPANY =====
@@ -53,6 +55,7 @@ export interface LoginResponse {
 export interface SwitchCompanyRequest {
   staffId: string;
   companyId: string;
+  selectionToken?: string;
 }
 
 export interface SwitchCompanyResponse {
@@ -102,6 +105,7 @@ export interface VerifyResetCodeResponse {
 // ===== RESET PASSWORD =====
 export interface ResetPasswordRequest {
   email: string;
+  resetCode: string;
   newPassword: string;
 }
 
@@ -147,6 +151,7 @@ export interface PolicyLeaveType {
   sickRules?: LeaveRule[];
   maternityRules?: LeaveRule[];
   singleRules?: LeaveRule;
+  requiresAttachment?: boolean;
 }
 
 export interface LeavesResponse {

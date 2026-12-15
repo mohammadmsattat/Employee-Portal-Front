@@ -1,33 +1,26 @@
-import { Link, useNavigate } from "react-router-dom";
-import {
-  ArrowLeft,
-  User,
-  Briefcase,
-  Mail,
-  Phone,
-  Globe,
-  Calendar,
-  Building,
-  MapPin,
-  Landmark,
-  ShieldAlert,
-  GraduationCap,
-  LogOut,
-} from "lucide-react";
-import { format } from "date-fns";
-import Layout from "@/components/layout/Layout";
-import PortalCard from "@/components/portal/PortalCard";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { usePageHeader } from "@/hooks/usePageHeader";
+import { Briefcase, Building, Calendar, ChevronDown, GraduationCap, Landmark, LogOut, Mail, MapPin, Phone, ShieldAlert, User } from "@/components/icons";
+import { PersonAvatar } from "@/components/people/PersonAvatar";
+import { useIsPhone } from "@/components/home/HomeCard";
+import baseURL from "@/Api/GlobalData";
+import { getInitials } from "@/lib/utils";
+import { useSignOut } from "@/hooks/Auth/useSignOut";
+import { formatDate } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
-import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import ProfileSectionCard from "@/components/profile/ProfileSectionCard";
-import { useHrSignOutMutation } from "@/rtk/Auth/AuthApi";
-import { useToast } from "@/hooks/use-toast";
+type Row = { label: string; value?: string | null; href?: string };
 
 const Profile = () => {
+  const { t, i18n } = useTranslation();
+  usePageHeader(t("navigation.myProfile"));
   const navigate = useNavigate();
-  const { toast } = useToast();
-  const [signOut, { isLoading: isSigningOut }] = useHrSignOutMutation();
+  const { signOut, isSigningOut } = useSignOut();
+  const phone = useIsPhone();
+  // phone: personal and job stay open, the rest opens on a tap
+  const [open, setOpen] = useState<string[]>([]);
 
   const user = JSON.parse(localStorage.getItem("user") || "null");
   if (!user) {
@@ -35,322 +28,243 @@ const Profile = () => {
     return null;
   }
 
-  const formatDate = (dateString: string) =>
-    dateString ? format(new Date(dateString), "MMM dd, yyyy") : "-";
+  const date = (value?: string) => (value ? formatDate(value) : "");
+  const salary = user.salary?.amount
+    ? [
+        new Intl.NumberFormat(i18n.language?.startsWith("ar") ? "ar-u-nu-latn" : "en-US").format(user.salary.amount),
+        user.currency?.currencyCode,
+        user.salary.payType && `/ ${t(`profile.payTypes.${user.salary.payType}`)}`,
+      ]
+        .filter(Boolean)
+        .join(" ")
+    : "";
+  const contract = user.contractStartDate || user.contractEndDate ? `${date(user.contractStartDate) || "—"} — ${date(user.contractEndDate) || "—"}` : "";
+  // Known stored values are translated; anything else is shown as it was saved
+  const known = (group: string, value?: string) => (value ? t(`profile.${group}.${value.toLowerCase()}`, { defaultValue: value }) : "");
 
-  const getInitials = (name: string) =>
-    name
-      ?.split(" ")
-      ?.map((n: string) => n[0])
-      ?.join("")
-      ?.toUpperCase() || "U";
+  const sections: { key: string; icon: any; rows: Row[] }[] = [
+    {
+      key: "personal",
+      icon: User,
+      rows: [
+        { label: t("profile.email"), value: user.email, href: `mailto:${user.email}` },
+        { label: t("profile.phone"), value: user.phoneNumber, href: `tel:${user.phoneNumber}` },
+        { label: t("profile.secondaryPhone"), value: user.secondaryPhoneNumber, href: `tel:${user.secondaryPhoneNumber}` },
+        { label: t("profile.nationality"), value: user.nationality },
+        { label: t("profile.dateOfBirth"), value: date(user.dateOfBirth) },
+        { label: t("profile.gender"), value: known("genders", user.gender) },
+        { label: t("profile.maritalStatus"), value: known("maritalStatuses", user.maritalStatus) },
+      ],
+    },
+    {
+      key: "job",
+      icon: Briefcase,
+      rows: [
+        { label: t("profile.hireDate"), value: date(user.hireDate) },
+        { label: t("profile.contract"), value: contract },
+        { label: t("profile.group"), value: user.groupId?.groupName },
+        { label: t("profile.role"), value: user.roleId?.name },
+        { label: t("profile.salary"), value: salary },
+      ],
+    },
+    {
+      key: "bank",
+      icon: Landmark,
+      rows: [
+        { label: t("profile.bankName"), value: user.bankDetails?.bankName },
+        { label: t("profile.accountName"), value: user.bankDetails?.accountName },
+        { label: t("profile.accountNumber"), value: user.bankDetails?.accountNumber },
+        { label: t("profile.iban"), value: user.bankDetails?.iban },
+        { label: t("profile.swift"), value: user.bankDetails?.swiftBicCode },
+      ],
+    },
+    {
+      key: "emergency",
+      icon: ShieldAlert,
+      rows: [
+        { label: t("profile.contactName"), value: user.emergencyContact?.name },
+        { label: t("profile.contactPhone"), value: user.emergencyContact?.phone, href: `tel:${user.emergencyContact?.phone}` },
+      ],
+    },
+    {
+      key: "education",
+      icon: GraduationCap,
+      rows: [
+        { label: t("profile.highestLevel"), value: user.education?.highestLevel },
+        { label: t("profile.degreeMajor"), value: user.education?.degreeMajor },
+        { label: t("profile.institution"), value: user.education?.institution },
+        { label: t("profile.graduationYear"), value: user.education?.graduationYear?.toString() },
+        { label: t("profile.licenseNumbers"), value: user.education?.licenseNumbers?.join(", ") },
+      ],
+    },
+  ];
 
-  const avatarUrl = user.profileImage || null;
+  // Share of the details an employee can fill in that are filled in
+  const checks = [user.profileImage, user.email, user.phoneNumber, user.nationality, user.dateOfBirth, user.gender, user.maritalStatus, user.bankDetails?.iban, user.emergencyContact?.name, user.emergencyContact?.phone, user.education?.highestLevel];
+  const complete = Math.round((checks.filter(Boolean).length / checks.length) * 100);
+  const photo = user.profileImage && !user.profileImage.startsWith("http") ? `${baseURL}${user.profileImage}` : user.profileImage;
 
-  const handleSignOut = async () => {
-    try {
-      await signOut({ email: user.email }).unwrap();
-      toast({ title: "Signed out", description: "You have been signed out." });
-    } catch (error) {
-      toast({
-        title: "Signed out locally",
-        description: "Your local session has been cleared.",
-      });
-    } finally {
-      localStorage.clear();
-      navigate("/login", { replace: true });
-    }
-  };
+  const chips = [
+    { icon: Building, text: user.department?.name },
+    { icon: MapPin, text: user.branch?.name },
+    { icon: Calendar, text: user.hireDate && t("profile.since", { date: date(user.hireDate) }) },
+  ].filter((chip) => chip.text);
 
   return (
-    <Layout>
-      <div className="mx-auto max-w-4xl space-y-5">
-        {/* top back area */}
-        <div className="hidden sm:flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" asChild className="rounded-2xl">
-              <Link to="/">
-                <ArrowLeft className="h-5 w-5" />
-              </Link>
-            </Button>
+    <div className="space-y-4 py-1">
+      <header className="flex items-center justify-between gap-3 max-md:hidden">
+        <h1 className="page-title max-md:hidden">{t("navigation.myProfile")}</h1>
+        <button
+          type="button"
+          onClick={signOut}
+          disabled={isSigningOut}
+          className="flex h-11 items-center justify-center gap-2 rounded-full border border-red-200 bg-white px-5 text-label font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+        >
+          <LogOut className="h-4 w-4 rtl:rotate-180" />
+          {t(isSigningOut ? "profile.signingOut" : "navigation.signOut")}
+        </button>
+      </header>
 
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                My Profile
-              </h1>
-              <p className="mt-1 text-sm text-slate-500">
-                View your personal and job information
-              </p>
-            </div>
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
+        {/* phone: the person first, small and round, then who they are and how to reach them */}
+        <section className="rounded-[22px] bg-white px-4 py-5 text-center md:hidden">
+          <PersonAvatar name={user.fullName} image={user.profileImage} className="mx-auto h-20 w-20 text-[28px] ring-0" />
+          <h2 className="mt-3 text-[20px] font-medium text-foreground">
+            <bdi>{user.fullName}</bdi>
+          </h2>
+          {user.position?.name && (
+            <p className="text-label text-muted-foreground">
+              <bdi>{user.position.name}</bdi>
+            </p>
+          )}
+          <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+            <span className={cn("rounded-full px-2.5 py-1 text-caption font-medium", user.isActive ? "bg-emerald-50 text-emerald-700" : "bg-destructive/15 text-destructive")}>
+              {t(user.isActive ? "profile.active" : "profile.inactive")}
+            </span>
+            {chips.map(({ icon: Icon, text }) => (
+              <span key={text} className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-caption text-foreground">
+                <Icon className="h-3.5 w-3.5" />
+                <bdi>{text}</bdi>
+              </span>
+            ))}
           </div>
+          <div className="mt-4 flex items-center gap-3">
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-blue-100/70">
+              <div className="h-full rounded-full bg-[hsl(223_52%_42%)]" style={{ width: `${complete}%` }} />
+            </div>
+            <span className="text-caption text-muted-foreground">{t("profile.mobile.complete", { percent: `\u2066${complete}%\u2069` })}</span>
+          </div>
+        </section>
 
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleSignOut}
-            disabled={isSigningOut}
-            className="rounded-2xl border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
-          >
-            <LogOut className="h-4 w-4" />
-            {isSigningOut ? "Signing out..." : "Sign out"}
-          </Button>
-        </div>
+        {(user.phoneNumber || user.email) && (
+          <div className="flex gap-2 md:hidden">
+            {user.phoneNumber && (
+              <a href={`tel:${user.phoneNumber}`} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-white text-label font-semibold text-foreground">
+                <Phone className="h-[18px] w-[18px]" />
+                {t("profile.mobile.call")}
+              </a>
+            )}
+            {user.email && (
+              <a href={`mailto:${user.email}`} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-white text-label font-semibold text-foreground">
+                <Mail className="h-[18px] w-[18px]" />
+                {t("profile.mobile.email")}
+              </a>
+            )}
+          </div>
+        )}
 
-        {/* summary card */}
-        <PortalCard className="overflow-hidden">
-          <div className=" p-6 sm:p-7">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-              <div className="flex justify-between">
-                <Avatar className="h-24 w-24 border-4 border-white shadow-sm ring-1 ring-blue-100">
-                  {avatarUrl ? (
-                    <AvatarImage src={avatarUrl} alt={user.fullName} />
-                  ) : (
-                    <AvatarFallback className="bg-blue-50 text-2xl font-bold text-blue-700">
-                      {getInitials(user.fullName)}
-                    </AvatarFallback>
-                  )}
-                </Avatar>
-                <div className="flex justify-end sm:hidden">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleSignOut}
-                    disabled={isSigningOut}
-                    className="rounded-2xl border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    {isSigningOut ? "Signing out..." : "Sign out"}
-                  </Button>
-                </div>
-              </div>
-
+        {/* Photo card: the person first, the rest of the page is their details */}
+        <section className="flex shrink-0 flex-col overflow-hidden surface max-md:hidden sm:flex-row xl:w-[320px] xl:flex-col">
+          <div className="relative aspect-[4/3] bg-gradient-to-br from-blue-400 to-primary dark:from-[#3a3d46] dark:to-[#0f1013] sm:aspect-auto sm:w-1/2 xl:aspect-[4/4.2] xl:w-full">
+            {photo ? (
+              <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            ) : (
+              <span className="absolute inset-0 flex items-center justify-center text-[72px] font-light text-white/90">{getInitials(user.fullName)}</span>
+            )}
+          </div>
+          <div className="flex flex-1 flex-col gap-3 p-4 sm:justify-center xl:justify-start">
+            <div className="flex items-center gap-3">
               <div className="min-w-0 flex-1">
-                <div className="mb-2 inline-flex items-center rounded-full border border-blue-100 bg-white/80 px-3 py-1 text-xs font-semibold text-blue-700">
-                  Employee Profile
-                </div>
-
-                <h2 className="truncate text-2xl font-bold tracking-[-0.02em] text-slate-900 sm:text-3xl">
-                  {user.fullName}
+                <h2 className="truncate text-section font-semibold text-foreground">
+                  <bdi>{user.fullName}</bdi>
                 </h2>
-
-                <p className="mt-1 text-base text-slate-500 sm:text-lg">
-                  {user.position?.name || "-"}
-                </p>
-
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200">
-                    <Building className="h-3.5 w-3.5 text-blue-600" />
-                    {user.department?.name || "-"}
-                  </span>
-
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200">
-                    <MapPin className="h-3.5 w-3.5 text-blue-600" />
-                    {user.branch?.name || "-"}
-                  </span>
-
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ${
-                      user.isActive
-                        ? "bg-emerald-50 text-emerald-700 ring-emerald-100"
-                        : "bg-red-100 text-red-600 ring-red-200"
-                    }`}
-                  >
-                    {user.isActive
-                      ? "Active Employee"
-                      : "Inactive Employee"}
-                  </span>
-                </div>
+                {user.position?.name && (
+                  <p className="truncate text-label text-muted-foreground">
+                    <bdi>{user.position.name}</bdi>
+                  </p>
+                )}
+              </div>
+              <div className="relative h-14 w-14 shrink-0" title={t("profile.complete")}>
+                <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90 rtl:rotate-90">
+                  <circle cx="18" cy="18" r="15.5" fill="none" strokeWidth="3.5" className="stroke-blue-100" />
+                  <circle cx="18" cy="18" r="15.5" fill="none" strokeWidth="3.5" strokeLinecap="round" pathLength={100} strokeDasharray={`${complete} 100`} className="stroke-primary" />
+                </svg>
+                <span className="absolute inset-0 flex items-center justify-center text-caption font-semibold text-foreground">{complete}%</span>
               </div>
             </div>
+            <p className="-mt-1 text-end text-caption text-muted-foreground">{t("profile.complete")}</p>
+            <div className="flex flex-wrap gap-2">
+              <span
+                className={cn(
+                  "rounded-full px-3 py-1.5 text-label font-semibold",
+                  user.isActive ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600",
+                )}
+              >
+                {t(user.isActive ? "profile.active" : "profile.inactive")}
+              </span>
+              {chips.map(({ icon: Icon, text }) => (
+                <span key={text} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-label font-medium text-slate-600">
+                  <Icon className="h-3.5 w-3.5 text-primary" />
+                  <bdi>{text}</bdi>
+                </span>
+              ))}
+            </div>
           </div>
-        </PortalCard>
+        </section>
 
-        {/* sections */}
-        <div className="space-y-4">
-          <ProfileSectionCard
-            title="Personal Information"
-            subtitle="Basic personal and contact details"
-            icon={<User className="h-5 w-5" />}
-            defaultOpen
-          >
-            <InfoRow
-              icon={<User className="h-4 w-4" />}
-              label="Full Name"
-              value={user.fullName}
-            />
-            <InfoRow
-              icon={<Mail className="h-4 w-4" />}
-              label="Email"
-              value={user.email || "-"}
-            />
-            <InfoRow
-              icon={<Phone className="h-4 w-4" />}
-              label="Phone Number"
-              value={user.phoneNumber || "-"}
-            />
-            <InfoRow
-              icon={<Phone className="h-4 w-4" />}
-              label="Secondary Phone"
-              value={user.secondaryPhoneNumber || "-"}
-            />
-            <InfoRow
-              icon={<Globe className="h-4 w-4" />}
-              label="Nationality"
-              value={user.nationality || "-"}
-            />
-            <InfoRow
-              icon={<Calendar className="h-4 w-4" />}
-              label="Date of Birth"
-              value={formatDate(user.dateOfBirth)}
-            />
-            <InfoRow
-              icon={<User className="h-4 w-4" />}
-              label="Marital Status"
-              value={user.maritalStatus || "-"}
-            />
-          </ProfileSectionCard>
-
-          <ProfileSectionCard
-            title="Job Information"
-            subtitle="Employment and organizational details"
-            icon={<Briefcase className="h-5 w-5" />}
-          >
-            <InfoRow
-              icon={<MapPin className="h-4 w-4" />}
-              label="Branch"
-              value={user.branch?.name || "-"}
-            />
-            <InfoRow
-              icon={<Building className="h-4 w-4" />}
-              label="Department"
-              value={user.department?.name || "-"}
-            />
-            <InfoRow
-              icon={<Briefcase className="h-4 w-4" />}
-              label="Position"
-              value={user.position?.name || "-"}
-            />
-            <InfoRow
-              icon={<Calendar className="h-4 w-4" />}
-              label="Hire Date"
-              value={formatDate(user.hireDate)}
-            />
-            <InfoRow
-              icon={<Calendar className="h-4 w-4" />}
-              label="Contract Period"
-              value={`${formatDate(user.contractStartDate)} — ${formatDate(
-                user.contractEndDate,
-              )}`}
-            />
-            <InfoRow
-              icon={<User className="h-4 w-4" />}
-              label="Group"
-              value={user.groupId?.groupName || "-"}
-            />
-            <InfoRow
-              icon={<User className="h-4 w-4" />}
-              label="Role"
-              value={user.roleId?.name || "-"}
-            />
-            <InfoRow
-              icon={<Briefcase className="h-4 w-4" />}
-              label="Salary"
-              value={user.salary ? `$${user.salary}` : "-"}
-            />
-          </ProfileSectionCard>
-
-          <ProfileSectionCard
-            title="Bank Details"
-            subtitle="Salary and payment account information"
-            icon={<Landmark className="h-5 w-5" />}
-          >
-            <InfoRow
-              label="Bank Name"
-              value={user.bankDetails?.bankName || "-"}
-            />
-            <InfoRow
-              label="Account Name"
-              value={user.bankDetails?.accountName || "-"}
-            />
-            <InfoRow
-              label="Account Number"
-              value={user.bankDetails?.accountNumber || "-"}
-            />
-            <InfoRow label="IBAN" value={user.bankDetails?.iban || "-"} />
-            <InfoRow
-              label="SWIFT / BIC"
-              value={user.bankDetails?.swiftBicCode || "-"}
-            />
-          </ProfileSectionCard>
-
-          <ProfileSectionCard
-            title="Emergency Contact"
-            subtitle="Emergency contact person details"
-            icon={<ShieldAlert className="h-5 w-5" />}
-          >
-            <InfoRow
-              label="Contact Name"
-              value={user.emergencyContact?.name || "-"}
-            />
-            <InfoRow
-              label="Contact Phone"
-              value={user.emergencyContact?.phone || "-"}
-            />
-          </ProfileSectionCard>
-
-          <ProfileSectionCard
-            title="Education"
-            subtitle="Academic and qualification details"
-            icon={<GraduationCap className="h-5 w-5" />}
-          >
-            <InfoRow
-              label="Highest Level"
-              value={user.education?.highestLevel || "-"}
-            />
-            <InfoRow
-              label="Degree / Major"
-              value={user.education?.degreeMajor || "-"}
-            />
-            <InfoRow
-              label="Institution"
-              value={user.education?.institution || "-"}
-            />
-            <InfoRow
-              label="Graduation Year"
-              value={user.education?.graduationYear?.toString() || "-"}
-            />
-            <InfoRow
-              label="License Numbers"
-              value={user.education?.licenseNumbers?.join(", ") || "-"}
-            />
-          </ProfileSectionCard>
+        <div className="min-w-0 flex-1 gap-4 space-y-4 md:columns-2 md:space-y-0 2xl:columns-3 [&>*]:mb-4 [&>*]:break-inside-avoid">
+        {sections.map(({ key, icon: Icon, rows }) => {
+          const filled = rows.filter((row) => row.value);
+          if (!filled.length) return null;
+          const folded = phone && !["personal", "job"].includes(key) && !open.includes(key);
+          const foldable = phone && !["personal", "job"].includes(key);
+          return (
+            <section key={key} className="surface p-5 max-md:rounded-[22px] max-md:bg-white max-md:px-4 max-md:py-3 sm:p-6">
+              <div
+                className={cn("mb-3 flex items-center gap-3 max-md:mb-1", folded && "max-md:mb-0", foldable && "max-md:cursor-pointer")}
+                onClick={foldable ? () => setOpen(open.includes(key) ? open.filter((item) => item !== key) : [...open, key]) : undefined}
+                role={foldable ? "button" : undefined}
+                aria-expanded={foldable ? !folded : undefined}
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-50 text-primary max-md:rounded-full max-md:bg-secondary max-md:text-foreground">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <h2 className="flex-1 text-section font-semibold text-foreground max-md:text-body max-md:font-medium">{t(`profile.sections.${key}`)}</h2>
+                {foldable && <ChevronDown className={cn("h-5 w-5 text-muted-foreground transition-transform md:hidden", !folded && "rotate-180")} />}
+              </div>
+              <dl className={cn(folded && "hidden")}>
+                {filled.map(({ label, value, href }) => (
+                  <div key={label} className="border-t border-slate-100 py-3 first:border-t-0">
+                    <dt className="text-caption text-muted-foreground">{label}</dt>
+                    <dd className="mt-0.5 break-words text-body font-medium text-foreground">
+                      {href ? (
+                        <a href={href} className="hover:text-primary">
+                          <bdi>{value}</bdi>
+                        </a>
+                      ) : (
+                        <bdi>{value}</bdi>
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          );
+        })}
         </div>
       </div>
-    </Layout>
+    </div>
   );
 };
 
 export default Profile;
-
-const InfoRow = ({
-  icon,
-  label,
-  value,
-}: {
-  icon?: JSX.Element;
-  label: string;
-  value: string;
-}) => (
-  <div className="flex items-start gap-3 border-b border-slate-100 py-3 last:border-b-0">
-    {icon ? <div className="mt-0.5 text-slate-400">{icon}</div> : null}
-
-    <div className="min-w-0 flex-1">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
-        {label}
-      </p>
-      <p className="mt-1 break-words text-sm font-medium text-slate-800 sm:text-[15px]">
-        {value || "-"}
-      </p>
-    </div>
-  </div>
-);

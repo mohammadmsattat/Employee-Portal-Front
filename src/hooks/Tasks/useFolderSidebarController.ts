@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import { useState } from "react";
 
 import { toast } from "@/hooks/use-toast";
@@ -56,8 +57,8 @@ export const useFolderSidebarController = ({ refetchTree }) => {
     try {
       if (!name?.trim()) {
         toast({
-          title: "Invalid Name",
-          description: "Name cannot be empty.",
+          title: i18n.t("taskForms.invalidName"),
+          description: i18n.t("taskForms.nameEmpty"),
           variant: "destructive",
         });
 
@@ -91,17 +92,17 @@ export const useFolderSidebarController = ({ refetchTree }) => {
       cancelRename?.();
 
       toast({
-        title: "Updated",
-        description: `${type} renamed successfully.`,
+        title: i18n.t("taskForms.updated"),
+        description: i18n.t("taskForms.renamed"),
       });
 
       refetchTree?.();
     } catch (err) {
-      console.log(err);
+      console.error(err);
 
       toast({
-        title: "Rename Failed",
-        description: "Something went wrong while updating.",
+        title: i18n.t("taskForms.renameFailed"),
+        description: i18n.t("taskForms.renameFailedText"),
         variant: "destructive",
       });
     }
@@ -116,7 +117,7 @@ export const useFolderSidebarController = ({ refetchTree }) => {
       if (item?.folders?.length > 0) {
         return {
           allowed: false,
-          reason: "Cannot delete workspace because it contains folders.",
+          reason: i18n.t("taskForms.hasFolders"),
         };
       }
     }
@@ -125,7 +126,7 @@ export const useFolderSidebarController = ({ refetchTree }) => {
       if (item?.lists?.length > 0) {
         return {
           allowed: false,
-          reason: "Cannot delete folder because it contains lists.",
+          reason: i18n.t("taskForms.hasLists"),
         };
       }
     }
@@ -147,7 +148,7 @@ export const useFolderSidebarController = ({ refetchTree }) => {
 
     if (!validation.allowed) {
       toast({
-        title: "Delete Blocked",
+        title: i18n.t("taskForms.deleteBlocked"),
         description: validation.reason,
         variant: "destructive",
       });
@@ -195,8 +196,8 @@ export const useFolderSidebarController = ({ refetchTree }) => {
       }
 
       toast({
-        title: "Deleted",
-        description: `${deleteState.type} deleted successfully.`,
+        title: i18n.t("taskForms.deleted"),
+        description: i18n.t("taskForms.deletedText"),
       });
 
       setDeleteState({
@@ -205,11 +206,11 @@ export const useFolderSidebarController = ({ refetchTree }) => {
 
       refetchTree?.();
     } catch (err) {
-      console.log(err);
+      console.error(err);
 
       toast({
-        title: "Delete Failed",
-        description: "Something went wrong while deleting.",
+        title: i18n.t("taskForms.deleteFailed"),
+        description: i18n.t("taskForms.deleteFailedText"),
         variant: "destructive",
       });
     } finally {

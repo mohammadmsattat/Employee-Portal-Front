@@ -1,20 +1,12 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import baseURL, { overtimeTypeEndPoint } from "@/Api/GlobalData";
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { overtimeTypeEndPoint } from "@/Api/GlobalData";
 import { OvertimeType, OvertimeTypesResponse } from "../interfaces";
-
-const getJWT = () => localStorage.getItem("token");
-const getCompanyId = () => localStorage.getItem("company");
+import { baseQueryWithReauth } from "@/rtk/Auth/baseQuery";
+import { getCompanyId } from "@/rtk/session";
 
 export const overtimeTypeApi = createApi({
   reducerPath: "overtimeTypeApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: baseURL,
-    prepareHeaders: (headers) => {
-      const jwt = getJWT();
-      if (jwt) headers.set("Authorization", `Bearer ${jwt}`);
-      return headers;
-    },
-  }),
+  baseQuery: baseQueryWithReauth,
   tagTypes: ["OvertimeTypes"],
   endpoints: (builder) => ({
     getAllOvertimeTypes: builder.query<

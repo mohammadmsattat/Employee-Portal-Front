@@ -1,8 +1,7 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { createApi } from "@reduxjs/toolkit/query/react";
 
-import baseURL, { buildTaskUrl } from "@/Api/GlobalData";
-
-const getJWT = () => localStorage.getItem("token");
+import { buildTaskUrl, globalDashboardEndPoint } from "@/Api/GlobalData";
+import { baseQueryWithReauth } from "@/rtk/Auth/baseQuery";
 
 type GetAllTasksArgs = {
   listId: string;
@@ -13,6 +12,8 @@ type GetAllTasksArgs = {
   assignedTo?: string;
   due?: string;
   includeArchived?: boolean; // ✅ جديد
+  /** "all" returns active and archived tasks together. */
+  archived?: "all";
 };
 
 type TaskChecklistArgs = {
@@ -24,23 +25,30 @@ type TaskChecklistArgs = {
 export const taskApi = createApi({
   reducerPath: "taskApi",
 
-  baseQuery: fetchBaseQuery({
-    baseUrl: baseURL,
-
-    prepareHeaders: (headers) => {
-      const jwt = getJWT();
-
-      if (jwt) {
-        headers.set("Authorization", `Bearer ${jwt}`);
-      }
-
-      return headers;
-    },
-  }),
+  baseQuery: baseQueryWithReauth,
 
   tagTypes: ["Tasks", "GlobalDashboard"],
 
   endpoints: (builder) => ({
+    // People who can be assigned: members of the list, its folder or workspace
+    getAssignable: builder.query<any, string>({
+      query: (listId) => `${buildTaskUrl(listId)}/assignable`,
+      providesTags: ["Tasks"],
+    }),
+
+    // Statistics of one workspace or folder (for its managers)
+    getOverview: builder.query<any, { scope: "workspace" | "folder"; id: string }>({
+      query: ({ scope, id }) => `${globalDashboardEndPoint}/overview?${scope}Id=${id}`,
+      providesTags: ["Tasks"],
+    }),
+
+    // My tasks from every list, each with where it lives
+    getMyBoard: builder.query<any, { archived?: "all" }>({
+      query: ({ archived }) =>
+        `${globalDashboardEndPoint}/my-board${archived ? "?archived=all" : ""}`,
+      providesTags: ["Tasks"],
+    }),
+
     // =====================================
     // GET ALL TASKS
     // GET /api/lists/:listId/tasks
@@ -55,8 +63,11 @@ export const taskApi = createApi({
         assignedTo,
         due,
         includeArchived,
+        archived,
       }) => {
+
         const params = new URLSearchParams();
+        if (archived) params.set("archived", archived);
 
         if (page !== undefined) {
           params.set("page", String(page));
@@ -284,6 +295,9 @@ export const taskApi = createApi({
 
 export const {
   useGetAllTasksQuery,
+  useGetAssignableQuery,
+  useGetMyBoardQuery,
+  useGetOverviewQuery,
   useGetTaskByIdQuery,
   useCreateTaskMutation,
   useUpdateTaskMutation,

@@ -1,37 +1,26 @@
-import { ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { Modal } from "@/components/ui/modal";
+import { endSession } from "@/rtk/session";
 
-export const SessionExpiredModal = ({ isOpen }: { isOpen: boolean }) => {
-  if (!isOpen) return null;
-
-  const handleLoginRedirect = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("staffToken");
-    window.location.href = "/login";
-  };
-
-  return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm px-4">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-2xl animate-in fade-in zoom-in duration-200">
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
-          <ShieldAlert className="h-8 w-8 text-red-600" />
-        </div>
-
-        <h2 className="mb-2 text-2xl font-bold text-slate-900">
-          Session Expired
-        </h2>
-        <p className="mb-8 text-sm text-slate-500">
-          For security reasons, you have been automatically logged out. Please
-          log in again to continue.
-        </p>
-
-        <Button
-          onClick={handleLoginRedirect}
-          className="w-full h-12 rounded-xl bg-blue-600 text-white hover:bg-blue-700"
-        >
-          Back to Login
-        </Button>
-      </div>
-    </div>
-  );
-};
+export const SessionExpiredModal = ({ isOpen }: { isOpen: boolean }) => (
+  <Modal
+    open={isOpen}
+    onClose={endSession}
+    locked
+    title="Session Expired"
+    icon={<ShieldAlert className="h-5 w-5" />}
+    tone="danger"
+    overlayClassName="z-[9999]"
+    className="sm:max-w-md"
+    footer={
+      <Button onClick={endSession} className="h-12 w-full">
+        Back to Login
+      </Button>
+    }
+  >
+    <p className="text-sm text-slate-500">
+      For security reasons, you have been automatically logged out. Please log in again to continue.
+    </p>
+  </Modal>
+);

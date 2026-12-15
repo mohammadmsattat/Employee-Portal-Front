@@ -1,6 +1,7 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState, memo } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "@/components/icons";
 
 // ==================== TYPES ====================
 export type TaskStatus =
@@ -101,6 +102,7 @@ const StatusDropdown = ({
   loading = false,
   size = "sm",
 }: StatusDropdownProps) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [dropdownStyle, setDropdownStyle] = useState<React.CSSProperties>({});
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -122,7 +124,8 @@ const StatusDropdown = ({
     setDropdownStyle({
       position: "fixed",
       top: shouldOpenUp ? rect.top - 8 : rect.bottom + 8,
-      left: rect.left,
+      // kept inside the screen, also when the chip sits at the far end (Arabic)
+      left: Math.max(8, Math.min(rect.left, window.innerWidth - Math.max(rect.width, 180) - 8)),
       transform: shouldOpenUp ? "translateY(-100%)" : "translateY(0)",
       zIndex: 9999,
       minWidth: Math.max(rect.width, 180),
@@ -212,7 +215,7 @@ const StatusDropdown = ({
   };
 
   const sizeClasses =
-    size === "md" ? "px-3 py-1.5 text-xs" : "px-2.5 py-1 text-[11px]";
+    size === "md" ? "px-3 py-1.5 text-xs" : "px-2.5 py-1 text-caption";
 
   return (
     <>
@@ -237,7 +240,7 @@ const StatusDropdown = ({
         `}
       >
         <span className={`h-1.5 w-1.5 rounded-full ${currentConfig.dot}`} />
-        <span>{currentConfig.label}</span>
+        <span>{t(`tasks.statuses.${currentConfig.value}`)}</span>
 
         {!disabled && !loading && (
           <ChevronDown
@@ -290,7 +293,7 @@ const StatusDropdown = ({
                           : "font-medium text-slate-700"
                       }`}
                     >
-                      {option.label}
+                      {t(`tasks.statuses.${option.value}`)}
                     </span>
                     {isCurrent && (
                       <Check className="h-4 w-4 text-blue-600 shrink-0" />

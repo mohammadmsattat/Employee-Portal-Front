@@ -1,5 +1,5 @@
-import baseURL, { overtimeRequestEndPoint } from "@/Api/GlobalData";
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { overtimeRequestEndPoint } from "@/Api/GlobalData";
+import { createApi } from "@reduxjs/toolkit/query/react";
 
 // ================= IMPORT TYPES =================
 import {
@@ -7,21 +7,15 @@ import {
   OvertimeRequestsResponse,
   OvertimeRequestResponse,
 } from "@/rtk/interfaces";
+import { baseQueryWithReauth } from "@/rtk/Auth/baseQuery";
+import { getCompanyId } from "@/rtk/session";
 
 /* ================= CONFIG ================= */
-const getCompanyId = () => localStorage.getItem("company");
 
 /* ================= API SLICE ================= */
 export const overtimeRequestsApi = createApi({
   reducerPath: "overtimeRequestsApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: baseURL,
-    prepareHeaders: (headers) => {
-      const jwt = localStorage.getItem("token");
-      if (jwt) headers.set("Authorization", `Bearer ${jwt}`);
-      return headers;
-    },
-  }),
+  baseQuery: baseQueryWithReauth,
   tagTypes: ["OvertimeRequests"],
   endpoints: (builder) => ({
     getAllOvertimeRequests: builder.query<

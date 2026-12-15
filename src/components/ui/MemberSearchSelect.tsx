@@ -6,7 +6,7 @@ import React, {
   useState,
 } from "react";
 
-import { Search, ChevronDown } from "lucide-react";
+import { Search, ChevronDown } from "@/components/icons";
 
 const MemberSearchSelect = ({
   options = [],

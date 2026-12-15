@@ -1,6 +1,7 @@
 // hooks/useAddAdvanceRequestModal.ts
 import { useState, useMemo, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
+import i18n from "@/i18n";
 import { useCreateAdvanceRequestMutation } from "@/rtk/Advance/advanceRequestApi";
 import { useGetAllAdvanceTypesQuery } from "@/rtk/Advance/advanceTypeApi";
 
@@ -77,6 +78,9 @@ export const useAddAdvanceRequestModal = ({
     );
   }, [advanceTypesData, formData.advanceTypeId]);
 
+  const salary = Number(user?.salary?.amount ?? user?.salary) || 0;
+  const maxAmount = (salary * (Number((selectedAdvanceType as any)?.maxPercentageOfSalary) || 0)) / 100;
+
   const [createAdvanceRequest] = useCreateAdvanceRequestMutation();
 
   // ===== Submit handler =====
@@ -90,8 +94,7 @@ export const useAddAdvanceRequestModal = ({
       !formData?.reason?.trim()
     ) {
       toast({
-        title: "Missing Information",
-        description: "Please fill required fields.",
+        title: i18n.t("requests.toast.missing"),
         variant: "destructive",
       });
       return;
@@ -99,28 +102,21 @@ export const useAddAdvanceRequestModal = ({
 
     if (Number(formData?.amount) <= 0) {
       toast({
-        title: "Invalid amount input",
-        description: "Amount must be a positive number",
+        title: i18n.t("requests.toast.amount"),
         variant: "destructive",
       });
       return;
     }
 
-    const salary = Number(user.salary);
     const requestedAmount = Number(formData.amount);
 
     //  Policy validations
-    if (selectedAdvanceType?.maxPercentageOfSalary) {
-      const maxAllowed =
-        (salary * selectedAdvanceType.maxPercentageOfSalary) / 100;
-      if (requestedAmount > maxAllowed) {
-        toast({
-          title: "Amount Exceeds Limit",
-          description: `Maximum allowed is ${maxAllowed}`,
-          variant: "destructive",
-        });
-        return;
-      }
+    if (maxAmount > 0 && requestedAmount > maxAmount) {
+      toast({
+        title: i18n.t("requests.toast.maxAmount", { max: maxAmount }),
+        variant: "destructive",
+      });
+      return;
     }
 
     if (
@@ -128,8 +124,7 @@ export const useAddAdvanceRequestModal = ({
       formData.installments
     ) {
       toast({
-        title: "Installments Not Allowed",
-        description: "This advance type does not allow installments.",
+        title: i18n.t("requests.toast.noInstallments"),
         variant: "destructive",
       });
       return;
@@ -137,8 +132,7 @@ export const useAddAdvanceRequestModal = ({
 
     if (selectedAdvanceType?.requiresAttachment && !formData.attachment) {
       toast({
-        title: "Attachment Required",
-        description: "This advance type requires an attachment.",
+        title: i18n.t("requests.toast.attachment"),
         variant: "destructive",
       });
       return;
@@ -163,8 +157,7 @@ export const useAddAdvanceRequestModal = ({
       await createAdvanceRequest(data).unwrap();
 
       toast({
-        title: "Advance Request Submitted",
-        description: "Your advance request has been submitted.",
+        title: i18n.t("requests.toast.sent"),
       });
 
       // Reset form & close modal
@@ -176,11 +169,10 @@ export const useAddAdvanceRequestModal = ({
         attachment: null,
       });
       onClose();
-    } catch (error) {
-      console.error(error);
+    } catch (error: any) {
       toast({
-        title: "Error",
-        description: "Failed to submit advance request.",
+        title: i18n.t("requests.toast.failed"),
+        description: error?.data?.message,
         variant: "destructive",
       });
     } finally {
@@ -195,6 +187,7 @@ export const useAddAdvanceRequestModal = ({
     advanceTypesData,
     isAdvanceTypesLoading,
     selectedAdvanceType,
+    maxAmount,
     handleSubmit,
   };
 };

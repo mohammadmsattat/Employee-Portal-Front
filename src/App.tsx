@@ -1,5 +1,4 @@
 import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -21,29 +20,17 @@ import { store } from "./rtk/store";
 import { ForgotPassword } from "./pages/Auth/ForgotPassword";
 import { VerifyCode } from "./pages/Auth/VerifyCode";
 import { NewPassword } from "./pages/Auth/NewPassword";
-import ManagerLeaveRequests from "./pages/Leaves/ManagerLeaveRequests";
 import PrivateRoute from "./providers/PrivateRoute";
-import LeavesPage from "./pages/Leaves/LeavesPage";
 import TasksPage from "./pages/Tasks/TasksPage";
-import OvertimePage from "./pages/Overtime/OvertimePage";
-import AdvancePage from "./pages/Advance/AdvancePage";
 import NotificationsPage from "./pages/Notifications/NotificationsPage";
-import WorkspaceDashboard from "./components/Tasks/WorkspaceDashboard";
-import GlobalDashboard from "./components/Tasks/GlobalDashboard";
 import { SessionExpiredModal } from "./components/SessionExpiredModal";
-import Projects from "./components/CRM/Projects";
+import Projects from "./pages/Projects/Projects";
 import ProjectDetails from "./components/CRM/ProjectDetails";
 import Layout from "./components/layout/Layout";
+import Requests from "./pages/Requests/Requests";
+import { getSessionExpiry } from "@/rtk/session";
 
 const queryClient = new QueryClient();
-
-// GlobalDashboard used to sit outside the portal layout.
-// Keep it inside the same layout as TasksPage so headers stay consistent.
-const TasksDashboardPage = () => (
-  <Layout>
-    <GlobalDashboard />
-  </Layout>
-);
 
 const AUTH_PATHS = [
   "/login",
@@ -51,6 +38,14 @@ const AUTH_PATHS = [
   "/verify-code",
   "/new-password",
 ];
+
+const OldRequests = ({ kind, tab }: { kind: string; tab?: string }) => {
+  const params = new URLSearchParams(useLocation().search);
+  if (tab) params.set("tab", tab);
+  params.set("kind", kind);
+
+  return <Navigate to={`/requests?${params}`} replace />;
+};
 
 const AppRoutes = () => {
   const [isSessionExpired, setIsSessionExpired] = useState(false);
@@ -62,30 +57,21 @@ const AppRoutes = () => {
       return;
     }
 
-    const token =
-      localStorage.getItem("staffToken") || localStorage.getItem("token");
+    const expiresAt = getSessionExpiry();
 
-    if (!token) return;
+    if (!expiresAt) return;
 
     let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeLeft = expiresAt - Date.now();
 
-    try {
-      const payload = JSON.parse(atob(token.split(".")[1]));
-      const expiryTime = payload.exp * 1000;
-      const timeLeft = expiryTime - Date.now();
-
-      if (timeLeft <= 0) {
-        setIsSessionExpired(true);
-        queryClient.clear();
-      } else {
-        timer = setTimeout(() => {
-          setIsSessionExpired(true);
-          queryClient.clear();
-        }, timeLeft);
-      }
-    } catch {
+    if (timeLeft <= 0) {
       setIsSessionExpired(true);
       queryClient.clear();
+    } else {
+      timer = setTimeout(() => {
+        setIsSessionExpired(true);
+        queryClient.clear();
+      }, timeLeft);
     }
 
     const handleSessionExpired = () => setIsSessionExpired(true);
@@ -110,38 +96,32 @@ const AppRoutes = () => {
         <Route path="/new-password" element={<NewPassword />} />
 
         <Route element={<PrivateRoute />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/leaves/Leaves" element={<LeavesPage />} />
-          <Route
-            path="/leaves/manager-leave-requests"
-            element={<ManagerLeaveRequests />}
-          />
-          <Route
-            path="/overtime/my-overtime-requests"
-            element={<OvertimePage />}
-          />
-          <Route
-            path="/advance/my-advance-requests"
-            element={<AdvancePage />}
-          />
-          <Route path="/notifications" element={<NotificationsPage />} />
-          <Route path="/attendance" element={<Attendance />} />
-          <Route path="/profile" element={<Profile />} />
+          <Route element={<Layout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/requests" element={<Requests />} />
+            {/* the old addresses still work */}
+            <Route path="/leaves/Leaves" element={<OldRequests kind="leave" />} />
+            <Route path="/leaves/manager-leave-requests" element={<OldRequests kind="leave" tab="approvals" />} />
+            <Route path="/overtime/my-overtime-requests" element={<OldRequests kind="overtime" />} />
+            <Route path="/advance/my-advance-requests" element={<OldRequests kind="advance" />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="/attendance" element={<Attendance />} />
+            <Route path="/profile" element={<Profile />} />
 
-          {/* Task management and its own dashboard */}
-          <Route path="/tasks" element={<TasksPage />} />
-          <Route path="/tasks/dashboard" element={<TasksDashboardPage />} />
-          <Route
-            path="/dashboard"
-            element={<Navigate to="/tasks/dashboard" replace />}
-          />
-          <Route
-            path="/workspace/:workspaceId/dashboard"
-            element={<WorkspaceDashboard />}
-          />
+            {/* Task management; statistics open inside it */}
+            <Route path="/tasks" element={<TasksPage />} />
+            <Route path="/tasks/dashboard" element={<Navigate to="/tasks" replace />} />
+            <Route
+              path="/dashboard"
+              element={<Navigate to="/tasks" replace />}
+            />
 
-          <Route path="/projects" element={<Projects />} />
-          <Route path="/projects/:projectId" element={<ProjectDetails />} />
+            <Route path="/projects" element={<Projects />} />
+            <Route path="/projects/:projectId" element={<ProjectDetails />} />
+          </Route>
+
+          {/* Full screen, without the portal layout */}
+            <Route path="/workspace/:workspaceId/dashboard" element={<Navigate to="/tasks" replace />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />
@@ -155,7 +135,6 @@ const App = () => (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
-        <Sonner />
         <BrowserRouter>
           <AppRoutes />
         </BrowserRouter>

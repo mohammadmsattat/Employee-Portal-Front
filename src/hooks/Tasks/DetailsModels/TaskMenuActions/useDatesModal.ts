@@ -118,7 +118,6 @@ export const useDatesModal = ({
         }
 
         await updateSubTask({
-          listId,
           taskId: parentTaskId,
           subTaskId: data._id,
           data: payload,

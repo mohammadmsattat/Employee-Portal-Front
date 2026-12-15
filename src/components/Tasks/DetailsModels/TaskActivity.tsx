@@ -8,7 +8,7 @@ import {
   MessageSquare,
   X,
   History, // ✅ جديد
-} from "lucide-react";
+} from "@/components/icons";
 import { useState, useRef, useEffect, useCallback, memo } from "react";
 import MentionInput from "./MentionInput";
 
@@ -41,7 +41,7 @@ const getTimeAgo = (date) => {
 };
 
 // ===== ACTIVITY ITEM =====
-const ActivityItem = memo(({ item, isOwn, isMobile }) => {
+const ActivityItem = memo(({ item, isOwn, isMobile }: { item: any; isOwn: boolean; isMobile: boolean }) => {
   const d = item.data;
 
   // ✅ تحديث عشان نجيب الاسم من الـ Actor كمان
@@ -57,7 +57,7 @@ const ActivityItem = memo(({ item, isOwn, isMobile }) => {
   if (item.type === "log") {
     return (
       <div className="flex items-center gap-3 py-1.5 px-3 rounded-lg bg-slate-100/50">
-        <div className="shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-white border border-slate-200 shadow-sm">
+        <div className="shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-white shadow-sm">
           <History className="w-3 h-3 text-slate-400" />
         </div>
         <div className="flex-1 min-w-0">
@@ -66,7 +66,7 @@ const ActivityItem = memo(({ item, isOwn, isMobile }) => {
             {d.message}
           </p>
         </div>
-        <span className="text-[10px] text-slate-400 shrink-0">{timeAgo}</span>
+        <span className="text-caption text-slate-400 shrink-0">{timeAgo}</span>
       </div>
     );
   }
@@ -98,7 +98,7 @@ const ActivityItem = memo(({ item, isOwn, isMobile }) => {
         <div
           className={`rounded-2xl p-3 shadow-sm ${
             isOwn
-              ? "bg-gradient-to-br from-blue-600 to-blue-700 text-white"
+              ? "bg-primary text-white"
               : "bg-white border border-slate-200/60"
           }`}
         >
@@ -110,7 +110,7 @@ const ActivityItem = memo(({ item, isOwn, isMobile }) => {
               {isOwn ? "You" : name}
             </span>
             <span
-              className={`text-[10px] ${isOwn ? "text-blue-200" : "text-slate-400"}`}
+              className={`text-caption ${isOwn ? "text-blue-200" : "text-slate-400"}`}
             >
               {timeAgo}
             </span>
@@ -223,9 +223,6 @@ function TaskActivity({
   // ===== HANDLERS =====
   const handleFileAttach = useCallback((e) => {
     const file = e.target.files?.[0];
-    if (file) {
-      console.log("📎 File selected:", file);
-    }
   }, []);
 
   const handleSendComment = useCallback(
@@ -270,7 +267,7 @@ function TaskActivity({
 
         <button
           onClick={refetch}
-          className="text-[10px] flex items-center gap-1.5 text-slate-500 hover:text-slate-700 transition px-2 py-1 rounded-lg hover:bg-slate-100"
+          className="text-caption flex items-center gap-1.5 text-slate-500 hover:text-slate-700 transition px-2 py-1 rounded-lg hover:bg-slate-100"
           disabled={loading}
         >
           <RefreshCw className={`w-3 h-3 ${loading ? "animate-spin" : ""}`} />
@@ -363,7 +360,7 @@ function TaskActivity({
         {showScrollButton && (
           <button
             onClick={scrollToBottom}
-            className="sticky bottom-0 left-1/2 -translate-x-1/2 bg-white border border-slate-200 rounded-full shadow-lg px-4 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 transition"
+            className="sticky bottom-0 left-1/2 -translate-x-1/2 bg-white rounded-full shadow-lg px-4 py-1.5 text-xs font-medium text-slate-600 hover:bg-white/70 transition"
           >
             ↓ New messages
           </button>
@@ -397,7 +394,7 @@ function TaskActivity({
             <button
               onClick={() => handleSendComment(commentText, [])}
               disabled={!commentText.trim()}
-              className="h-11 w-11 flex items-center justify-center rounded-2xl bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 transition shadow-md hover:shadow-lg active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="h-11 w-11 flex items-center justify-center rounded-2xl bg-primary text-white hover:bg-portal-hover transition shadow-md hover:shadow-lg active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
               title="Send"
             >
               <Send className={isMobile ? "w-4.5 h-4.5" : "w-5 h-5"} />

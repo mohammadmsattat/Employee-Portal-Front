@@ -1,9 +1,8 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { createApi } from "@reduxjs/toolkit/query/react";
 
-import baseURL, { buildSubTaskUrl } from "@/Api/GlobalData";
+import { buildSubTaskUrl } from "@/Api/GlobalData";
 import { taskApi } from "./tasksApi";
-
-const getJWT = () => localStorage.getItem("token");
+import { baseQueryWithReauth } from "@/rtk/Auth/baseQuery";
 
 type GetSubTasksArgs = {
   taskId: string;
@@ -39,19 +38,7 @@ type SubTaskChecklistArgs = {
 export const subTaskApi = createApi({
   reducerPath: "subTaskApi",
 
-  baseQuery: fetchBaseQuery({
-    baseUrl: baseURL,
-
-    prepareHeaders: (headers) => {
-      const jwt = getJWT();
-
-      if (jwt) {
-        headers.set("Authorization", `Bearer ${jwt}`);
-      }
-
-      return headers;
-    },
-  }),
+  baseQuery: baseQueryWithReauth,
 
   tagTypes: ["SubTasks"],
 

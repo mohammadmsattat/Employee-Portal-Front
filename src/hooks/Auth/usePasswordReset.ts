@@ -1,99 +1,101 @@
-// hooks/usePasswordReset.ts
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   useForgotPasswordMutation,
   useVerifyResetCodeMutation,
   useResetPasswordMutation,
 } from "@/rtk/Auth/AuthApi";
-import { toast } from "sonner";
-import { useTranslation } from "react-i18next";
+import { toast } from "@/hooks/use-toast";
+import { authError } from "@/lib/authError";
+
+export const CODE_LENGTH = 6;
+export const MIN_PASSWORD_LENGTH = 8;
+
+// Arabic keyboards may type ٠-٩; the code is sent with 0-9
+export const toDigits = (value: string) =>
+  value
+    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/\D/g, "")
+    .slice(0, CODE_LENGTH);
 
 /**
- * Custom hook to handle the password reset flow
- * Steps:
- * 1. Send reset code to email
- * 2. Verify the code
- * 3. Reset the password
+ * Password reset: email -> code -> new password.
+ * The email and code travel between the steps in the router state.
  */
 export const usePasswordReset = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { state } = useLocation();
 
-  // ===== Form State =====
-  const [email, setEmail] = useState<string>(
-    localStorage.getItem("resetEmail") || "",
-  );
-  const [code, setCode] = useState<string>("");
-  const [newPassword, setNewPassword] = useState<string>("");
-  const [confirmPassword, setConfirmPassword] = useState<string>("");
+  const stepEmail: string = state?.email || "";
+  const stepCode: string = state?.code || "";
 
-  // ===== Mutations =====
-  const [forgotPasswordMutation, { isLoading: sendingCode }] =
-    useForgotPasswordMutation();
-  const [verifyCodeMutation, { isLoading: verifying }] =
-    useVerifyResetCodeMutation();
-  const [resetPasswordMutation, { isLoading: resetting }] =
-    useResetPasswordMutation();
+  const [email, setEmail] = useState(stepEmail || localStorage.getItem("resetEmail") || "");
+  const [code, setCode] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
 
-  // ===== Step 1: Send Reset Code =====
+  const [forgotPassword, { isLoading: sendingCode }] = useForgotPasswordMutation();
+  const [verifyResetCode, { isLoading: verifying }] = useVerifyResetCodeMutation();
+  const [saveNewPassword, { isLoading: resetting }] = useResetPasswordMutation();
+
+  const requestCode = async (address: string) => {
+    setError("");
+    try {
+      await forgotPassword({ email: address }).unwrap();
+      localStorage.setItem("resetEmail", address);
+      toast({ title: t("auth.codeSent") });
+      return true;
+    } catch (err) {
+      setError(authError(err, t));
+      return false;
+    }
+  };
+
   const sendResetCode = async () => {
-    if (!email) {
-      toast.error("Email is required");
-      return;
-    }
-
-    try {
-      await forgotPasswordMutation({ email }).unwrap();
-      localStorage.setItem("resetEmail", email);
-      toast.success("Reset code sent to your email");
-      navigate("/verify-code", { state: { email } });
-    } catch (err: any) {
-      console.error(err);
-      toast.error(err?.data?.message || "Failed to send reset code");
-    }
+    const address = email.trim().toLowerCase();
+    if (await requestCode(address)) navigate("/verify-code", { state: { email: address } });
   };
 
-  // ===== Step 2: Verify Reset Code =====
+  const resendCode = () => {
+    setCode("");
+    requestCode(stepEmail);
+  };
+
   const verifyCode = async () => {
-    if (!email || !code) {
-      toast.error("Email and code are required");
-      return;
-    }
+    setError("");
+    if (code.length !== CODE_LENGTH) return setError(t("auth.errors.code"));
 
     try {
-      await verifyCodeMutation({ email, resetCode: code }).unwrap();
-      toast.success("Code verified successfully");
-      navigate("/new-password", { state: { email } });
-    } catch (err: any) {
-      console.error(err);
-      toast.error(err?.data?.message || "Verification failed");
+      await verifyResetCode({ email: stepEmail, resetCode: code }).unwrap();
+      navigate("/new-password", { state: { email: stepEmail, code } });
+    } catch (err) {
+      setError(authError(err, t, { 400: "auth.errors.code" }));
     }
   };
 
-  // ===== Step 3: Reset Password =====
   const resetPassword = async () => {
-    if (!email) {
-      toast.error("Email is missing");
-      return;
+    setError("");
+    if (newPassword.length < MIN_PASSWORD_LENGTH) {
+      return setError(t("auth.errors.shortPassword", { count: MIN_PASSWORD_LENGTH }));
     }
-    if (newPassword !== confirmPassword) {
-      toast.error("Passwords do not match");
-      return;
-    }
+    if (newPassword !== confirmPassword) return setError(t("auth.errors.mismatch"));
 
     try {
-      await resetPasswordMutation({ email, newPassword }).unwrap();
-      toast.success("Password reset successfully");
-      navigate("/login");
-    } catch (err: any) {
-      console.error(err);
-      toast.error(err?.data?.message || "Failed to reset password");
+      await saveNewPassword({ email: stepEmail, resetCode: stepCode, newPassword }).unwrap();
+      localStorage.removeItem("resetEmail");
+      toast({ title: t("auth.passwordChanged") });
+      navigate("/login", { replace: true });
+    } catch (err) {
+      setError(authError(err, t, { 400: "auth.errors.codeExpired" }));
     }
   };
 
-  // ===== Return Hook State & Actions =====
   return {
+    stepEmail,
+    stepCode,
     email,
     setEmail,
     code,
@@ -102,10 +104,12 @@ export const usePasswordReset = () => {
     setNewPassword,
     confirmPassword,
     setConfirmPassword,
+    error,
     sendingCode,
     verifying,
     resetting,
     sendResetCode,
+    resendCode,
     verifyCode,
     resetPassword,
     t,

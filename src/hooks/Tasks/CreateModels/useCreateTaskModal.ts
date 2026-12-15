@@ -1,3 +1,4 @@
+import i18n from "i18next";
 // useAddTaskModal.tsx - نسخة محدثة مع دعم رفع المرفقات
 
 import { useEffect, useMemo, useState } from "react";
@@ -126,7 +127,7 @@ export const useAddTaskModal = ({
 
     if (!valid) {
       toast({
-        title: "Invalid file",
+        title: i18n.t("taskForms.invalidFile"),
         description: error,
         variant: "destructive",
       });
@@ -141,8 +142,8 @@ export const useAddTaskModal = ({
 
     if (isDuplicate) {
       toast({
-        title: "File already added",
-        description: `"${file.name}" is already in the list.`,
+        title: i18n.t("taskForms.fileAdded"),
+        description: i18n.t("taskForms.fileInList", { name: file.name }),
         variant: "destructive",
       });
       return;
@@ -163,7 +164,7 @@ export const useAddTaskModal = ({
     switch (field) {
       case "title":
         if (!value?.trim()) {
-          newErrors.title = "Title is required";
+          newErrors.title = i18n.t("taskForms.titleRequired");
         } else {
           delete newErrors.title;
         }
@@ -171,7 +172,7 @@ export const useAddTaskModal = ({
 
       case "list":
         if (!value) {
-          newErrors.list = "List is required";
+          newErrors.list = i18n.t("taskForms.listRequired");
         } else {
           delete newErrors.list;
         }
@@ -179,7 +180,7 @@ export const useAddTaskModal = ({
 
       case "status":
         if (!value) {
-          newErrors.status = "Status is required";
+          newErrors.status = i18n.t("taskForms.statusRequired");
         } else {
           delete newErrors.status;
         }
@@ -187,23 +188,14 @@ export const useAddTaskModal = ({
 
       case "priority":
         if (!value) {
-          newErrors.priority = "Priority is required";
+          newErrors.priority = i18n.t("taskForms.priorityRequired");
         } else {
           delete newErrors.priority;
         }
         break;
-
-      case "assignedTo":
-        if (!value || (Array.isArray(value) && value.length === 0)) {
-          newErrors.assignedTo = "Please assign a team member";
-        } else {
-          delete newErrors.assignedTo;
-        }
-        break;
-
       case "startDate":
         if (!value) {
-          newErrors.startDate = "Start date is required";
+          newErrors.startDate = i18n.t("taskForms.startRequired");
         } else {
           delete newErrors.startDate;
         }
@@ -211,12 +203,12 @@ export const useAddTaskModal = ({
 
       case "dueDate":
         if (!value) {
-          newErrors.dueDate = "Due date is required";
+          newErrors.dueDate = i18n.t("taskForms.dueRequired");
         } else if (
           formData.startDate &&
           new Date(value) < new Date(formData.startDate)
         ) {
-          newErrors.dueDate = "Due date must be after start date";
+          newErrors.dueDate = i18n.t("taskForms.dueAfter");
         } else {
           delete newErrors.dueDate;
         }
@@ -232,12 +224,11 @@ export const useAddTaskModal = ({
 
   // ✅ Validate all fields
   const validateAll = (): boolean => {
-    const fieldsToValidate = [
+    const fieldsToValidate: { field: string; value: any }[] = [
       { field: "title", value: formData.title },
       { field: "list", value: formData.list },
       { field: "status", value: formData.status },
       { field: "priority", value: formData.priority },
-      { field: "assignedTo", value: formData.assignedTo },
       { field: "startDate", value: formData.startDate },
       { field: "dueDate", value: formData.dueDate },
     ];
@@ -249,49 +240,42 @@ export const useAddTaskModal = ({
       switch (field) {
         case "title":
           if (!value?.trim()) {
-            newErrors.title = "Title is required";
+            newErrors.title = i18n.t("taskForms.titleRequired");
             isValid = false;
           }
           break;
         case "list":
           if (!value) {
-            newErrors.list = "List is required";
+            newErrors.list = i18n.t("taskForms.listRequired");
             isValid = false;
           }
           break;
         case "status":
           if (!value) {
-            newErrors.status = "Status is required";
+            newErrors.status = i18n.t("taskForms.statusRequired");
             isValid = false;
           }
           break;
         case "priority":
           if (!value) {
-            newErrors.priority = "Priority is required";
+            newErrors.priority = i18n.t("taskForms.priorityRequired");
             isValid = false;
           }
-          break;
-        case "assignedTo":
-          if (!value || (Array.isArray(value) && value.length === 0)) {
-            newErrors.assignedTo = "Please assign a team member";
-            isValid = false;
-          }
-          break;
-        case "startDate":
+          break;        case "startDate":
           if (!value) {
-            newErrors.startDate = "Start date is required";
+            newErrors.startDate = i18n.t("taskForms.startRequired");
             isValid = false;
           }
           break;
         case "dueDate":
           if (!value) {
-            newErrors.dueDate = "Due date is required";
+            newErrors.dueDate = i18n.t("taskForms.dueRequired");
             isValid = false;
           } else if (
             formData.startDate &&
             new Date(value) < new Date(formData.startDate)
           ) {
-            newErrors.dueDate = "Due date must be after start date";
+            newErrors.dueDate = i18n.t("taskForms.dueAfter");
             isValid = false;
           }
           break;
@@ -330,8 +314,8 @@ export const useAddTaskModal = ({
     // ✅ Validate all fields before submission
     if (!validateAll()) {
       toast({
-        title: "Validation Error",
-        description: "Please fill in all required fields correctly.",
+        title: i18n.t("taskForms.checkFields"),
+        description: i18n.t("taskForms.fillRequired"),
         variant: "destructive",
       });
       return;
@@ -371,9 +355,9 @@ export const useAddTaskModal = ({
         // الـ task اتعمل بس مش عارفين الـ ID — نبلغ المستخدم
         console.error("createTask response:", createResult);
         toast({
-          title: "Task Created",
+          title: i18n.t("taskForms.taskCreated"),
           description:
-            "Task was created, but attachments could not be uploaded. Please add them from the task view.",
+            i18n.t("taskForms.attachFailed"),
           variant: "default",
         });
         reset();
@@ -427,19 +411,19 @@ export const useAddTaskModal = ({
       // =====================================
       if (failedCount > 0) {
         toast({
-          title: "Task Created",
-          description: `Task created with ${uploadedCount} attachment(s). ${failedCount} failed to upload. You can retry them from the task view.`,
+          title: i18n.t("taskForms.taskCreated"),
+          description: i18n.t("taskForms.partlyUploaded", { uploaded: uploadedCount, failed: failedCount }),
           variant: "default",
         });
       } else if (uploadedCount > 0) {
         toast({
-          title: "Task Created",
-          description: `Task created successfully with ${uploadedCount} attachment(s).`,
+          title: i18n.t("taskForms.taskCreated"),
+          description: i18n.t("taskForms.createdWithFiles", { uploaded: uploadedCount }),
         });
       } else {
         toast({
-          title: "Task Created",
-          description: "Task has been successfully created.",
+          title: i18n.t("taskForms.taskCreated"),
+          description: i18n.t("taskForms.taskCreatedText"),
         });
       }
 
@@ -447,12 +431,12 @@ export const useAddTaskModal = ({
       onClose();
     } catch (error) {
       toast({
-        title: "Error",
-        description: "Failed to create task.",
+        title: i18n.t("taskForms.error"),
+        description: i18n.t("taskForms.taskFailed"),
         variant: "destructive",
       });
 
-      console.log(error);
+      console.error(error);
     }
   };
 

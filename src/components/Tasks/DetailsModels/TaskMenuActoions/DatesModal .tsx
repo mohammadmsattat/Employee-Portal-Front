@@ -1,4 +1,4 @@
-import { CalendarDays, Loader2, X } from "lucide-react";
+import { CalendarDays, Loader2, X } from "@/components/icons";
 import { Label } from "@/components/ui/label";
 import { useDatesModal } from "@/hooks/Tasks/DetailsModels/TaskMenuActions/useDatesModal";
 
@@ -59,7 +59,7 @@ const UpdateTaskDatesModal = ({
           </div>
 
           {data.title && (
-            <p className="mt-1 max-w-[220px] truncate text-[11px] text-slate-400">
+            <p className="mt-1 max-w-[220px] truncate text-caption text-slate-400">
               {data.title}
             </p>
           )}
@@ -190,10 +190,10 @@ const UpdateTaskDatesModal = ({
           onClick={handleSave}
           className="
             h-10 flex-1 rounded-xl
-            bg-blue-600
+            bg-primary
             text-sm font-medium text-white
             transition-all
-            hover:bg-blue-700
+            hover:bg-portal-hover
             active:scale-[0.98]
             disabled:cursor-not-allowed
             disabled:opacity-60

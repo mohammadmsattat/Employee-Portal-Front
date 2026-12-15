@@ -1,25 +1,35 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import baseURL, { globalDashboardEndPoint } from "@/Api/GlobalData";
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { globalDashboardEndPoint } from "@/Api/GlobalData";
+import { baseQueryWithReauth } from "@/rtk/Auth/baseQuery";
 
-const getJWT = () => localStorage.getItem("token");
+export type MyTask = {
+  _id: string;
+  title: string;
+  startDate?: string;
+  dueDate?: string;
+  workspace?: { name?: string };
+};
+
+export type MyTasks = {
+  total: number;
+  overdue: number;
+  tasks: MyTask[];
+};
 
 export const globalDashboardApi = createApi({
   reducerPath: "globalDashboardApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: baseURL,
-    prepareHeaders: (headers) => {
-      const jwt = getJWT();
-      if (jwt) headers.set("Authorization", `Bearer ${jwt}`);
-      return headers;
-    },
-  }),
+  baseQuery: baseQueryWithReauth,
   tagTypes: ["GlobalDashboard"],
   endpoints: (builder) => ({
     getGlobalDashboard: builder.query<any, void>({
       query: () => globalDashboardEndPoint,
       providesTags: ["GlobalDashboard"],
     }),
+    getMyTasks: builder.query<{ data: MyTasks }, void>({
+      query: () => `${globalDashboardEndPoint}/my-tasks`,
+      providesTags: ["GlobalDashboard"],
+    }),
   }),
 });
 
-export const { useGetGlobalDashboardQuery } = globalDashboardApi;
+export const { useGetGlobalDashboardQuery, useGetMyTasksQuery } = globalDashboardApi;

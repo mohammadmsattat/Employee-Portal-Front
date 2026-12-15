@@ -11,7 +11,19 @@ import {
   FingerprintType,
 } from "@/interfaces/attendance";
 
+import { hoursText } from "@/components/home/dates";
+import { useGetMyGroupQuery } from "@/rtk/Auth/AuthApi";
 import { useToast } from "@/hooks/use-toast";
+import { addDays, format, parseISO } from "date-fns";
+import { useGetMyLeaveRequestsQuery } from "@/rtk/leaves/leaveRequestsApi";
+import {
+  getTodayDate,
+  toShiftDays,
+  recordClock,
+  nowClock,
+  actualDate,
+  SHIFT_LIMIT_MINUTES,
+} from "@/lib/attendanceHelpers";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -46,6 +58,7 @@ const normalizeFingerprintRecords = (
     companyId: record.companyId,
     date: record.date,
     Time: record.Time,
+    dayOffset: record.dayOffset,
     type: record.type as "Check-in" | "Check-out",
     latitude: record.latitude,
     longitude: record.longitude,
@@ -73,7 +86,6 @@ const getStoredGroup = (): any | null => {
     return null;
   }
 };
-console.log(getStoredGroup());
 
 /* =========================================================
    Hook
@@ -114,8 +126,16 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
      GROUP SETTINGS
   ======================================================= */
 
+  // Fresh from the server; the saved copy is used until it arrives.
+  const { data: myGroup } = useGetMyGroupQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+    refetchOnFocus: true,
+  });
+  const storedGroup = useMemo(getStoredGroup, []);
+  const hrGroup = myGroup ? myGroup.data : storedGroup;
+
   const groupSettings: GroupSettings | null = useMemo(() => {
-    const group = getStoredGroup();
+    const group = hrGroup;
 
     if (!group) {
       return null;
@@ -164,7 +184,7 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
           }
         : null,
     };
-  }, []);
+  }, [hrGroup]);
 
   /* =======================================================
      ATTENDANCE TYPE
@@ -177,8 +197,7 @@ export const useAttendance = (options: UseAttendanceOptions = {}) => {
   ======================================================= */
 
   const workLocation: LatLng | null = useMemo(() => {
-    const group = getStoredGroup();
-console.log(group);
+    const group = hrGroup;
 
     if (!group) {
       return null;
@@ -194,7 +213,7 @@ console.log(group);
       latitude: Number(location.latitude),
       longitude: Number(location.longitude),
     };
-  }, []);
+  }, [hrGroup]);
 
   /* =======================================================
      CURRENT GEOLOCATION
@@ -203,6 +222,8 @@ console.log(group);
   const [currentLocation, setCurrentLocation] = useState<LatLng | null>(null);
 
   const [locationLoading, setLocationLoading] = useState(true);
+  const [locationRequest, setLocationRequest] = useState(0);
+  const refreshLocation = useCallback(() => setLocationRequest((n) => n + 1), []);
 
   useEffect(() => {
     // Remote employees do not need GPS.
@@ -249,19 +270,19 @@ console.log(group);
     return () => {
       active = false;
     };
-  }, [isRemoteAttendance]);
+  }, [isRemoteAttendance, locationRequest]);
 
   /* =======================================================
      FETCH ATTENDANCE
   ======================================================= */
 
-  const queryArgs = useMemo(
-    () => ({
-      startDate,
-      endDate,
-    }),
-    [startDate, endDate],
-  );
+  // One extra day on each side, so night shifts at the edges stay complete
+  const queryArgs = useMemo(() => {
+    const shift = (date: string | undefined, days: number) =>
+      date && format(addDays(parseISO(date), days), "yyyy-MM-dd");
+
+    return { startDate: shift(startDate, -1), endDate: shift(endDate, 1) };
+  }, [startDate, endDate]);
 
   const { data, isLoading, isFetching } =
     useGetMyDailyFingerprintsQuery(queryArgs);
@@ -273,9 +294,24 @@ console.log(group);
      DAILY RECORDS
   ======================================================= */
 
+  // The end of a fixed night shift (it ends on the next day)
+  const fixed = groupSettings?.fixedAttendance;
+  const nightShiftEnd =
+    groupSettings?.attendanceType === "fixed" &&
+    fixed?.startTime &&
+    fixed?.endTime &&
+    fixed.endTime < fixed.startTime
+      ? fixed.endTime
+      : undefined;
+
   const dailyRecords: DailyFingerprintGroup[] = useMemo(
-    () => data?.data || [],
-    [data?.data],
+    () =>
+      toShiftDays(data?.data || [], nightShiftEnd).filter(
+        (day) =>
+          (!startDate || day.date >= startDate) &&
+          (!endDate || day.date <= endDate),
+      ),
+    [data?.data, nightShiftEnd, startDate, endDate],
   );
 
   /* =======================================================
@@ -298,17 +334,45 @@ console.log(group);
      ATTENDANCE SUMMARY
   ======================================================= */
 
+  const { data: approvedLeaves } = useGetMyLeaveRequestsQuery({
+    page: 1,
+    limit: 200,
+    status: "approved",
+  });
+
+  const leaves = useMemo(
+    () =>
+      (approvedLeaves?.data || []).map((leave: any) => ({
+        // saved as local midnight, so read it back in local time
+        from: format(new Date(leave.startDate), "yyyy-MM-dd"),
+        to: format(new Date(leave.endDate), "yyyy-MM-dd"),
+        typeKey: leave.leaveType?.typeKey as string | undefined,
+        reason: leave.reason as string | undefined,
+      })),
+    [approvedLeaves],
+  );
+
   const summary: AttendanceSummary | null = useMemo(() => {
     if (!groupSettings) {
       return null;
     }
 
+    // Without a range: from the first record (at least a week back) to today.
+    const today = getTodayDate(groupSettings.locationId?.timezone);
+    const weekAgo = new Date(`${today}T00:00:00Z`);
+    weekAgo.setUTCDate(weekAgo.getUTCDate() - 6);
+    const firstRecord = fingerprintRecords.reduce(
+      (first, record) => (record.date && record.date < first ? record.date : first),
+      weekAgo.toISOString().slice(0, 10),
+    );
+
     return attendanceCalculator.calculate(
-      period,
+      { startDate: period.startDate ?? firstRecord, endDate: period.endDate ?? today },
       groupSettings,
       fingerprintRecords,
+      leaves,
     );
-  }, [period, groupSettings, fingerprintRecords]);
+  }, [period, groupSettings, fingerprintRecords, leaves]);
 
   /* =======================================================
      TODAY
@@ -335,19 +399,6 @@ console.log(group);
   }, [groupSettings]);
 
   /* =======================================================
-     TODAY RECORDS
-  ======================================================= */
-
-  const todayRecords: AttendanceFingerprint[] = useMemo(() => {
-    const today =
-      dailyRecords.find((day) => day?.date === todayDate)?.records || [];
-
-    return [...today].sort((a, b) =>
-      (a?.Time || "").localeCompare(b?.Time || ""),
-    );
-  }, [dailyRecords, todayDate]);
-
-  /* =======================================================
      LOCAL LAST ACTION
   ======================================================= */
 
@@ -356,37 +407,74 @@ console.log(group);
     type: FingerprintType;
   } | null>(null);
 
+  // The server's answer replaces the optimistic one
+  useEffect(() => {
+    setLocalLastAction(null);
+  }, [data]);
+
   /* =======================================================
-     SERVER LAST RECORD
+     LAST RECORD (a night shift may have started yesterday)
   ======================================================= */
 
-  const lastServerRecord = useMemo(() => {
-    return todayRecords[todayRecords.length - 1];
-  }, [todayRecords]);
+  const lastServerRecord = useMemo(
+    () =>
+      records.reduce<AttendanceFingerprint | undefined>(
+        (last, record) =>
+          !last || recordClock(record) > recordClock(last) ? record : last,
+        undefined,
+      ),
+    [records],
+  );
+
+  const recentRecord =
+    lastServerRecord &&
+    nowClock(groupSettings?.locationId?.timezone) -
+      recordClock(lastServerRecord) <=
+      SHIFT_LIMIT_MINUTES
+      ? lastServerRecord
+      : undefined;
+
+  /* =======================================================
+     TODAY RECORDS
+  ======================================================= */
+
+  // The running shift, or the one that ended this morning, else today
+  const shiftDate = useMemo(() => {
+    if (recentRecord?.type === "Check-in") return recentRecord.date;
+
+    if (
+      !dailyRecords.some((day) => day.date === todayDate) &&
+      lastServerRecord &&
+      actualDate(lastServerRecord) === todayDate
+    ) {
+      return lastServerRecord.date;
+    }
+
+    return todayDate;
+  }, [recentRecord, lastServerRecord, dailyRecords, todayDate]);
+
+  const todayRecords: AttendanceFingerprint[] = useMemo(() => {
+    const today =
+      dailyRecords.find((day) => day?.date === shiftDate)?.records || [];
+
+    return [...today].sort((a, b) => recordClock(a) - recordClock(b));
+  }, [dailyRecords, shiftDate]);
 
   /* =======================================================
      EFFECTIVE LAST TYPE
   ======================================================= */
 
-  const localLastType = useMemo(() => {
-    if (localLastAction?.date !== todayDate) {
-      return null;
-    }
+  const localLastType =
+    localLastAction?.date === todayDate ? localLastAction.type : null;
 
-    return localLastAction.type;
-  }, [localLastAction, todayDate]);
-
-  const effectiveLastType = useMemo(() => {
-    return localLastType ?? lastServerRecord?.type ?? null;
-  }, [localLastType, lastServerRecord]);
+  const effectiveLastType = localLastType ?? recentRecord?.type ?? null;
 
   /* =======================================================
      NEXT ACTION
   ======================================================= */
 
-  const nextAction: FingerprintType = useMemo(() => {
-    return effectiveLastType === "Check-in" ? "Check-out" : "Check-in";
-  }, [effectiveLastType]);
+  const nextAction: FingerprintType =
+    effectiveLastType === "Check-in" ? "Check-out" : "Check-in";
 
   /* =======================================================
      LAST CHECK IN
@@ -418,7 +506,7 @@ console.log(group);
     }
 
     const todayDetails = summary?.dailyDetails.find(
-      (day) => day.date === todayDate,
+      (day) => day.date === shiftDate,
     );
 
     if (!todayDetails) {
@@ -431,12 +519,8 @@ console.log(group);
       return "--";
     }
 
-    const hours = Math.floor(totalMinutes / 60);
-
-    const minutes = totalMinutes % 60;
-
-    return `${hours}h ${minutes}m`;
-  }, [summary, todayDate, groupSettings]);
+    return hoursText(totalMinutes / 60);
+  }, [summary, shiftDate, groupSettings, i18n.language]);
 
   /* =======================================================
      DISTANCE
@@ -518,8 +602,7 @@ console.log(group);
       if (!isRemoteAttendance) {
         if (!workLocation || !currentLocation) {
           toast({
-            title: "Work location unavailable",
-            description: "Please contact HR to configure your work location.",
+            title: t("attendance.messages.noWorkLocation"),
             variant: "destructive",
           });
 
@@ -530,8 +613,7 @@ console.log(group);
 
         if (distance > allowedRadius) {
           toast({
-            title: "Too far from work location",
-            description: `Distance: ${distance} meters`,
+            title: t("attendance.messages.tooFar", { distance }),
             variant: "destructive",
           });
 
@@ -562,13 +644,13 @@ console.log(group);
         ).unwrap();
 
         toast({
-          title: `Successfully ${type}`,
+          title: t(type === "Check-in" ? "attendance.messages.checkedIn" : "attendance.messages.checkedOut"),
         });
       } catch (error: any) {
         setLocalLastAction(null);
 
         toast({
-          title: error?.data?.message || "Action failed",
+          title: error?.data?.message || t("attendance.messages.failed"),
           variant: "destructive",
         });
 
@@ -588,6 +670,7 @@ console.log(group);
       todayDate,
       createFingerprint,
       toast,
+      t,
     ],
   );
 
@@ -648,6 +731,7 @@ console.log(group);
     records,
     dailyRecords,
     todayRecords,
+    shiftDate,
     lastCheckIn,
     lastCheckOut,
     workedTimeText,
@@ -659,6 +743,7 @@ console.log(group);
     isLoading,
     isFetching,
     locationLoading,
+    refreshLocation,
     isSubmitting,
     currentLocation,
     workLocation,
@@ -671,6 +756,7 @@ console.log(group);
     t,
     i18n,
     summary,
+    leaves,
     period,
     groupSettings,
     isRemoteAttendance,

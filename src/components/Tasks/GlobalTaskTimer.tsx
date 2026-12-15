@@ -1,8 +1,9 @@
+import { useTranslation } from "react-i18next";
 // GlobalTaskTimer.tsx
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { Clock3, Pause } from "lucide-react";
+import { Clock3, Pause } from "@/components/icons";
 
 import { usePersistentTaskTimer } from "@/hooks/Tasks/DetailsModels/TaskMenuActions/usePersistentTaskTimer";
 
@@ -17,9 +18,10 @@ const getTimers = () => {
 };
 
 const GlobalTaskTimer = ({ tasksMap }) => {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
-  const [timers, setTimers] = useState({});
+  const [timers, setTimers] = useState<Record<string, any>>({});
 
   const panelRef = useRef(null);
 
@@ -123,8 +125,8 @@ const GlobalTaskTimer = ({ tasksMap }) => {
           <Pause className="h-3.5 w-3.5" />
         </button>
         {/* <div className="flex flex-col items-start leading-tight">
-          <span className="text-[11px] font-medium text-slate-400">
-            Active Timer
+          <span className="text-caption font-medium text-slate-400">
+            {t("taskForms.activeTimer")}
           </span>
 
           <span className="text-sm font-semibold text-slate-800">
@@ -150,14 +152,14 @@ const GlobalTaskTimer = ({ tasksMap }) => {
         >
           <div className="border-b border-slate-100 px-5 py-4">
             <h3 className="text-sm font-semibold text-slate-800">
-              Active Timer
+              {t("taskForms.activeTimer")}
             </h3>
           </div>
 
           <div className="p-4 bg-slate-50/70">
             <TimerRow
               taskId={activeTimer.taskId}
-              taskTitle={tasksMap?.[activeTimer.taskId] || "Untitled Task"}
+              taskTitle={tasksMap?.[activeTimer.taskId] || t("taskForms.untitled")}
             />
           </div>
         </div>
@@ -167,6 +169,7 @@ const GlobalTaskTimer = ({ tasksMap }) => {
 };
 
 const TimerRow = ({ taskId, taskTitle }) => {
+  const { t } = useTranslation();
   const { formattedTime, isRunning, pause } = usePersistentTaskTimer(taskId);
 
   return (
@@ -180,8 +183,8 @@ const TimerRow = ({ taskId, taskTitle }) => {
           <div className="mt-1 flex items-center gap-2">
             <div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
 
-            <span className="text-[11px] font-medium text-emerald-600">
-              Running
+            <span className="text-caption font-medium text-emerald-600">
+              {t("taskForms.running")}
             </span>
           </div>
         </div>
@@ -195,8 +198,8 @@ const TimerRow = ({ taskId, taskTitle }) => {
       </div>
 
       <div className="mt-3 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5">
-        <div className="text-[10px] uppercase tracking-wide text-slate-400">
-          Elapsed
+        <div className="text-caption uppercase tracking-wide text-slate-400">
+          {t("taskForms.elapsed")}
         </div>
 
         <div className="mt-1 text-xl font-bold tracking-wide text-slate-900">

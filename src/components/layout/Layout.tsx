@@ -1,4 +1,5 @@
-import { useState, type ReactNode, isValidElement, cloneElement } from "react";
+import { useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import AppHeader from "./header/AppHeader";
 import Bottombar from "./Bottombar";
 import AddAdvanceRequestModal from "@/pages/Advance/AddAdvanceRequestModal";
@@ -8,12 +9,16 @@ import AttendanceActionModal from "@/components/attendance/AttendanceActionModal
 import { useAttendance } from "@/hooks/Attendance/useAttendance";
 import { useTranslation } from "react-i18next";
 
-interface LayoutProps {
-  children: ReactNode;
-}
+// What pages can ask of the layout, via useOutletContext
+export type LayoutContext = {
+  openAttendanceModal: () => void;
+  openModal: (type: "leave" | "advance" | "overtime") => void;
+  attendance: ReturnType<typeof useAttendance>;
+};
 
-const Layout = ({ children }: LayoutProps) => {
+const Layout = () => {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
 
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [advanceOpen, setAdvanceOpen] = useState(false);
@@ -30,9 +35,12 @@ const Layout = ({ children }: LayoutProps) => {
     if (type === "overtime") setOvertimeOpen(true);
   };
 
+  const attendance = useAttendance();
+  const openAttendance = () => {
+    attendance.refreshLocation();
+    setAttendanceOpen(true);
+  };
   const {
-    lastCheckIn,
-    lastCheckOut,
     workedTimeText,
     todayRecords,
     locationLoading,
@@ -42,40 +50,40 @@ const Layout = ({ children }: LayoutProps) => {
     canAction,
     handleFingerprint,
     mode,
-    setMode,
     status,
     isRemoteAttendance,
-  } = useAttendance();
+  } = attendance;
 
   return (
-    <div className="min-h-screen bg-[#f4f7fb] text-slate-950">
+    <div className="min-h-screen bg-[image:var(--page-gradient)] text-foreground">
       <AppHeader />
 
-      <main className="relative min-h-screen w-full px-4 pb-28 pt-5 sm:px-6 md:px-8 md:pb-10 md:pt-8 xl:px-10">
-        <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-80 bg-[linear-gradient(180deg,rgba(37,99,235,0.12),rgba(244,247,251,0))]" />
-
-        <div className="mx-auto max-w-7xl">
-          {isValidElement<{ openAttendanceModal?: () => void }>(children)
-            ? cloneElement(children, {
-                openAttendanceModal: () => setAttendanceOpen(true),
-              })
-            : children}
+      <main className="relative min-h-screen w-full md:min-h-[calc(100dvh-92px)] px-3 pb-28 pt-3 sm:px-6 md:px-8 md:pb-10 md:pt-8 xl:px-10">
+        <div key={pathname} className="mx-auto max-w-[1600px] animate-rise">
+          <Outlet
+            context={
+              {
+                openAttendanceModal: openAttendance,
+                openModal,
+                attendance,
+              } satisfies LayoutContext
+            }
+          />
         </div>
       </main>
 
       <Bottombar
         openModal={openModal}
-        onAttendanceAction={() => setAttendanceOpen(true)}
+        onAttendanceAction={openAttendance}
+        checkedIn={mode === "Check-out"}
         attendanceLabel={
-          mode === "Check-in" ? t("homePage.checkIn") : t("homePage.checkOut")
+          t(mode === "Check-in" ? "attendance.actions.checkInShort" : "attendance.actions.checkOutShort")
         }
       />
 
       <AttendanceActionModal
         isOpen={attendanceOpen}
         onClose={() => setAttendanceOpen(false)}
-        lastCheckIn={lastCheckIn}
-        lastCheckOut={lastCheckOut}
         workedTimeText={workedTimeText}
         todayRecords={todayRecords}
         locationLoading={locationLoading}
@@ -86,16 +94,7 @@ const Layout = ({ children }: LayoutProps) => {
         isRemoteAttendance={isRemoteAttendance}
         handleFingerprint={handleFingerprint}
         mode={mode}
-        setMode={setMode}
         status={status}
-        t={t}
-      />
-
-      <button
-        hidden
-        type="button"
-        data-attendance-trigger
-        onClick={() => setAttendanceOpen(true)}
       />
 
       {leaveOpen && (

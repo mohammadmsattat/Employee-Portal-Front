@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { memo, useState } from "react";
 import { Paperclip } from "lucide-react";
 import baseURL from "@/Api/GlobalData";
@@ -18,6 +19,7 @@ const AttachmentSection = ({
   canDelete = false,
   refetch,
 }) => {
+  const { t } = useTranslation();
   const [uploadAttachment] = useUploadAttachmentMutation();
   const [deleteAttachment, { isLoading: isDeleting }] =
     useDeleteAttachmentMutation();
@@ -76,12 +78,8 @@ const AttachmentSection = ({
     const url = `${baseURL}/api/lists/${listId}/tasks/${taskId}/attachments/${attachment._id}/preview`;
 
     try {
-      const token = localStorage.getItem("token");
-
       const response = await fetch(url, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: "include",
       });
 
       if (!response.ok) {
@@ -106,12 +104,8 @@ const AttachmentSection = ({
     const url = `${baseURL}/api/lists/${listId}/tasks/${taskId}/attachments/${attachment._id}/download`;
 
     try {
-      const token = localStorage.getItem("token");
-
       const response = await fetch(url, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: "include",
       });
 
       if (!response.ok) {
@@ -142,12 +136,12 @@ const AttachmentSection = ({
         <div className="mb-3 flex items-center gap-2">
           <Paperclip className="h-4 w-4 text-slate-400" />
 
-          <span className="text-sm font-medium text-slate-700">
-            Attachments
+          <span className="text-sm font-semibold text-slate-800">
+            {t("tasks.attachments")}
           </span>
 
           {count > 0 && (
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">
+            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-caption font-semibold text-slate-500">
               {count}
             </span>
           )}
@@ -173,11 +167,9 @@ const AttachmentSection = ({
       {/* DELETE CONFIRMATION */}
       <DeleteConfirmModal
         isOpen={isDeleteModalOpen}
-        title="Delete Attachment"
+        title={t("tasks.deleteAttachment")}
         description={
-          selectedAttachment
-            ? `Are you sure you want to delete "${selectedAttachment.originalName}"?`
-            : "Are you sure you want to delete this attachment?"
+          t("tasks.deleteConfirm", { name: selectedAttachment?.originalName || "" })
         }
         loading={isDeleting}
         onClose={handleCloseDeleteModal}

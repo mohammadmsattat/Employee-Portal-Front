@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { Bell, BellRing, CheckCheck, X } from "lucide-react";
+import { NotificationsIcon, Bell, CheckCheck, X } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { Modal } from "@/components/ui/modal";
+import { useIsPhone } from "@/components/home/HomeCard";
+import { NotificationIcon, SwipeCard } from "@/components/notifications/notificationParts";
+import { notificationText } from "@/utils/notificationText";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -18,6 +22,7 @@ import {
 type Notification = {
   _id: string;
   message: string;
+  type?: string;
   isRead: boolean;
   createdAt: string;
   entity?: NotificationEntity;
@@ -35,6 +40,7 @@ const NotificationsDropdown = ({
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [profileOpen, setProfileOpen] = useState(false);
+  const phone = useIsPhone();
 
   useEffect(() => {
     const handleClickOutside = () => {
@@ -105,23 +111,23 @@ const NotificationsDropdown = ({
       {/* BUTTON */}
       <button
         onClick={() => onOpenChange(!open)}
-        className="relative flex h-10 w-10 mr-2 items-center justify-center rounded-sm transition hover:bg-slate-100"
+        className="relative flex h-12 w-12 items-center justify-center rounded-full bg-white text-foreground transition hover:bg-white/70 icon-btn md:h-[52px] md:w-[52px] md:bg-transparent md:hover:bg-white"
       >
-        <BellRing className="h-5 w-5 text-slate-500 transform rotate-12" />
+        <NotificationsIcon className="h-5 w-5" />
         {unread.length > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-sm bg-red-500 px-1 text-[11px] font-bold text-white">
+          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-caption font-bold text-white">
             {unread.length}
           </span>
         )}
       </button>
 
       {/* DROPDOWN */}
-      {open && (
+      {open && !phone && (
         <div
           className={`
-            absolute top-12 z-50
+            absolute top-14 z-50 overflow-hidden
             w-[92vw] max-w-[380px]
-            rounded-sm border border-slate-200
+            rounded-3xl border border-slate-200
             bg-white shadow-xl
             ${isRTL ? "left-0" : "right-0"}
           `}
@@ -140,7 +146,7 @@ const NotificationsDropdown = ({
                 variant="ghost"
                 size="sm"
                 onClick={handleMarkAll}
-                className="h-8 rounded-sm text-xs"
+                className="h-8 rounded-2xl text-xs"
               >
                 <CheckCheck className="mr-1 h-4 w-4" />
                 {t("notifications.clearAll")}
@@ -152,13 +158,13 @@ const NotificationsDropdown = ({
           <div className="max-h-[420px] overflow-y-auto bg-slate-50 p-2">
             {isLoading && (
               <div className="p-6 text-center text-sm text-slate-500">
-                Loading...
+                {t("notifications.loading")}
               </div>
             )}
 
             {!isLoading && unread.length === 0 && (
               <div className="p-10 text-center text-sm text-slate-500">
-                No new notifications
+                {t("notifications.empty")}
               </div>
             )}
 
@@ -168,14 +174,14 @@ const NotificationsDropdown = ({
                 onClick={() => handleNotificationClick(n)}
                 className="
                   group relative mb-2 cursor-pointer
-                  rounded-sm border border-slate-200
+                  rounded-2xl border border-slate-200
                   bg-white p-3
                   transition hover:bg-slate-50
                 "
               >
-                <span className="absolute right-3 top-3 h-2 w-2 rounded-sm bg-blue-500" />
+                <span className="absolute right-3 top-3 h-2 w-2 rounded-full bg-blue-500" />
                 <p className="pr-4 text-sm font-medium text-slate-800">
-                  {n.message}
+                  {notificationText(n.message, t)}
                 </p>
                 <p className="mt-1 text-xs text-slate-400">
                   {new Date(n.createdAt).toLocaleString()}
@@ -203,13 +209,68 @@ const NotificationsDropdown = ({
           <div className="border-t border-slate-100 p-2">
             <Button
               variant="ghost"
-              className="w-full rounded-sm"
+              className="w-full rounded-2xl"
               onClick={() => navigate("/notifications")}
             >
-              View all notifications
+              {t("notifications.viewAll")}
             </Button>
           </div>
         </div>
+      )}
+
+      {/* PHONE: a bottom sheet, new ones first, then the earlier ones */}
+      {open && phone && (
+        <Modal
+          soft
+          dismissible
+          open
+          onClose={() => onOpenChange(false)}
+          title={t("notifications.title")}
+          icon={<Bell className="h-5 w-5" />}
+          footer={
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenChange(false);
+                  navigate("/notifications");
+                }}
+                className="h-12 rounded-full bg-primary px-6 text-label font-semibold text-white"
+              >
+                {t("notifications.viewAll")}
+              </button>
+              {unread.length > 0 && (
+                <button type="button" onClick={handleMarkAll} className="h-12 rounded-full px-6 text-label font-semibold text-primary">
+                  {t("notifications.markAll")}
+                </button>
+              )}
+            </>
+          }
+        >
+          {isLoading ? (
+            <p className="py-10 text-center text-label text-muted-foreground">{t("notifications.loading")}</p>
+          ) : unread.length === 0 ? (
+            <p className="py-10 text-center text-label text-muted-foreground">{t("notifications.empty")}</p>
+          ) : (
+            <div className="stagger space-y-2">
+              <p className="px-1 text-caption text-muted-foreground">{t("notifications.swipeHint")}</p>
+              {unread.map((n) => (
+                <SwipeCard key={n._id} onOpen={() => handleNotificationClick(n)} onDismiss={() => handleMarkAsRead(n._id)}>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/30 text-foreground">
+                    <NotificationIcon type={n.type} model={n.entity?.model} className="h-[18px] w-[18px]" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="line-clamp-3 block text-label font-medium text-foreground">{notificationText(n.message, t)}</span>
+                    <span className="mt-1 block text-caption text-muted-foreground">
+                      <bdi>{new Date(n.createdAt).toLocaleString(i18n.language, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</bdi>
+                    </span>
+                  </span>
+                  <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-[hsl(223_52%_42%)]" />
+                </SwipeCard>
+              ))}
+            </div>
+          )}
+        </Modal>
       )}
     </div>
   );

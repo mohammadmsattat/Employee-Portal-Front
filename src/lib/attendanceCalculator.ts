@@ -94,6 +94,7 @@ export interface FingerprintRecord {
 
   date: string;
   Time: string;
+  dayOffset?: number;
 
   type: "Check-in" | "Check-out";
 
@@ -204,6 +205,10 @@ const toMinutes = (time?: string): number => {
   return hours * 60 + minutes;
 };
 
+// A check-out after midnight counts past 24:00 on the shift's day
+const minutesOfRecord = (record: FingerprintRecord): number =>
+  toMinutes(record.Time) + (record.dayOffset ?? 0) * 24 * 60;
+
 const minutesToHours = (minutes: number): number => {
   return minutes / 60;
 };
@@ -295,6 +300,7 @@ const getCurrentMinutes = (timezone: string = DEFAULT_TIMEZONE): number => {
       timeZone: timezone,
       hour: "2-digit",
       minute: "2-digit",
+      second: "2-digit",
       hour12: false,
     });
 
@@ -306,11 +312,16 @@ const getCurrentMinutes = (timezone: string = DEFAULT_TIMEZONE): number => {
       parts.find((part) => part.type === "minute")?.value ?? 0,
     );
 
-    return hour * 60 + minute;
+    const second = Number(
+      parts.find((part) => part.type === "second")?.value ?? 0,
+    );
+
+    // seconds are kept so the live work timer can count them
+    return hour * 60 + minute + second / 60;
   } catch {
     const now = new Date();
 
-    return now.getHours() * 60 + now.getMinutes();
+    return now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
   }
 };
 
@@ -421,7 +432,7 @@ const calendarRuleMatchesDate = (date: string, rule: CalendarRule): boolean => {
   }
 };
 
-const getDayOffCalendarRule = (
+export const getDayOffCalendarRule = (
   date: string,
   group: GroupSettings,
 ): CalendarRule | undefined => {
@@ -476,6 +487,32 @@ const getFixedEndTime = (group: GroupSettings): string => {
   return group.fixedAttendance?.endTime || DEFAULT_FIXED_END;
 };
 
+// A night shift ends on the next day
+const isNightShift = (group: GroupSettings): boolean =>
+  group.attendanceType === "fixed" &&
+  toMinutes(getFixedEndTime(group)) < toMinutes(getFixedStartTime(group));
+
+// The break on the shift's own clock (past 24:00 for the part after midnight)
+const getBreakWindow = (
+  group: GroupSettings,
+): { from: number; to: number } | null => {
+  const { breakFrom, breakTo } = group.fixedAttendance ?? {};
+
+  if (!breakFrom || !breakTo) {
+    return null;
+  }
+
+  let from = toMinutes(breakFrom);
+  let to = toMinutes(breakTo);
+
+  if (isNightShift(group)) {
+    if (from < toMinutes(getFixedStartTime(group))) from += 24 * 60;
+    while (to < from) to += 24 * 60;
+  }
+
+  return to > from ? { from, to } : null;
+};
+
 const getLateGraceMinutes = (group: GroupSettings): number => {
   return Math.max(0, group.fixedAttendance?.earlyIn ?? 0);
 };
@@ -491,18 +528,12 @@ const getRequiredHours = (group: GroupSettings): number => {
 
       const end = toMinutes(getFixedEndTime(group));
 
-      let minutes = end - start;
+      let minutes = end - start + (isNightShift(group) ? 24 * 60 : 0);
 
-      const breakFrom = group.fixedAttendance?.breakFrom;
+      const breakWindow = getBreakWindow(group);
 
-      const breakTo = group.fixedAttendance?.breakTo;
-
-      if (breakFrom && breakTo) {
-        const breakMinutes = toMinutes(breakTo) - toMinutes(breakFrom);
-
-        if (breakMinutes > 0) {
-          minutes -= breakMinutes;
-        }
+      if (breakWindow) {
+        minutes -= breakWindow.to - breakWindow.from;
       }
 
       return Math.max(0, minutes / 60);
@@ -537,6 +568,29 @@ const calculateOverlapMinutes = (
 };
 
 /* =========================================================
+   Open Session
+========================================================= */
+
+// Where a session with no check-out yet should end. After 16 hours the
+// check-out counts as forgotten, and the session adds no hours (like payroll).
+const getOpenSessionEnd = (
+  date: string,
+  openCheckIn: number,
+  group: GroupSettings,
+): number | null => {
+  const timezone = group.locationId?.timezone || DEFAULT_TIMEZONE;
+
+  const today = getTodayDate(timezone);
+
+  const daysAgo = (Date.parse(today) - Date.parse(date)) / 86400000;
+
+  const now = daysAgo * 24 * 60 + getCurrentMinutes(timezone);
+
+  // Still running, including a night shift that started yesterday
+  return now >= openCheckIn && now - openCheckIn <= 16 * 60 ? now : null;
+};
+
+/* =========================================================
    Worked Minutes
 ========================================================= */
 
@@ -550,12 +604,8 @@ const calculateWorkedMinutes = (
   }
 
   const sortedRecords = [...records].sort(
-    (a, b) => toMinutes(a.Time) - toMinutes(b.Time),
+    (a, b) => minutesOfRecord(a) - minutesOfRecord(b),
   );
-
-  const timezone = group.locationId?.timezone || DEFAULT_TIMEZONE;
-
-  const today = getTodayDate(timezone);
 
   let workedMinutes = 0;
 
@@ -565,7 +615,7 @@ const calculateWorkedMinutes = (
    * Calculate check-in / check-out sessions.
    */
   for (const record of sortedRecords) {
-    const recordMinutes = toMinutes(record.Time);
+    const recordMinutes = minutesOfRecord(record);
 
     if (record.type === "Check-in") {
       if (openCheckIn === null) {
@@ -590,13 +640,7 @@ const calculateWorkedMinutes = (
    * Open session.
    */
   if (openCheckIn !== null) {
-    let endMinutes: number | null = null;
-
-    if (date === today) {
-      endMinutes = getCurrentMinutes(timezone);
-    } else if (group.attendanceType === "fixed") {
-      endMinutes = toMinutes(getFixedEndTime(group));
-    }
+    const endMinutes = getOpenSessionEnd(date, openCheckIn, group);
 
     if (endMinutes !== null && endMinutes > openCheckIn) {
       workedMinutes += endMinutes - openCheckIn;
@@ -607,77 +651,66 @@ const calculateWorkedMinutes = (
    * Remove fixed break from actual
    * worked time.
    */
-  if (
-    group.attendanceType === "fixed" &&
-    group.fixedAttendance?.breakFrom &&
-    group.fixedAttendance?.breakTo
-  ) {
-    const breakFrom = toMinutes(group.fixedAttendance.breakFrom);
+  const breakWindow =
+    group.attendanceType === "fixed" ? getBreakWindow(group) : null;
 
-    const breakTo = toMinutes(group.fixedAttendance.breakTo);
+  if (breakWindow) {
+    const { from: breakFrom, to: breakTo } = breakWindow;
 
-    if (breakTo > breakFrom) {
-      let correctedMinutes = 0;
+    let correctedMinutes = 0;
 
-      let sessionStart: number | null = null;
+    let sessionStart: number | null = null;
 
-      for (const record of sortedRecords) {
-        const time = toMinutes(record.Time);
+    for (const record of sortedRecords) {
+      const time = minutesOfRecord(record);
 
-        if (record.type === "Check-in") {
-          if (sessionStart === null) {
-            sessionStart = time;
-          }
-
-          continue;
+      if (record.type === "Check-in") {
+        if (sessionStart === null) {
+          sessionStart = time;
         }
 
-        if (record.type === "Check-out" && sessionStart !== null) {
-          if (time > sessionStart) {
-            const sessionMinutes = time - sessionStart;
-
-            const breakOverlap = calculateOverlapMinutes(
-              sessionStart,
-              time,
-              breakFrom,
-              breakTo,
-            );
-
-            correctedMinutes += Math.max(0, sessionMinutes - breakOverlap);
-          }
-
-          sessionStart = null;
-        }
+        continue;
       }
 
-      /*
-       * Still-open session.
-       */
-      if (sessionStart !== null) {
-        let sessionEnd: number | null = null;
-
-        if (date === today) {
-          sessionEnd = getCurrentMinutes(timezone);
-        } else if (group.attendanceType === "fixed") {
-          sessionEnd = toMinutes(getFixedEndTime(group));
-        }
-
-        if (sessionEnd !== null && sessionEnd > sessionStart) {
-          const sessionMinutes = sessionEnd - sessionStart;
+      if (record.type === "Check-out" && sessionStart !== null) {
+        if (time > sessionStart) {
+          const sessionMinutes = time - sessionStart;
 
           const breakOverlap = calculateOverlapMinutes(
             sessionStart,
-            sessionEnd,
+            time,
             breakFrom,
             breakTo,
           );
 
           correctedMinutes += Math.max(0, sessionMinutes - breakOverlap);
         }
-      }
 
-      workedMinutes = Math.max(0, correctedMinutes);
+        sessionStart = null;
+      }
     }
+
+    /*
+     * Still-open session.
+     */
+    if (sessionStart !== null) {
+      const sessionEnd = getOpenSessionEnd(date, sessionStart, group);
+
+      if (sessionEnd !== null && sessionEnd > sessionStart) {
+        const sessionMinutes = sessionEnd - sessionStart;
+
+        const breakOverlap = calculateOverlapMinutes(
+          sessionStart,
+          sessionEnd,
+          breakFrom,
+          breakTo,
+        );
+
+        correctedMinutes += Math.max(0, sessionMinutes - breakOverlap);
+      }
+    }
+
+    workedMinutes = Math.max(0, correctedMinutes);
   }
 
   return workedMinutes;
@@ -688,13 +721,13 @@ const calculateWorkedMinutes = (
 ========================================================= */
 
 const calculateLate = (
-  firstCheckInTime: string | undefined,
+  checkInMinutes: number | undefined,
   group: GroupSettings,
 ): {
   late: boolean;
   lateMinutes: number;
 } => {
-  if (group.attendanceType !== "fixed" || !firstCheckInTime) {
+  if (group.attendanceType !== "fixed" || checkInMinutes === undefined) {
     return {
       late: false,
       lateMinutes: 0,
@@ -702,8 +735,6 @@ const calculateLate = (
   }
 
   const startMinutes = toMinutes(getFixedStartTime(group));
-
-  const checkInMinutes = toMinutes(firstCheckInTime);
 
   const gracePeriod = getLateGraceMinutes(group);
 
@@ -737,7 +768,7 @@ const processDailyRecords = (
   group: GroupSettings,
 ): DailyAttendance => {
   const sortedRecords = [...records].sort(
-    (a, b) => toMinutes(a.Time) - toMinutes(b.Time),
+    (a, b) => minutesOfRecord(a) - minutesOfRecord(b),
   );
 
   const workingDay = isWorkingDay(date, group);
@@ -841,7 +872,10 @@ const processDailyRecords = (
    */
   const isAbsent = !hasCheckIn;
 
-  const lateResult = calculateLate(firstCheckIn?.Time, group);
+  const lateResult = calculateLate(
+    firstCheckIn && minutesOfRecord(firstCheckIn),
+    group,
+  );
 
   const hoursCompleted =
     requiredHours <= 0 ? isWorked : workedHours >= requiredHours;
@@ -910,6 +944,7 @@ const calculate = (
   period: Period,
   group: GroupSettings,
   records: FingerprintRecord[],
+  leaves: { from: string; to: string }[] = [],
 ): AttendanceSummary | null => {
   if (!group) {
     return null;
@@ -953,13 +988,18 @@ const calculate = (
    * This is important for Absent Days
    * and Extra Worked Days.
    */
-  const dailyDetails = allDates.map((date) =>
-    processDailyRecords(date, recordsByDate.get(date) ?? [], group),
-  );
-
   const timezone = group.locationId?.timezone || DEFAULT_TIMEZONE;
 
   const today = getTodayDate(timezone);
+
+  const dailyDetails = allDates.map((date) => {
+    const day = processDailyRecords(date, recordsByDate.get(date) ?? [], group);
+
+    // Today is not over yet, and approved leave is not an absence.
+    const excused = date >= today || leaves.some((leave) => date >= leave.from && date <= leave.to);
+
+    return excused ? { ...day, isAbsent: false } : day;
+  });
 
   /*
    * Only working days that have

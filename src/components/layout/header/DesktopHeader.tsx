@@ -1,40 +1,30 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useSlidingPill } from "@/hooks/useSlidingPill";
+import { Link, useLocation } from "react-router-dom";
+import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { useTopbar } from "@/hooks/Topbar/useTopbar";
 import NotificationsDropdown from "@/components/NotificationsDropdown";
 import logo from "../../../../public/logo.png";
 
-import {
-  CalendarDays,
-  Clock3,
-  FileText,
-  HandCoins,
-  Home,
-  User,
-  LogOut,
-  LayoutDashboard,
-  FolderKanban, // ← جديد
-} from "lucide-react";
+import { SignOutIcon } from "@/components/icons";
+import { isPathActive, NAV_ITEMS } from "@/config/navigation";
+import LanguageToggle from "@/components/LanguageToggle";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const DesktopHeader = () => {
   const {
     t,
+    i18n,
     user,
     userName,
-    userEmail,
-    userInitials,
-    userSubtitle,
-    isActive,
     handleLogout,
   } = useTopbar();
+  const { pathname } = useLocation();
+  const activeItem = NAV_ITEMS.find((item) => isPathActive(pathname, item));
+  const pill = useSlidingPill(activeItem?.to);
 
-  const isWorkspaceOwner = user?.isWorkspaceOwner || false;
-
-  const [profileOpen, setProfileOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
 
-  const profileRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -42,7 +32,6 @@ const DesktopHeader = () => {
       const target = event.target as Node;
 
       if (headerRef.current && !headerRef.current.contains(target)) {
-        setProfileOpen(false);
         setNotificationOpen(false);
       }
     };
@@ -54,159 +43,85 @@ const DesktopHeader = () => {
     };
   }, []);
 
-  const navItems = [
-    { label: t("navigation.home"), to: "/", icon: Home },
-    { label: t("navigation.attendance"), to: "/attendance", icon: Clock3 },
-    { label: t("navigation.leave"), to: "/leaves/Leaves", icon: CalendarDays },
-    {
-      label: t("navigation.overtime"),
-      to: "/overtime/my-overtime-requests",
-      icon: FileText,
-    },
-    {
-      label: t("navigation.advance"),
-      to: "/advance/my-advance-requests",
-      icon: HandCoins,
-    },
-    {
-      label: t("navigation.tasks"),
-      to: "/tasks",
-      icon: User,
-    },
-
-    // ← جديد: Projects
-    {
-      label: t("navigation.projects"),
-      to: "/projects",
-      icon: FolderKanban,
-    },
-  ];
-
   return (
     <>
-      <header
-        ref={headerRef}
-        className="fixed left-0 right-0 top-0 z-50 hidden h-16 border-b border-slate-200 bg-white/95 backdrop-blur-xl md:flex"
-      >
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <header ref={headerRef} className="fixed inset-x-0 top-0 z-50 hidden bg-background/55 px-4 py-4 backdrop-blur-2xl sm:px-6 md:flex md:px-8 xl:px-10">
+        <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-3">
           {/* BRAND */}
-          <Link to="/" className="flex shrink-0 items-center gap-2.5">
-            <img
-              src={logo}
-              alt="SmartHR"
-              className="h-9 w-9 rounded-lg object-contain ring-1 ring-slate-200/50"
-            />
-            <div className="hidden lg:block">
-              <p className="text-sm font-bold text-blue-700 leading-tight">
-                SmartHR
-              </p>
-              <p className="max-w-[160px] truncate text-[10px] text-slate-500 leading-tight">
-                Empoyee Portal
-              </p>
-            </div>
+          <Link to="/" className="flex h-14 shrink-0 items-center gap-3 lg:pe-4">
+            <img src={logo} alt="SmartHR" className="h-10 w-10 rounded-full object-contain" />
+            <span className="hidden text-title font-semibold tracking-[-0.03em] text-foreground lg:inline">SmartHR</span>
           </Link>
 
           {/* NAVIGATION */}
-          <nav className="flex items-center justify-center gap-1 lg:gap-2">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const active = isActive(item.to);
+          <nav ref={pill.box as any} className="relative flex items-center gap-1 rounded-full bg-white/60 p-1.5">
+            {pill.indicator}
+            {NAV_ITEMS.map((item) => {
+              const active = isPathActive(pathname, item);
 
               return (
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-all duration-200 lg:px-4
-                  ${
-                    active
-                      ? "bg-blue-50 text-blue-700 ring-1 ring-blue-100/50"
-                      : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
-                  }
-                `}
+                  ref={pill.setItem(item.to)}
+                  className={`relative flex h-12 items-center rounded-full px-4 text-body font-medium transition lg:px-7 ${
+                    active ? "text-primary-foreground" : "text-foreground hover:bg-white"
+                  }`}
                 >
-                  <Icon className="h-4 w-4 shrink-0 " />
-                  <span className="hidden lg:inline ">{item.label}</span>
+                  {t(item.labelKey)}
                 </Link>
               );
             })}
           </nav>
 
           {/* ACTIONS */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <ThemeToggle className="h-[52px] w-[52px]" />
+            <LanguageToggle
+              className="icon-btn h-[52px] w-[52px] justify-center border-slate-300/70 bg-transparent lg:w-auto lg:px-6 hover:bg-white"
+              labelClassName="hidden lg:inline"
+            />
             <NotificationsDropdown
               open={notificationOpen}
               onOpenChange={(value) => {
                 setNotificationOpen(value);
                 if (value) {
-                  setProfileOpen(false);
-                }
+                          }
               }}
             />
 
-            {/* PROFILE */}
-            <div ref={profileRef} className="relative">
-              <button
-                onClick={() => {
-                  setProfileOpen((prev) => !prev);
-                  setNotificationOpen(false);
-                }}
-                className="flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-slate-100"
-              >
-                <Avatar className="h-10 w-10">
-                  <AvatarImage src="" />
-                  <AvatarFallback className="bg-blue-50 font-bold text-blue-700">
-                    {userInitials}
-                  </AvatarFallback>
-                </Avatar>
-              </button>
+            {/* SIGN OUT: one tap, no menu */}
+            <button
+              type="button"
+              onClick={handleLogout}
+              title={t("navigation.signOut")}
+              aria-label={t("navigation.signOut")}
+              className="icon-btn h-[52px] w-[52px] hover:text-destructive"
+            >
+              <SignOutIcon className="rtl:-scale-x-100" />
+            </button>
 
-              {profileOpen && (
-                <div className="absolute right-0 mt-3 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_20px_50px_rgba(15,23,42,0.12)]">
-                  <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-4">
-                    <Avatar className="h-12 w-12">
-                      <AvatarImage src="" />
-                      <AvatarFallback className="bg-blue-50 text-sm font-bold text-blue-700">
-                        {userInitials}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-slate-900">
-                        {userName}
-                      </p>
-                      <p className="truncate text-xs text-slate-500">
-                        {userEmail}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="p-2">
-                    <Link
-                      to="/profile"
-                      onClick={() => setProfileOpen(false)}
-                      className="flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-                    >
-                      <User className="h-4 w-4 text-slate-500" />
-                      {t("navigation.myProfile")}
-                    </Link>
-                    <button
-                      onClick={() => {
-                        setProfileOpen(false);
-                        handleLogout();
-                      }}
-                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50"
-                    >
-                      <LogOut className="h-4 w-4" />
-                      {t("navigation.signOut")}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
+            {/* PROFILE: the whole pill opens My profile; name and today's date live here */}
+            <Link
+              to="/profile"
+              title={t("navigation.myProfile")}
+              className={`flex h-[52px] items-center gap-3 rounded-full border border-slate-300/70 ps-0 transition hover:border-transparent hover:bg-white xl:pe-6 ${
+                pathname.startsWith("/profile") ? "ring-2 ring-foreground" : ""
+              }`}
+            >
+              <PersonAvatar name={userName} image={user?.profileImage} className="h-[52px] w-[52px] ring-2 ring-white" />
+              <span className="hidden min-w-0 text-start xl:block">
+                <span className="block max-w-[150px] truncate text-label font-semibold leading-tight text-foreground">{userName}</span>
+                <span className="block text-caption leading-tight text-muted-foreground">
+                  {new Date().toLocaleDateString(i18n.language, { weekday: "short", day: "numeric", month: "short" })}
+                </span>
+              </span>
+            </Link>
           </div>
         </div>
       </header>
 
-      <div className="h-16 md:block" />
+      <div className="h-[92px]" />
     </>
   );
 };

@@ -14,21 +14,21 @@ export type NotificationEntity = {
 export const getNotificationRoute = (
   entity: NotificationEntity | null | undefined,
 ): string | null => {
-  if (!entity?.model || !entity?.id) return null;
+  if (!entity?.model) return null;
+
+  // Older task notifications carry taskId only
+  const id =
+    entity.id ||
+    (entity.model === "Task" || entity.model === "SubTask"
+      ? entity.taskId
+      : undefined);
+  if (!id) return null;
 
   // =========================
   // HR MODELS
   // =========================
-  if (entity.model === "LeaveRequest") {
-    return `/leaves/Leaves?highlight=${entity.id}`;
-  }
-
-  if (entity.model === "OvertimeRequest") {
-    return `/overtime/my-overtime-requests?highlight=${entity.id}`;
-  }
-
-  if (entity.model === "AdvanceRequest") {
-    return `/advance/my-advance-requests?highlight=${entity.id}`;
+  if (["LeaveRequest", "OvertimeRequest", "AdvanceRequest"].includes(entity.model)) {
+    return `/requests?highlight=${id}`;
   }
 
   // =========================
@@ -38,7 +38,7 @@ export const getNotificationRoute = (
 
   if (entity.model === "Workspace") {
     params.set("type", "workspace");
-    params.set("workspaceId", entity.id);
+    params.set("workspaceId", id);
   } else if (entity.model === "Folder") {
     params.set("type", "folder");
     if (entity.workspaceId) params.set("workspaceId", entity.workspaceId);
@@ -50,14 +50,14 @@ export const getNotificationRoute = (
     if (entity.listId) params.set("listId", entity.listId);
   } else if (entity.model === "Task") {
     params.set("type", "task");
-    params.set("taskId", entity.taskId || entity.id);
+    params.set("taskId", entity.taskId || id);
     if (entity.listId) params.set("listId", entity.listId);
     if (entity.folderId) params.set("folderId", entity.folderId);
     if (entity.workspaceId) params.set("workspaceId", entity.workspaceId);
   } else if (entity.model === "SubTask") {
     params.set("type", "subtask");
-    params.set("taskId", entity.taskId || entity.id);
-    params.set("subTaskId", entity.subTaskId || entity.id);
+    params.set("taskId", entity.taskId || id);
+    params.set("subTaskId", entity.subTaskId || id);
     if (entity.listId) params.set("listId", entity.listId);
     if (entity.folderId) params.set("folderId", entity.folderId);
     if (entity.workspaceId) params.set("workspaceId", entity.workspaceId);

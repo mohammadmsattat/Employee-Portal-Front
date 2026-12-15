@@ -1,3 +1,5 @@
+import i18n from "i18next";
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
@@ -14,7 +16,7 @@ import {
   ListChecks,
   CheckCircle2,
   TrendingUp,
-} from "lucide-react";
+} from "@/components/icons";
 
 import PortalCard from "@/components/portal/PortalCard";
 
@@ -41,18 +43,19 @@ import type {
 // CONSTANTS
 // ======================================================
 
-const tr = (_key: string, en: string, _ar: string) => en;
+const tr = (key: string, en: string, ar: string) =>
+  i18n.t(key, { defaultValue: i18n.language?.startsWith("ar") ? ar : en });
 
 const button =
-  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full bg-white px-4 py-2 text-label font-semibold text-slate-600 hover:bg-white/70 hover:text-primary disabled:cursor-not-allowed disabled:opacity-50";
 
-const tableClass = "w-full border-collapse text-start text-xs";
+const tableClass = "w-full border-collapse text-start text-label";
 
 const thClass =
-  "whitespace-nowrap border-b border-slate-200 bg-slate-50 px-3 py-3 text-start font-semibold text-slate-500";
+  "whitespace-nowrap border-b border-slate-200/70 px-3 py-2.5 text-start text-caption font-semibold text-slate-500";
 
 const tdClass =
-  "border-b border-slate-100 px-3 py-3 text-start align-middle text-slate-700";
+  "border-b border-slate-200/50 px-3 py-3 text-start align-middle text-slate-700";
 
 const queryOptions = {
   refetchOnMountOrArgChange: true,
@@ -66,14 +69,14 @@ const queryOptions = {
 
 const numberText = (value?: number | null) =>
   typeof value === "number" && Number.isFinite(value)
-    ? value.toLocaleString("en", {
+    ? value.toLocaleString(i18n.language, {
         maximumFractionDigits: 2,
       })
     : "—";
 
 const days = (value?: number | null) =>
   typeof value === "number" && Number.isFinite(value)
-    ? `${numberText(value)} d`
+    ? i18n.t("monitoring.daysShort", { n: numberText(value) })
     : "—";
 
 const percent = (value?: number | null) =>
@@ -81,7 +84,7 @@ const percent = (value?: number | null) =>
     ? `${numberText(value)}%`
     : "—";
 
-const date = (value?: string | null) => stageDate(value, "en");
+const date = (value?: string | null) => stageDate(value, i18n.language);
 
 const timestamp = (value?: string | null) => {
   if (!value) return "—";
@@ -92,7 +95,7 @@ const timestamp = (value?: string | null) => {
     return "—";
   }
 
-  return parsed.toLocaleString("en", {
+  return parsed.toLocaleString(i18n.language, {
     timeZone: "UTC",
     dateStyle: "medium",
     timeStyle: "short",
@@ -102,13 +105,13 @@ const timestamp = (value?: string | null) => {
 const sourceLabel = (source?: string) => {
   switch (source) {
     case "stored":
-      return "Stored";
+      return i18n.t("monitoring.stored");
     case "activity_log":
-      return "Activity log";
+      return i18n.t("monitoring.activityLog");
     case "estimated":
-      return "Estimated";
+      return i18n.t("monitoring.estimated");
     default:
-      return "Unavailable";
+      return i18n.t("monitoring.unavailable");
   }
 };
 
@@ -124,48 +127,48 @@ const TIME_STATUS: Record<
   }
 > = {
   within_deadline: {
-    label: "Within deadline",
-    classes: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    label: "monitoring.withinDeadline",
+    classes: "border-transparent bg-emerald-50 text-emerald-700",
   },
 
   due_today: {
-    label: "Due today",
-    classes: "border-amber-200 bg-amber-50 text-amber-700",
+    label: "monitoring.dueToday",
+    classes: "border-transparent bg-amber-50 text-amber-700",
   },
 
   overdue: {
-    label: "Overdue",
-    classes: "border-rose-200 bg-rose-50 text-rose-700",
+    label: "monitoring.overdue",
+    classes: "border-transparent bg-rose-50 text-rose-700",
   },
 
   completed_on_time: {
-    label: "Completed on time",
-    classes: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    label: "monitoring.completedOnTime",
+    classes: "border-transparent bg-emerald-50 text-emerald-700",
   },
 
   completed_late: {
-    label: "Completed late",
-    classes: "border-amber-200 bg-amber-50 text-amber-700",
+    label: "monitoring.completedLate",
+    classes: "border-transparent bg-amber-50 text-amber-700",
   },
 
   completed_unknown: {
-    label: "Completion date unknown",
-    classes: "border-slate-200 bg-slate-50 text-slate-600",
+    label: "monitoring.completionDateUnknown",
+    classes: "border-transparent bg-slate-50 text-slate-600",
   },
 
   unscheduled: {
-    label: "Unscheduled",
-    classes: "border-slate-200 bg-slate-50 text-slate-600",
+    label: "monitoring.unscheduled",
+    classes: "border-transparent bg-slate-50 text-slate-600",
   },
 
   unknown: {
-    label: "Unknown",
-    classes: "border-slate-200 bg-slate-50 text-slate-600",
+    label: "monitoring.unknown",
+    classes: "border-transparent bg-slate-50 text-slate-600",
   },
 
   excluded: {
-    label: "Excluded",
-    classes: "border-slate-200 bg-slate-50 text-slate-500",
+    label: "monitoring.excluded",
+    classes: "border-transparent bg-slate-50 text-slate-500",
   },
 };
 
@@ -174,22 +177,23 @@ const TIME_STATUS: Record<
 // ======================================================
 
 function TimeBadge({ status }: { status: ExecutionStatus }) {
+  const { t } = useTranslation();
   const config = TIME_STATUS[status] || TIME_STATUS.unknown;
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[10px] font-medium leading-5 ${config.classes}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-caption font-medium leading-5 ${config.classes}`}
     >
       <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
 
-      {config.label}
+      {t(config.label)}
     </span>
   );
 }
 
 function Heading({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-800">
+    <h3 className="flex min-w-0 items-center gap-2 text-body font-semibold text-slate-800">
       <span className="shrink-0 text-blue-600">{icon}</span>
 
       {children}
@@ -207,11 +211,11 @@ function Metric({
   danger?: boolean;
 }) {
   return (
-    <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-3">
-      <div className="text-[11px] leading-5 text-slate-500">{label}</div>
+    <div className="min-w-0 rounded-2xl bg-white p-3">
+      <div className="text-caption leading-5 text-slate-500">{label}</div>
 
       <div
-        className={`mt-1 break-words text-base font-semibold tabular-nums ${
+        className={`mt-1 break-words text-section font-semibold tabular-nums ${
           danger ? "text-rose-600" : "text-slate-800"
         }`}
       >
@@ -224,9 +228,9 @@ function Metric({
 function Field({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-3 border-b border-slate-100 py-2 last:border-b-0">
-      <dt className="text-xs text-slate-500">{label}</dt>
+      <dt className="text-label text-slate-500">{label}</dt>
 
-      <dd className="min-w-0 break-words text-end text-xs font-medium text-slate-800">
+      <dd className="min-w-0 break-words text-end text-label font-medium text-slate-800">
         {value ?? "—"}
       </dd>
     </div>
@@ -234,11 +238,12 @@ function Field({ label, value }: { label: string; value: ReactNode }) {
 }
 
 function LoadingState() {
+  const { t } = useTranslation();
   return (
-    <PortalCard>
-      <div className="flex min-h-32 items-center justify-center gap-2 p-4 text-xs text-slate-500">
+    <PortalCard className="rounded-[28px] border-0 bg-white/60 shadow-none">
+      <div className="flex min-h-32 items-center justify-center gap-2 p-4 text-label text-slate-500">
         <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
-        Loading monitoring data...
+        {t("monitoring.loadingMonitoringData")}
       </div>
     </PortalCard>
   );
@@ -246,31 +251,32 @@ function LoadingState() {
 
 function EmptyState({ message }: { message: string }) {
   return (
-    <div className="flex min-h-24 items-center justify-center rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
+    <div className="flex min-h-24 items-center justify-center rounded-2xl border border-dashed border-white/90 bg-white/40 p-4 text-center text-label text-slate-500">
       {message}
     </div>
   );
 }
 
 function ErrorState({ error, retry }: { error: unknown; retry: () => void }) {
+  const { t } = useTranslation();
   return (
-    <PortalCard>
+    <PortalCard className="rounded-[28px] border-0 bg-white/60 shadow-none">
       <div className="flex flex-wrap items-center gap-3 p-4">
         <AlertCircle className="h-5 w-5 shrink-0 text-rose-500" />
 
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-semibold text-slate-800">
-            Unable to load monitoring data
+          <div className="text-label font-semibold text-slate-800">
+            {t("monitoring.unableToLoadMonitoring")}
           </div>
 
-          <p className="mt-1 break-words text-xs text-slate-500">
+          <p className="mt-1 break-words text-label text-slate-500">
             {getApiErrorMessage(error)}
           </p>
         </div>
 
         <button type="button" className={button} onClick={retry}>
           <RefreshCw className="h-3.5 w-3.5" />
-          Retry
+          {t("monitoring.retry")}
         </button>
       </div>
     </PortalCard>
@@ -282,18 +288,17 @@ function ErrorState({ error, retry }: { error: unknown; retry: () => void }) {
 // ======================================================
 
 function ScopeInfo({ scope }: { scope: ExecutionScope }) {
+  const { t } = useTranslation();
   if (scope.taskDataScope === "all_stage_lists") {
     return null;
   }
 
   return (
-    <div className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-5 text-slate-600">
+    <div className="flex items-start gap-2 rounded-2xl bg-white/70 p-3 text-label leading-5 text-slate-600">
       <Layers3 className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
 
       <span>
-        Task statistics cover {scope.visibleStagesCount} of{" "}
-        {scope.totalStagesCount} project stages. Only accessible task lists are
-        included.
+        {t("monitoring.scope", { visible: scope.visibleStagesCount, total: scope.totalStagesCount })}
       </span>
     </div>
   );
@@ -316,15 +321,16 @@ function Pagination({
   disabled?: boolean;
   onChange: (page: number) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-      <span className="text-xs text-slate-500">{totalItems} results</span>
+      <span className="text-label text-slate-500">{t("monitoring.results", { count: totalItems })}</span>
 
       {totalPages > 1 && (
         <div className="flex items-center gap-2">
           <button
             type="button"
-            aria-label="Previous page"
+            aria-label={t("monitoring.previousPage")}
             className={button}
             disabled={disabled || page <= 1}
             onClick={() => onChange(page - 1)}
@@ -332,13 +338,13 @@ function Pagination({
             <ChevronLeft className="h-4 w-4" />
           </button>
 
-          <span className="text-xs tabular-nums text-slate-600">
+          <span className="text-label tabular-nums text-slate-600">
             {page} / {totalPages}
           </span>
 
           <button
             type="button"
-            aria-label="Next page"
+            aria-label={t("monitoring.nextPage")}
             className={button}
             disabled={disabled || page >= totalPages}
             onClick={() => onChange(page + 1)}
@@ -356,57 +362,58 @@ function Pagination({
 // ======================================================
 
 function TimeDetails({ time }: { time: ExecutionTime }) {
+  const { t } = useTranslation();
   return (
     <div className="grid min-w-0 gap-x-6 md:grid-cols-2">
       <dl>
-        <Field label="Planned start" value={date(time.plannedStartDate)} />
+        <Field label={t("monitoring.plannedStart")} value={date(time.plannedStartDate)} />
 
-        <Field label="Actual start" value={date(time.actualStartDate)} />
+        <Field label={t("monitoring.actualStart")} value={date(time.actualStartDate)} />
 
         <Field
-          label="Start source"
+          label={t("monitoring.startSource")}
           value={sourceLabel(time.dateSources.actualStartDate)}
         />
 
-        <Field label="Deadline" value={date(time.effectiveDueDate)} />
+        <Field label={t("monitoring.deadline")} value={date(time.effectiveDueDate)} />
 
         <Field
-          label="Deadline source"
+          label={t("monitoring.deadlineSource")}
           value={sourceLabel(time.dateSources.effectiveDueDate)}
         />
 
-        <Field label="Completed at" value={date(time.completedAt)} />
+        <Field label={t("monitoring.completedAt")} value={date(time.completedAt)} />
 
         <Field
-          label="Completion source"
+          label={t("monitoring.completionSource")}
           value={sourceLabel(time.dateSources.completedAt)}
         />
       </dl>
 
       <dl>
         <Field
-          label="Planned duration"
+          label={t("monitoring.plannedDuration")}
           value={days(time.plannedDurationDays)}
         />
 
-        <Field label="Actual duration" value={days(time.actualDurationDays)} />
+        <Field label={t("monitoring.actualDuration")} value={days(time.actualDurationDays)} />
 
         <Field
-          label="Execution elapsed"
+          label={t("monitoring.executionElapsed")}
           value={days(time.elapsedDurationDays)}
         />
 
         <Field
-          label="Schedule elapsed"
+          label={t("monitoring.scheduleElapsed")}
           value={days(time.scheduleElapsedDays)}
         />
 
-        <Field label="Remaining" value={days(time.remainingDays)} />
+        <Field label={t("monitoring.remaining")} value={days(time.remainingDays)} />
 
-        <Field label="Start delay" value={days(time.startDelayDays)} />
+        <Field label={t("monitoring.startDelay")} value={days(time.startDelayDays)} />
 
         <Field
-          label="Overdue"
+          label={t("monitoring.overdue")}
           value={
             <span
               className={(time.overdueDays ?? 0) > 0 ? "text-rose-600" : ""}
@@ -431,63 +438,50 @@ function TaskStatistics({
   title: string;
   stats: ExecutionTaskStatistics | null;
 }) {
+  const { t } = useTranslation();
   return (
-    <div className="min-w-0 space-y-3 rounded-lg border border-slate-200 p-3">
+    <div className="min-w-0 space-y-3 rounded-2xl bg-white p-3">
       <Heading icon={<ListChecks className="h-4 w-4" />}>{title}</Heading>
 
       {!stats ? (
-        <EmptyState message="Statistics unavailable." />
+        <EmptyState message={t("monitoring.statisticsUnavailable")} />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
-            <Metric label="Total" value={stats.totalCount} />
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <Metric label={t("monitoring.total")} value={stats.totalCount} />
 
-            <Metric label="Completed" value={stats.completedCount} />
+            <Metric label={t("monitoring.completed")} value={stats.completedCount} />
 
-            <Metric label="Remaining" value={stats.remainingCount} />
+            <Metric label={t("monitoring.remaining")} value={stats.remainingCount} />
 
             <Metric
-              label="Overdue"
+              label={t("monitoring.overdue")}
               value={stats.overdueCount}
               danger={stats.overdueCount > 0}
             />
-
-            <Metric
-              label="Completed on time"
-              value={stats.completedOnTimeCount}
-            />
-
-            <Metric
-              label="Completed late"
-              value={stats.completedLateCount}
-              danger={stats.completedLateCount > 0}
-            />
           </div>
 
-          <dl>
-            <Field
-              label="Unknown completion timing"
-              value={stats.completedUnknownCount}
-            />
-
-            <Field
-              label="On-time completion"
-              value={percent(stats.onTimeCompletionRate)}
-            />
-
-            <Field
-              label="Average actual duration"
-              value={days(stats.averageActualDurationDays)}
-            />
-
-            <Field label="Average delay" value={days(stats.averageDelayDays)} />
-
-            <Field label="Archived" value={stats.archivedCount} />
-
-            <Field label="Cancelled" value={stats.cancelledCount} />
-
-            <Field label="Excluded" value={stats.excludedCount} />
-          </dl>
+          {(() => {
+            const rows: [string, ReactNode][] = [
+              [t("monitoring.completedOnTime"), stats.completedOnTimeCount],
+              [t("monitoring.completedLate"), stats.completedLateCount],
+              [t("monitoring.unknownCompletionTiming"), stats.completedUnknownCount],
+              [t("monitoring.onTimeCompletion"), stats.onTimeCompletionRate == null ? 0 : percent(stats.onTimeCompletionRate)],
+              [t("monitoring.averageActualDuration"), stats.averageActualDurationDays == null ? 0 : days(stats.averageActualDurationDays)],
+              [t("monitoring.averageDelay"), stats.averageDelayDays == null ? 0 : days(stats.averageDelayDays)],
+              [t("monitoring.archived"), stats.archivedCount],
+              [t("monitoring.cancelled"), stats.cancelledCount],
+              [t("monitoring.excluded"), stats.excludedCount],
+            ];
+            const shown = rows.filter(([, value]) => Boolean(value) && value !== "0 d");
+            return shown.length ? (
+              <dl>
+                {shown.map(([label, value]) => (
+                  <Field key={label} label={label} value={value} />
+                ))}
+              </dl>
+            ) : null;
+          })()}
         </>
       )}
     </div>
@@ -499,6 +493,7 @@ function TaskStatistics({
 // ======================================================
 
 function TaskHistory({ task }: { task: ExecutionTask }) {
+  const { t } = useTranslation();
   const { history } = task;
 
   return (
@@ -507,28 +502,28 @@ function TaskHistory({ task }: { task: ExecutionTask }) {
 
       <dl>
         <Field
-          label="First recorded start"
+          label={t("monitoring.firstRecordedStart")}
           value={timestamp(history.firstStartedAt)}
         />
 
         <Field
-          label="First recorded completion"
+          label={t("monitoring.firstRecordedCompletion")}
           value={timestamp(history.firstCompletedAt)}
         />
 
         <Field
-          label="Last recorded completion"
+          label={t("monitoring.lastRecordedCompletion")}
           value={timestamp(history.lastCompletedAt)}
         />
 
         <Field
-          label="Recorded reopenings"
+          label={t("monitoring.recordedReopenings")}
           value={history.recordedEventsCount ? history.reopenedCount : "—"}
         />
       </dl>
 
       {!history.events.length ? (
-        <EmptyState message="No recorded status changes." />
+        <EmptyState message={t("monitoring.noRecordedStatusChanges")} />
       ) : (
         <div className="space-y-2 border-s border-slate-200 ps-4">
           {history.events.map((event, index) => (
@@ -538,11 +533,11 @@ function TaskHistory({ task }: { task: ExecutionTask }) {
             >
               <span className="absolute -start-[21px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-blue-500" />
 
-              <div className="text-xs font-medium capitalize text-slate-700">
+              <div className="text-label font-medium capitalize text-slate-700">
                 {event.status.replace(/_/g, " ")}
               </div>
 
-              <div className="text-[10px] text-slate-400">
+              <div className="text-caption text-slate-400">
                 {timestamp(event.timestamp)} UTC
               </div>
             </div>
@@ -564,24 +559,25 @@ function TaskRow({
   task: ExecutionTask;
   isSubTask?: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <details
-      className={`group min-w-0 rounded-lg border ${
+      className={`group min-w-0 rounded-2xl ${
         isSubTask
-          ? "border-slate-100 bg-slate-50/60"
-          : "border-slate-200 bg-white"
+          ? "bg-white/50"
+          : "bg-white"
       }`}
     >
       <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3 p-3 [&::-webkit-details-marker]:hidden">
         <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-90" />
 
         <div className="min-w-0 flex-[1_1_170px]">
-          <div className="break-words text-xs font-semibold text-slate-800">
+          <div className="break-words text-label font-semibold text-slate-800">
             {task.title}
           </div>
 
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] capitalize text-slate-500">
-            <span>{isSubTask ? "Subtask" : "Task"}</span>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-caption capitalize text-slate-500">
+            <span>{isSubTask ? t("monitoring.subtask") : t("monitoring.task")}</span>
 
             <span>·</span>
 
@@ -593,26 +589,26 @@ function TaskRow({
 
         <div className="grid min-w-0 flex-[1_1_230px] grid-cols-3 gap-3">
           <div>
-            <div className="text-[10px] text-slate-400">Planned</div>
+            <div className="text-caption text-slate-400">Planned</div>
 
-            <div className="mt-1 text-xs font-semibold tabular-nums text-slate-700">
+            <div className="mt-1 text-label font-semibold tabular-nums text-slate-700">
               {days(task.time.plannedDurationDays)}
             </div>
           </div>
 
           <div>
-            <div className="text-[10px] text-slate-400">Elapsed</div>
+            <div className="text-caption text-slate-400">{t("monitoring.elapsed")}</div>
 
-            <div className="mt-1 text-xs font-semibold tabular-nums text-slate-700">
+            <div className="mt-1 text-label font-semibold tabular-nums text-slate-700">
               {days(task.time.elapsedDurationDays)}
             </div>
           </div>
 
           <div>
-            <div className="text-[10px] text-slate-400">Overdue</div>
+            <div className="text-caption text-slate-400">{t("monitoring.overdue")}</div>
 
             <div
-              className={`mt-1 text-xs font-semibold tabular-nums ${
+              className={`mt-1 text-label font-semibold tabular-nums ${
                 (task.time.overdueDays ?? 0) > 0
                   ? "text-rose-600"
                   : "text-slate-700"
@@ -631,25 +627,25 @@ function TaskRow({
 
         <div className="space-y-2">
           <Heading icon={<Users className="h-4 w-4" />}>
-            Current assignees
+            {t("monitoring.currentAssignees")}
           </Heading>
 
           {!task.assignedEmployees.length ? (
-            <span className="text-xs text-slate-500">
-              No available assignee records
+            <span className="text-label text-slate-500">
+              {t("monitoring.noAvailableAssigneeRecords")}
             </span>
           ) : (
             <div className="flex flex-wrap gap-2">
               {task.assignedEmployees.map((employee) => (
                 <span
                   key={employee._id}
-                  className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700"
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-label text-slate-700"
                 >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-50 text-[10px] font-semibold text-blue-600">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-caption font-semibold text-foreground">
                     {employee.fullName?.slice(0, 1).toUpperCase() || "?"}
                   </span>
 
-                  {employee.fullName || employee.email || "Unknown employee"}
+                  {employee.fullName || employee.email || t("monitoring.unknownEmployee")}
                 </span>
               ))}
             </div>
@@ -685,6 +681,7 @@ function StageMonitoring({
   projectId: string;
   stageId: string;
 }) {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
 
   const query = useGetStageExecutionDetailsQuery(
@@ -712,7 +709,7 @@ function StageMonitoring({
   const { stage, tasks } = data;
 
   return (
-    <PortalCard>
+    <PortalCard className="rounded-[28px] border-0 bg-white/60 shadow-none">
       <div className="min-w-0 space-y-4 p-3 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Heading icon={<Layers3 className="h-4 w-4" />}>{stage.name}</Heading>
@@ -739,61 +736,61 @@ function StageMonitoring({
 
         <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
           <Metric
-            label="Expected duration"
+            label={t("monitoring.expectedDuration")}
             value={days(stage.time.expectedDurationDays)}
           />
 
           <Metric
-            label="Maximum duration"
+            label={t("monitoring.maximumDuration")}
             value={days(stage.time.maxDurationDays)}
           />
 
           <Metric
-            label="Transition gap"
+            label={t("monitoring.transitionGap")}
             value={days(stage.transitionGapDays)}
           />
 
-          <Metric label="Employees" value={numberText(stage.employeesCount)} />
+          <Metric label={t("monitoring.employees")} value={numberText(stage.employeesCount)} />
         </div>
 
         <TimeDetails time={stage.time} />
 
         <dl>
           <Field
-            label="Expected duration exceeded"
+            label={t("monitoring.expectedDurationExceeded")}
             value={
               stage.time.expectedDurationExceeded === null
                 ? "—"
                 : stage.time.expectedDurationExceeded
-                  ? "Yes"
-                  : "No"
+                  ? t("monitoring.yes")
+                  : t("monitoring.no")
             }
           />
 
           <Field
-            label="Maximum duration exceeded"
+            label={t("monitoring.maximumDurationExceeded")}
             value={
               stage.time.maxDurationExceeded === null
                 ? "—"
                 : stage.time.maxDurationExceeded
-                  ? "Yes"
-                  : "No"
+                  ? t("monitoring.yes")
+                  : t("monitoring.no")
             }
           />
         </dl>
 
         <div className="grid min-w-0 gap-3 xl:grid-cols-2">
-          <TaskStatistics title="Tasks" stats={stage.taskStatistics} />
+          <TaskStatistics title={t("monitoring.tasks")} stats={stage.taskStatistics} />
 
-          <TaskStatistics title="Subtasks" stats={stage.subTaskStatistics} />
+          <TaskStatistics title={t("monitoring.subtasks")} stats={stage.subTaskStatistics} />
         </div>
 
         <Heading icon={<ListChecks className="h-4 w-4" />}>
-          Task execution details
+          {t("monitoring.taskExecutionDetails")}
         </Heading>
 
         {!tasks.data.length ? (
-          <EmptyState message="No tasks available on this page." />
+          <EmptyState message={t("monitoring.noTasksAvailableOn")} />
         ) : (
           <div className="space-y-2">
             {tasks.data.map((task) => (
@@ -819,6 +816,7 @@ function StageMonitoring({
 // ======================================================
 
 function EmployeesMonitoring({ projectId }: { projectId: string }) {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
 
   const query = useGetProjectEmployeesExecutionQuery(
@@ -843,11 +841,11 @@ function EmployeesMonitoring({ projectId }: { projectId: string }) {
   }
 
   return (
-    <PortalCard>
+    <PortalCard className="rounded-[28px] border-0 bg-white/60 shadow-none">
       <div className="min-w-0 space-y-4 p-3 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Heading icon={<Users className="h-4 w-4" />}>
-            Employees execution
+            {t("monitoring.employeesExecution")}
           </Heading>
 
           <button
@@ -861,61 +859,60 @@ function EmployeesMonitoring({ projectId }: { projectId: string }) {
                 query.isFetching ? "animate-spin" : ""
               }`}
             />
-            Refresh
+            {t("monitoring.refresh")}
           </button>
         </div>
 
         <ScopeInfo scope={data.scope} />
 
-        <p className="text-xs leading-5 text-slate-500">
-          Statistics are based on current task assignments, not individual
-          responsibility for historical delays.
+        <p className="text-label leading-5 text-slate-500">
+          {t("monitoring.basis")}
         </p>
 
         {!data.employees.data.length ? (
-          <EmptyState message="No accessible employee assignments." />
+          <EmptyState message={t("monitoring.noAccessibleEmployeeAssignments")} />
         ) : (
           <div className="space-y-3">
             {data.employees.data.map((item) => (
               <details
                 key={item.employee._id}
-                className="group min-w-0 rounded-lg border border-slate-200"
+                className="group min-w-0 rounded-2xl bg-white"
               >
                 <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3 p-3 [&::-webkit-details-marker]:hidden">
                   <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-90" />
 
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-sm font-semibold text-blue-600">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-body font-semibold text-foreground">
                     {item.employee.fullName?.slice(0, 1).toUpperCase() || "?"}
                   </span>
 
                   <div className="min-w-0 flex-[1_1_170px]">
-                    <div className="break-words text-xs font-semibold text-slate-800">
-                      {item.employee.fullName || "Unknown employee"}
+                    <div className="break-words text-label font-semibold text-slate-800">
+                      {item.employee.fullName || t("monitoring.unknownEmployee")}
                     </div>
 
-                    <div className="mt-1 text-[10px] text-slate-500">
+                    <div className="mt-1 text-caption text-slate-500">
                       {item.assignedStagesCount} stages
                     </div>
                   </div>
 
                   <div className="grid flex-[1_1_200px] grid-cols-2 gap-3">
                     <div>
-                      <div className="text-[10px] text-slate-500">
-                        Assigned tasks
+                      <div className="text-caption text-slate-500">
+                        {t("monitoring.assignedTasks")}
                       </div>
 
-                      <div className="text-sm font-semibold text-slate-700">
+                      <div className="text-body font-semibold text-slate-700">
                         {item.tasks.totalCount}
                       </div>
                     </div>
 
                     <div>
-                      <div className="text-[10px] text-slate-500">
-                        Overdue tasks
+                      <div className="text-caption text-slate-500">
+                        {t("monitoring.overdueTasks")}
                       </div>
 
                       <div
-                        className={`text-sm font-semibold ${
+                        className={`text-body font-semibold ${
                           item.tasks.overdueCount > 0
                             ? "text-rose-600"
                             : "text-slate-700"
@@ -929,25 +926,25 @@ function EmployeesMonitoring({ projectId }: { projectId: string }) {
 
                 <div className="space-y-3 border-t border-slate-100 p-3">
                   <div className="grid min-w-0 gap-3 xl:grid-cols-2">
-                    <TaskStatistics title="Assigned tasks" stats={item.tasks} />
+                    <TaskStatistics title={t("monitoring.assignedTasks")} stats={item.tasks} />
 
                     <TaskStatistics
-                      title="Assigned subtasks"
+                      title={t("monitoring.assignedSubtasks")}
                       stats={item.subTasks}
                     />
                   </div>
 
                   <Heading icon={<Layers3 className="h-4 w-4" />}>
-                    Assigned stages
+                    {t("monitoring.assignedStages")}
                   </Heading>
 
                   <div className="flex flex-wrap gap-2">
                     {item.stages.map((stage) => (
                       <span
                         key={stage._id}
-                        className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-600"
+                        className="rounded-full bg-white px-3 py-1 text-label text-slate-600"
                       >
-                        {stage.name || "Unnamed stage"}
+                        {stage.name || t("monitoring.unnamedStage")}
                       </span>
                     ))}
                   </div>
@@ -982,113 +979,66 @@ function StagesTable({
   selectedId: string | null;
   onSelect: (stageId: string) => void;
 }) {
+  const { t } = useTranslation();
   if (!stages.length) {
-    return <EmptyState message="No execution stages available." />;
+    return <EmptyState message={t("monitoring.noExecutionStagesAvailable")} />;
   }
 
   return (
-    <div className="min-w-0 overflow-x-auto rounded-lg border border-slate-200">
-      <table className={tableClass}>
-        <thead>
-          <tr>
-            {[
-              "Stage",
-              "Status",
-              "Expected",
-              "Elapsed",
-              "Overdue",
-              "Gap",
-              "Tasks",
-              "Employees",
-              "",
-            ].map((label, index) => (
-              <th key={index} scope="col" className={thClass}>
-                {label}
-              </th>
-            ))}
-          </tr>
-        </thead>
+    <ul className="min-w-0 space-y-2">
+      {stages.map((stage) => {
+        const overdue = (stage.time.overdueDays ?? 0) > 0;
+        const counts = stage.taskStatistics
+          ? `${stage.taskStatistics.completedCount}/${stage.taskStatistics.eligibleCount}`
+          : null;
 
-        <tbody>
-          {stages.map((stage) => (
-            <tr
-              key={stage._id}
-              className={
-                selectedId === stage._id
-                  ? "bg-blue-50/60"
-                  : "hover:bg-slate-50/70"
-              }
+        return (
+          <li key={stage._id}>
+            <button
+              type="button"
+              disabled={!stage.taskAccess}
+              onClick={() => onSelect(stage._id)}
+              className={`flex w-full min-w-0 flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl p-3.5 text-start transition disabled:cursor-default ${
+                selectedId === stage._id ? "bg-white ring-2 ring-brand" : "bg-white/60 hover:bg-white"
+              }`}
             >
-              <td className={tdClass}>
-                <span className="font-semibold text-slate-800">
-                  {String(stage.order).padStart(2, "0")}
-                  {" — "}
+              <span className="min-w-0 flex-[1_1_180px]">
+                <span className="block text-body font-semibold text-slate-800 [overflow-wrap:anywhere]">
+                  <bdi dir="ltr" className="me-2 text-label font-medium tabular-nums text-slate-400">
+                    {String(stage.order).padStart(2, "0")}
+                  </bdi>
                   {stage.name}
                 </span>
-
-                <div className="mt-1 text-[10px] text-slate-500">
+                <span className="mt-0.5 block text-caption text-slate-500">
                   {date(stage.time.effectiveDueDate)}
-
-                  {stage.time.dateSources.effectiveDueDate === "estimated"
-                    ? " (Estimated)"
-                    : ""}
-                </div>
-              </td>
-
-              <td className={tdClass}>
-                <StageBadge status={stage.status} tr={tr} />
-
-                <div className="mt-1">
-                  <TimeBadge status={stage.time.executionStatus} />
-                </div>
-              </td>
-
-              <td className={tdClass}>
-                {days(stage.time.expectedDurationDays)}
-              </td>
-
-              <td className={tdClass}>
-                {days(stage.time.elapsedDurationDays)}
-              </td>
-
-              <td className={tdClass}>
-                <span
-                  className={
-                    (stage.time.overdueDays ?? 0) > 0
-                      ? "font-semibold text-rose-600"
-                      : ""
-                  }
-                >
-                  {days(stage.time.overdueDays)}
+                  {stage.time.dateSources.effectiveDueDate === "estimated" ? " (" + t("monitoring.estimated") + ")" : ""}
                 </span>
-              </td>
+              </span>
 
-              <td className={tdClass}>{days(stage.transitionGapDays)}</td>
+              <span className="flex flex-wrap items-center gap-1.5">
+                <StageBadge status={stage.status} tr={tr} />
+                {stage.time.executionStatus !== "unscheduled" && <TimeBadge status={stage.time.executionStatus} />}
+              </span>
 
-              <td className={tdClass}>
-                {stage.taskStatistics
-                  ? `${stage.taskStatistics.completedCount}/${stage.taskStatistics.eligibleCount}`
-                  : "—"}
-              </td>
+              <span dir="ltr" className="flex items-center gap-4 text-label tabular-nums text-slate-600">
+                {stage.time.elapsedDurationDays != null && (
+                  <span title={t("monitoring.elapsed")}>
+                    {days(stage.time.elapsedDurationDays)}
+                    {stage.time.expectedDurationDays != null && (
+                      <span className="text-slate-400"> / {days(stage.time.expectedDurationDays)}</span>
+                    )}
+                  </span>
+                )}
+                {overdue && <span className="font-semibold text-rose-600">+{days(stage.time.overdueDays)}</span>}
+                {counts && <span title={t("monitoring.tasks")}>{counts}</span>}
+              </span>
 
-              <td className={tdClass}>{numberText(stage.employeesCount)}</td>
-
-              <td className={tdClass}>
-                <button
-                  type="button"
-                  disabled={!stage.taskAccess}
-                  className={button}
-                  onClick={() => onSelect(stage._id)}
-                >
-                  View
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+              {stage.taskAccess && <ChevronRight className="h-4 w-4 shrink-0 text-slate-400 rtl:rotate-180" />}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -1098,10 +1048,19 @@ function StagesTable({
 
 export default function ProjectMonitoring({
   projectId,
+  mode = "stats",
 }: {
   projectId: string;
+  mode?: "stats" | "team";
 }) {
-  const [section, setSection] = useState<"stages" | "employees">("stages");
+  if (mode === "team") return <EmployeesMonitoring projectId={projectId} />;
+
+  return <ProjectStats projectId={projectId} />;
+}
+
+function ProjectStats({ projectId }: { projectId: string }) {
+  const { t } = useTranslation();
+  const section = "stages" as const;
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -1143,16 +1102,16 @@ export default function ProjectMonitoring({
           PROJECT TIME SUMMARY
       ================================================= */}
 
-      <PortalCard>
+      <PortalCard className="rounded-[28px] border-0 bg-white/60 shadow-none">
         <div className="min-w-0 space-y-4 p-3 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
               <Heading icon={<Clock className="h-4 w-4" />}>
-                Project execution monitoring
+                {t("monitoring.projectExecutionMonitoring")}
               </Heading>
 
-              <p className="text-[11px] text-slate-500">
-                Calculated: {timestamp(data.calculatedAt)} UTC
+              <p className="text-caption text-slate-500">
+                {t("monitoring.calculated", { time: timestamp(data.calculatedAt) })}
               </p>
             </div>
 
@@ -1170,69 +1129,56 @@ export default function ProjectMonitoring({
                     query.isFetching ? "animate-spin" : ""
                   }`}
                 />
-                Refresh
+                {t("monitoring.refresh")}
               </button>
             </div>
           </div>
 
           <ScopeInfo scope={scope} />
 
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
-            <Metric
-              label="Planned duration"
-              value={days(time.plannedDurationDays)}
-            />
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+            <Metric label={t("monitoring.plannedDuration")} value={days(time.plannedDurationDays)} />
 
-            <Metric
-              label="Schedule elapsed"
-              value={days(time.scheduleElapsedDays)}
-            />
+            <Metric label={t("monitoring.scheduleElapsed")} value={days(time.scheduleElapsedDays)} />
 
-            <Metric label="Remaining" value={days(time.remainingDays)} />
+            <Metric label={t("monitoring.remaining")} value={days(time.remainingDays)} />
 
-            <Metric
-              label="Overdue"
-              value={days(time.overdueDays)}
-              danger={(time.overdueDays ?? 0) > 0}
-            />
-
-            <Metric
-              label="Completed stages"
-              value={`${summary.stages.completedCount}/${summary.stages.eligibleCount}`}
-            />
-
-            <Metric
-              label="Assigned employees"
-              value={numberText(summary.employeesCount)}
-            />
+            {(time.overdueDays ?? 0) > 0 ? (
+              <Metric label={t("monitoring.overdue")} value={days(time.overdueDays)} danger />
+            ) : (
+              <Metric
+                label={t("monitoring.completedStages")}
+                value={`${summary.stages.completedCount}/${summary.stages.eligibleCount}`}
+              />
+            )}
           </div>
 
           {/* =============================================
               PROGRESS VS TIME CONSUMPTION
           ============================================= */}
 
-          <div className="space-y-4 rounded-lg border border-slate-200 p-3">
+          <div className="space-y-3 rounded-2xl bg-white p-4">
             <Heading icon={<TrendingUp className="h-4 w-4" />}>
-              Progress and time consumption
+              {t("monitoring.progressAndTimeConsumption")}
             </Heading>
 
             {[
               {
-                label: "Project progress",
+                label: t("monitoring.projectProgress"),
                 value: project.progress,
-                color: "bg-blue-600",
+                color: "bg-primary",
               },
               {
-                label: "Time consumption",
+                label: t("monitoring.timeConsumption"),
                 value: time.timeConsumptionPercentage,
                 color: "bg-slate-500",
               },
             ].map((item) => (
               <div key={item.label} className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-slate-500">{item.label}</span>
+                  <span className="text-label text-slate-500">{item.label}</span>
 
-                  <span className="text-xs font-semibold tabular-nums text-slate-800">
+                  <span className="text-label font-semibold tabular-nums text-slate-800">
                     {percent(item.value)}
                   </span>
                 </div>
@@ -1251,17 +1197,16 @@ export default function ProjectMonitoring({
             ))}
 
             <Field
-              label="Schedule variance"
+              label={t("monitoring.scheduleVariance")}
               value={
                 project.scheduleVariance === null
                   ? "—"
-                  : `${numberText(project.scheduleVariance)} pp`
+                  : `${numberText(project.scheduleVariance)} ${i18n.t("monitoring.pp")}`
               }
             />
 
-            <p className="text-[10px] leading-5 text-slate-400">
-              Time consumption is calculated using calendar days. Project
-              progress and time consumption are independent indicators.
+            <p className="text-caption leading-5 text-slate-400">
+              {t("monitoring.calendarNote")}
             </p>
           </div>
 
@@ -1269,11 +1214,11 @@ export default function ProjectMonitoring({
               PROJECT DATES
           ============================================= */}
 
-          <details className="group rounded-lg border border-slate-200 p-3">
-            <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-semibold text-slate-700 [&::-webkit-details-marker]:hidden">
+          <details className="group rounded-2xl bg-white p-3.5">
+            <summary className="flex cursor-pointer list-none items-center gap-2 text-label font-semibold text-slate-700 [&::-webkit-details-marker]:hidden">
               <ChevronRight className="h-4 w-4 text-slate-400 transition-transform group-open:rotate-90" />
               <CalendarDays className="h-4 w-4 text-blue-600" />
-              Project time details
+              {t("monitoring.projectTimeDetails")}
             </summary>
 
             <div className="mt-3 space-y-3">
@@ -1281,11 +1226,11 @@ export default function ProjectMonitoring({
 
               <dl>
                 <Field
-                  label="Actual delivery"
+                  label={t("monitoring.actualDelivery")}
                   value={date(project.actualDeliveryDate)}
                 />
 
-                <Field label="Closed at" value={date(project.closedAt)} />
+                <Field label={t("monitoring.closedAt")} value={date(project.closedAt)} />
               </dl>
             </div>
           </details>
@@ -1296,61 +1241,25 @@ export default function ProjectMonitoring({
           PROJECT TASK STATISTICS
       ================================================= */}
 
-      <PortalCard>
-        <div className="space-y-3 p-3 sm:p-4">
-          <Heading icon={<CheckCircle2 className="h-4 w-4" />}>
-            Project task statistics
-          </Heading>
+      <PortalCard className="rounded-[28px] border-0 bg-white/60 shadow-none">
+        <details className="group p-4" open>
+          <summary className="flex cursor-pointer list-none items-center gap-2 text-body font-semibold text-slate-800 [&::-webkit-details-marker]:hidden">
+            <ChevronRight className="h-4 w-4 text-slate-400 transition-transform group-open:rotate-90 rtl:group-open:rotate-90" />
+            <CheckCircle2 className="h-4 w-4 text-blue-600" />
+            {t("monitoring.projectTaskStatistics")}
+          </summary>
 
-          <div className="grid min-w-0 gap-3 xl:grid-cols-2">
-            <TaskStatistics title="Tasks" stats={summary.tasks} />
+          <div className="mt-3 grid min-w-0 gap-3 xl:grid-cols-2">
+            <TaskStatistics title={t("monitoring.tasks")} stats={summary.tasks} />
 
-            <TaskStatistics title="Subtasks" stats={summary.subTasks} />
+            <TaskStatistics title={t("monitoring.subtasks")} stats={summary.subTasks} />
           </div>
-        </div>
+        </details>
       </PortalCard>
 
       {/* =================================================
           MONITORING NAVIGATION
       ================================================= */}
-
-      <PortalCard>
-        <nav className="flex flex-wrap items-center gap-1.5 p-3">
-          {[
-            {
-              id: "stages" as const,
-              icon: Layers3,
-              label: "Stages and tasks",
-            },
-            {
-              id: "employees" as const,
-              icon: Users,
-              label: "Employees",
-            },
-          ].map((item) => {
-            const Icon = item.icon;
-            const active = section === item.id;
-
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setSection(item.id)}
-                className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-xs transition-colors ${
-                  active
-                    ? "bg-blue-50 font-semibold text-blue-700"
-                    : "font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800"
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-
-                {item.label}
-              </button>
-            );
-          })}
-        </nav>
-      </PortalCard>
 
       {/* =================================================
           STAGES
@@ -1358,10 +1267,10 @@ export default function ProjectMonitoring({
 
       {section === "stages" && (
         <>
-          <PortalCard>
+          <PortalCard className="rounded-[28px] border-0 bg-white/60 shadow-none">
             <div className="min-w-0 space-y-3 p-3 sm:p-4">
               <Heading icon={<Layers3 className="h-4 w-4" />}>
-                Stage execution monitoring
+                {t("monitoring.stageExecutionMonitoring")}
               </Heading>
 
               <StagesTable
@@ -1384,16 +1293,6 @@ export default function ProjectMonitoring({
         </>
       )}
 
-      {/* =================================================
-          EMPLOYEES
-      ================================================= */}
-
-      {section === "employees" && (
-        <EmployeesMonitoring
-          key={`${projectId}-${refreshVersion}`}
-          projectId={projectId}
-        />
-      )}
     </div>
   );
 }

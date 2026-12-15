@@ -1,3 +1,4 @@
+import i18n from "i18next";
 // hooks/SubTasks/useCreateSubTask.ts
 
 import { useState, useMemo, useEffect } from "react";
@@ -97,11 +98,11 @@ export const useCreateSubTask = ({
     switch (field) {
       case "title":
         if (!value?.trim()) {
-          newErrors.title = "SubTask title is required";
+          newErrors.title = i18n.t("taskForms.subtaskTitleRequired");
         } else if (value.trim().length < 3) {
-          newErrors.title = "Title must be at least 3 characters";
+          newErrors.title = i18n.t("taskForms.titleMin");
         } else if (value.trim().length > 100) {
-          newErrors.title = "Title must not exceed 100 characters";
+          newErrors.title = i18n.t("taskForms.titleMax");
         } else {
           delete newErrors.title;
         }
@@ -109,7 +110,7 @@ export const useCreateSubTask = ({
 
       case "status":
         if (!value) {
-          newErrors.status = "Status is required";
+          newErrors.status = i18n.t("taskForms.statusRequired");
         } else {
           delete newErrors.status;
         }
@@ -117,7 +118,7 @@ export const useCreateSubTask = ({
 
       case "priority":
         if (!value) {
-          newErrors.priority = "Priority is required";
+          newErrors.priority = i18n.t("taskForms.priorityRequired");
         } else {
           delete newErrors.priority;
         }
@@ -125,7 +126,7 @@ export const useCreateSubTask = ({
 
       case "assignedTo":
         if (!Array.isArray(value) || value.length === 0) {
-          newErrors.assignedTo = "Please assign at least one team member";
+          newErrors.assignedTo = i18n.t("taskForms.assignRequired");
         } else {
           delete newErrors.assignedTo;
         }
@@ -133,9 +134,9 @@ export const useCreateSubTask = ({
 
       case "dueDate":
         if (!value) {
-          newErrors.dueDate = "Due date is required";
+          newErrors.dueDate = i18n.t("taskForms.dueRequired");
         } else if (isDateInPast(value)) {
-          newErrors.dueDate = "Due date cannot be in the past";
+          newErrors.dueDate = i18n.t("taskForms.duePast");
         } else {
           delete newErrors.dueDate;
         }
@@ -151,7 +152,7 @@ export const useCreateSubTask = ({
 
   // ===== Validate all fields =====
   const validateAll = (): boolean => {
-    const fieldsToValidate = [
+    const fieldsToValidate: { field: string; value: any }[] = [
       { field: "title", value: formData.title },
       { field: "status", value: formData.status },
       { field: "priority", value: formData.priority },
@@ -166,44 +167,44 @@ export const useCreateSubTask = ({
       switch (field) {
         case "title":
           if (!value?.trim()) {
-            newErrors.title = "SubTask title is required";
+            newErrors.title = i18n.t("taskForms.subtaskTitleRequired");
             isValid = false;
           } else if (value.trim().length < 3) {
-            newErrors.title = "Title must be at least 3 characters";
+            newErrors.title = i18n.t("taskForms.titleMin");
             isValid = false;
           } else if (value.trim().length > 100) {
-            newErrors.title = "Title must not exceed 100 characters";
+            newErrors.title = i18n.t("taskForms.titleMax");
             isValid = false;
           }
           break;
 
         case "status":
           if (!value) {
-            newErrors.status = "Status is required";
+            newErrors.status = i18n.t("taskForms.statusRequired");
             isValid = false;
           }
           break;
 
         case "priority":
           if (!value) {
-            newErrors.priority = "Priority is required";
+            newErrors.priority = i18n.t("taskForms.priorityRequired");
             isValid = false;
           }
           break;
 
         case "assignedTo":
           if (!Array.isArray(value) || value.length === 0) {
-            newErrors.assignedTo = "Please assign at least one team member";
+            newErrors.assignedTo = i18n.t("taskForms.assignRequired");
             isValid = false;
           }
           break;
 
         case "dueDate":
           if (!value) {
-            newErrors.dueDate = "Due date is required";
+            newErrors.dueDate = i18n.t("taskForms.dueRequired");
             isValid = false;
           } else if (isDateInPast(value)) {
-            newErrors.dueDate = "Due date cannot be in the past";
+            newErrors.dueDate = i18n.t("taskForms.duePast");
             isValid = false;
           }
           break;
@@ -262,8 +263,8 @@ export const useCreateSubTask = ({
     // Validate all fields before submission
     if (!validateAll()) {
       toast({
-        title: "Validation Error",
-        description: "Please fill in all required fields correctly.",
+        title: i18n.t("taskForms.checkFields"),
+        description: i18n.t("taskForms.fillRequired"),
         variant: "destructive",
       });
       return;
@@ -271,8 +272,8 @@ export const useCreateSubTask = ({
 
     if (!user) {
       toast({
-        title: "Error",
-        description: "User not authenticated",
+        title: i18n.t("taskForms.error"),
+        description: i18n.t("taskForms.notSignedIn"),
         variant: "destructive",
       });
       return;
@@ -291,14 +292,13 @@ export const useCreateSubTask = ({
       };
 
       await createSubTask({
-        workspaceId,
         taskId,
         data: payload,
       }).unwrap();
 
       toast({
-        title: "Success",
-        description: "SubTask created successfully",
+        title: i18n.t("taskForms.success"),
+        description: i18n.t("taskForms.subtaskCreated"),
       });
 
       reset();
@@ -307,10 +307,10 @@ export const useCreateSubTask = ({
     } catch (error: any) {
       console.error("Error creating subtask:", error);
 
-      const errorMessage = error?.data?.message || "Failed to create subtask";
+      const errorMessage = error?.data?.message || i18n.t("taskForms.subtaskFailed");
 
       toast({
-        title: "Error",
+        title: i18n.t("taskForms.error"),
         description: errorMessage,
         variant: "destructive",
       });

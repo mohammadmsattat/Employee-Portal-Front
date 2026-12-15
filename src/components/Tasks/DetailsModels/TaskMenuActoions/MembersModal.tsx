@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { X, UserMinus, Users, Loader2 } from "lucide-react";
+import { X, UserMinus, Users, Loader2 } from "@/components/icons";
 
 import MemberSearchSelect from "@/components/ui/MemberSearchSelect";
 
 import { useMembersModal } from "@/hooks/Tasks/DetailsModels/TaskMenuActions/useMembersModal";
+import { useTranslation } from "react-i18next";
+import { ListMembersModal } from "@/components/Tasks/UpdatesModels/ManageListMembersModal";
 
 interface UpdateTaskMembersModalProps {
   isOpen: boolean;
@@ -24,6 +26,8 @@ const UpdateTaskMembersModal = ({
   listId,
 }: UpdateTaskMembersModalProps) => {
   const {
+    assignable,
+    refetchAssignable,
     staff,
     staffLoading,
     staffError,
@@ -91,6 +95,9 @@ const UpdateTaskMembersModal = ({
     return staffList.filter((user) => !selectedMemberIds.includes(user._id));
   }, [staffList, selectedMemberIds]);
 
+  const { t } = useTranslation();
+  const [listMembersOpen, setListMembersOpen] = useState(false);
+
   if (!isOpen || !task?._id) {
     return null;
   }
@@ -116,7 +123,7 @@ const UpdateTaskMembersModal = ({
             </h2>
           </div>
 
-          <p className="mt-1 truncate text-[11px] text-slate-400">
+          <p className="mt-1 truncate text-caption text-slate-400">
             {task.title || "Untitled"}
           </p>
         </div>
@@ -158,9 +165,21 @@ const UpdateTaskMembersModal = ({
         <>
           {/* ADD MEMBER */}
           <div className="mb-4">
-            <p className="mb-1.5 text-xs font-medium text-slate-500">
-              Add Member
-            </p>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-slate-500">
+                {t("tasks.assignTo")}
+              </p>
+
+              {assignable?.canManage && (
+                <button
+                  type="button"
+                  onClick={() => setListMembersOpen(true)}
+                  className="text-xs font-semibold text-blue-600 hover:underline"
+                >
+                  {t("tasks.addMember")}
+                </button>
+              )}
+            </div>
 
             {availableStaff.length > 0 ? (
               <div className={isSaving ? "pointer-events-none opacity-60" : ""}>
@@ -172,12 +191,12 @@ const UpdateTaskMembersModal = ({
 
                     addMember(userId);
                   }}
-                  placeholder="Search employee..."
+                  placeholder={t("tasks.searchEmployee")}
                 />
               </div>
             ) : (
               <div className="rounded-xl bg-slate-50 px-3 py-3 text-xs text-slate-400">
-                No additional employees available.
+                {t("tasks.allMembersAssigned")}
               </div>
             )}
           </div>
@@ -189,7 +208,7 @@ const UpdateTaskMembersModal = ({
                 Current Members
               </p>
 
-              <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-600">
+              <span className="rounded-full bg-blue-50 px-2 py-0.5 text-caption font-semibold text-blue-600">
                 {selectedStaff.length}
               </span>
             </div>
@@ -259,8 +278,8 @@ const UpdateTaskMembersModal = ({
           disabled={isSaving || staffLoading || Boolean(staffError)}
           onClick={handleSave}
           className={`
-            rounded-md bg-blue-600 font-medium text-white
-            transition hover:bg-blue-700 active:scale-[0.98]
+            rounded-md bg-primary font-medium text-white
+            transition hover:bg-portal-hover active:scale-[0.98]
             disabled:cursor-not-allowed disabled:opacity-60
             ${isMobile ? "py-3 text-sm" : "flex-1 py-2 text-xs"}
           `}
@@ -289,6 +308,19 @@ const UpdateTaskMembersModal = ({
           Cancel
         </button>
       </div>
+
+      {listMembersOpen && (
+        <ListMembersModal
+          isOpen
+          onClose={() => {
+            setListMembersOpen(false);
+            refetchAssignable();
+          }}
+          list={assignable?.list}
+          workspace={{ _id: assignable?.workspaceId }}
+          folderId={assignable?.folderId}
+        />
+      )}
     </div>
   );
 };

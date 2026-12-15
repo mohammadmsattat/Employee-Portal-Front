@@ -8,7 +8,7 @@ import {
   Play,
   SkipForward,
   AlertCircle,
-} from "lucide-react";
+} from "@/components/icons";
 
 import type { ReactNode } from "react";
 
@@ -125,6 +125,15 @@ export const projectStages = (
         stage && !stage.deletedAt && getId(stage.projectId) === project._id,
     )
     .sort((a, b) => a.order - b.order || a._id.localeCompare(b._id));
+};
+
+// The stage the project is on now: the one running, else the next one to start
+export const currentStageName = (project: PortalProject): string => {
+  const stages = projectStages(project) || [];
+  const current =
+    stages.find((stage) => stage.status === "in_progress") ||
+    stages.find((stage) => stage.status === "not_started");
+  return current?.name || "";
 };
 
 /* ========================================================================== */
@@ -266,7 +275,7 @@ export function StageBadge({ status, tr }: { status: string; tr: Translate }) {
 
   return (
     <span
-      className={`inline-flex max-w-full items-center gap-1.5 rounded-md border px-2 py-0.5 text-[10px] font-medium leading-5 ${
+      className={`inline-flex max-w-full items-center gap-1.5 rounded-md border px-2 py-0.5 text-caption font-medium leading-5 ${
         config?.classes || "border-slate-200 bg-slate-50 text-slate-500"
       }`}
     >
@@ -345,7 +354,7 @@ const getStageVisual = (stage: ProjectStage) => {
     // Timeline node
 
     node: active
-      ? "border-blue-600 bg-blue-600 text-white"
+      ? "border-primary bg-primary text-white"
       : done
         ? "border-emerald-500 bg-emerald-500 text-white"
         : skipped
@@ -544,14 +553,14 @@ function ChevronStage({
           <span
             dir="auto"
             title={stage.name}
-            className="break-words text-[11px] font-semibold leading-4 [overflow-wrap:anywhere]"
+            className="break-words text-caption font-semibold leading-4 [overflow-wrap:anywhere]"
           >
             {stage.name}
           </span>
 
           {/* Status */}
 
-          <span className="mt-0.5 text-[10px] font-medium leading-4 opacity-85">
+          <span className="mt-0.5 text-caption font-medium leading-4 opacity-85">
             {stageLabel(stage.status, tr)}
           </span>
 
@@ -559,7 +568,7 @@ function ChevronStage({
 
           {visual.overdue && (
             <span
-              className={`mt-1 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[9px] font-medium ${
+              className={`mt-1 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-caption font-medium ${
                 visual.active
                   ? "bg-white/15 text-white"
                   : "bg-rose-100 text-rose-700"
@@ -625,7 +634,7 @@ function ConnectedStageTimeline({
             {selectedId && (
               <div className="mt-1 min-h-[15px] text-center">
                 {selected && (
-                  <span className="text-[10px] font-semibold leading-4 text-blue-600">
+                  <span className="text-caption font-semibold leading-4 text-blue-600">
                     {tr("projects.viewingStage", "Selected", "المحددة")}
                   </span>
                 )}
@@ -727,7 +736,7 @@ function VerticalStageFlow({
                       <StageBadge status={stage.status} tr={tr} />
 
                       {visual.overdue && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-rose-600">
+                        <span className="inline-flex items-center gap-1 text-caption font-medium text-rose-600">
                           <Clock className="h-3 w-3" />
 
                           {tr("projects.stats.overdue", "Overdue", "متأخرة")}
@@ -739,7 +748,7 @@ function VerticalStageFlow({
                   {selected ? (
                     <CircleDot className="h-4 w-4 shrink-0 text-blue-600" />
                   ) : (
-                    <span className="shrink-0 text-[10px] font-medium tabular-nums text-slate-400">
+                    <span className="shrink-0 text-caption font-medium tabular-nums text-slate-400">
                       {String(index + 1).padStart(2, "0")}
                     </span>
                   )}
@@ -897,7 +906,7 @@ function DetailedStageFlow({
               {/* Selected Accent */}
 
               {selected && (
-                <span className="absolute bottom-2 start-0 top-2 w-[3px] rounded-e-full bg-blue-600" />
+                <span className="absolute bottom-2 start-0 top-2 w-[3px] rounded-e-full bg-primary" />
               )}
 
               {/* Stage Identity */}
@@ -913,7 +922,7 @@ function DetailedStageFlow({
                 </span>
 
                 <div className="min-w-0 flex-1">
-                  <span className="text-[10px] font-medium text-slate-400">
+                  <span className="text-caption font-medium text-slate-400">
                     {tr("projects.stage", "Stage", "المرحلة")}{" "}
                     {String(index + 1).padStart(2, "0")}
                   </span>
@@ -940,7 +949,7 @@ function DetailedStageFlow({
 
                 {stage.dueDate && (
                   <span
-                    className={`inline-flex items-center gap-1 text-[10px] font-medium ${
+                    className={`inline-flex items-center gap-1 text-caption font-medium ${
                       visual.overdue ? "text-rose-600" : "text-slate-500"
                     }`}
                   >
@@ -952,7 +961,7 @@ function DetailedStageFlow({
               </div>
 
               {visual.overdue && (
-                <span className="text-[10px] font-medium text-rose-600">
+                <span className="text-caption font-medium text-rose-600">
                   {tr("projects.stats.overdue", "Overdue", "متأخرة")}
                 </span>
               )}
@@ -986,7 +995,7 @@ function StageFlowHeader({
       {/* Section Identity */}
 
       <div className="flex min-w-0 flex-1 items-center gap-2.5">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 ring-1 ring-blue-100">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-foreground ring-1 ring-blue-100">
           <Layers3 className="h-4 w-4" />
         </span>
 
@@ -999,7 +1008,7 @@ function StageFlowHeader({
             )}
           </h3>
 
-          <p className="mt-0.5 text-[11px] leading-4 text-slate-500">
+          <p className="mt-0.5 text-caption leading-4 text-slate-500">
             <span className="font-semibold text-slate-700 tabular-nums">
               {completed}/{total}
             </span>{" "}
@@ -1022,7 +1031,7 @@ function StageFlowHeader({
       {/* Active Count */}
 
       <span
-        className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 text-[10px] font-medium ${
+        className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 text-caption font-medium ${
           active > 0
             ? "border-blue-100 bg-blue-50 text-blue-700"
             : "border-slate-200 bg-slate-50 text-slate-500"
@@ -1087,7 +1096,7 @@ function StageEmptyState({
               )}
         </p>
 
-        <p className="mt-0.5 text-[11px] leading-5 text-slate-500">
+        <p className="mt-0.5 text-caption leading-5 text-slate-500">
           {unavailable
             ? tr(
                 "projects.stagesUnavailable",
@@ -1214,7 +1223,7 @@ export function ProjectStageFlow({
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <CircleDot className="h-3.5 w-3.5 shrink-0 text-blue-600" />
 
-            <span className="shrink-0 text-[11px] text-slate-500">
+            <span className="shrink-0 text-caption text-slate-500">
               {tr("projects.viewingStage", "Viewing stage", "المرحلة المحددة")}:
             </span>
 

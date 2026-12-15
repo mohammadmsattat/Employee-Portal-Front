@@ -1,11 +1,12 @@
 // ===================== IMPORTS =====================
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import baseURL, {
+import { createApi } from "@reduxjs/toolkit/query/react";
+import {
   fingerprintByDayEndPoint,
   fingerprintEndPoint,
 } from "../../Api/GlobalData";
 
 import { AttendanceFingerprint } from "@/interfaces/attendance";
+import { baseQueryWithReauth } from "@/rtk/Auth/baseQuery";
 
 // ===================== TYPE DEFINITIONS =====================
 export interface ApiResponse<T> {
@@ -30,18 +31,7 @@ export interface GetMyDailyFingerprintsParams {
 // ===================== FINGERPRINT API =====================
 export const fingerprintApi = createApi({
   reducerPath: "fingerprintApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: baseURL,
-    prepareHeaders: (headers) => {
-      const jwt = localStorage.getItem("token");
-
-      if (jwt) {
-        headers.set("Authorization", `Bearer ${jwt}`);
-      }
-
-      return headers;
-    },
-  }),
+  baseQuery: baseQueryWithReauth,
 
   tagTypes: ["Fingerprint"],
 

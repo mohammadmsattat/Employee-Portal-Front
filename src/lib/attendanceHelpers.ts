@@ -7,6 +7,101 @@ export interface AttendanceDayGroup {
 }
 
 /* =========================================================
+   Shifts (a night shift ends on the next day)
+========================================================= */
+
+// A check-in stays open this long
+export const SHIFT_LIMIT_MINUTES = 16 * 60;
+
+const DAY_MINUTES = 24 * 60;
+
+// Minutes since midnight of the day the shift started
+export const recordMinutes = (log: { Time: string; dayOffset?: number }) =>
+  timeToMinutes(log.Time) + (log.dayOffset ?? 0) * DAY_MINUTES;
+
+// When it happened, on the work location's clock (only for comparing)
+export const recordClock = (log: {
+  date: string;
+  Time: string;
+  dayOffset?: number;
+}) => Date.parse(`${log.date}T00:00:00Z`) / 60000 + recordMinutes(log);
+
+export const nowClock = (timezone?: string) => {
+  const time = new Intl.DateTimeFormat("en-GB", {
+    timeZone: timezone || "Asia/Damascus",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(new Date());
+
+  return recordClock({ date: getTodayDate(timezone || "Asia/Damascus"), Time: time });
+};
+
+// The day it really happened
+export const actualDate = (log: { date: string; dayOffset?: number }) =>
+  new Date(Date.parse(`${log.date}T00:00:00Z`) + (log.dayOffset ?? 0) * 86400000)
+    .toISOString()
+    .slice(0, 10);
+
+// Moves a check-out made after midnight under the day of its check-in.
+// For a night shift, pass its end time: a check-in before it joins yesterday's shift.
+export const toShiftDays = (
+  days: DailyFingerprintGroup[],
+  nightShiftEnd?: string,
+): DailyFingerprintGroup[] => {
+  const logs = days
+    .flatMap((day) => day.records || [])
+    .sort((a, b) => recordClock(a) - recordClock(b));
+
+  const byDate = new Map<string, AttendanceFingerprint[]>();
+  let open: AttendanceFingerprint | null = null;
+
+  for (const log of logs) {
+    let shifted = log;
+
+    if (log.type === "Check-in") {
+      if (nightShiftEnd && timeToMinutes(log.Time) < timeToMinutes(nightShiftEnd)) {
+        const previous = new Date(Date.parse(log.date) - 86400000)
+          .toISOString()
+          .slice(0, 10);
+        shifted = { ...log, date: previous, dayOffset: 1 };
+      }
+      open = shifted;
+    } else {
+      if (
+        open &&
+        log.date > open.date &&
+        recordClock(log) - recordClock(open) <= SHIFT_LIMIT_MINUTES
+      ) {
+        const offset =
+          (Date.parse(log.date) - Date.parse(open.date)) / 86400000;
+        shifted = { ...log, date: open.date, dayOffset: offset };
+      }
+      open = null;
+    }
+
+    byDate.set(shifted.date, [...(byDate.get(shifted.date) || []), shifted]);
+  }
+
+  return Array.from(byDate.entries())
+    .map(([date, records]) => ({ date, records }))
+    .sort((a, b) => b.date.localeCompare(a.date));
+};
+
+// A check-in with no check-out after the shift limit
+export const isMissingCheckOut = (
+  logs: AttendanceFingerprint[],
+  timezone?: string,
+) => {
+  const last = logs[logs.length - 1];
+
+  return (
+    last?.type === "Check-in" &&
+    nowClock(timezone) - recordClock(last) > SHIFT_LIMIT_MINUTES
+  );
+};
+
+/* =========================================================
    Normalize Daily Fingerprints
 ========================================================= */
 
@@ -54,9 +149,7 @@ export const normalizeDailyFingerprints = (
     .map(([date, logs]) => ({
       date,
 
-      logs: [...logs].sort((a, b) =>
-        (a.Time || "").localeCompare(b.Time || ""),
-      ),
+      logs: [...logs].sort((a, b) => recordMinutes(a) - recordMinutes(b)),
     }))
     .sort((a, b) => b.date.localeCompare(a.date));
 };
@@ -65,34 +158,23 @@ export const normalizeDailyFingerprints = (
    Duration
 ========================================================= */
 
-export const getDuration = (
-  checkInLog: AttendanceFingerprint | undefined,
+export const getDuration = (logs: AttendanceFingerprint[]): string => {
+  let total = 0;
+  let openedAt: number | null = null;
 
-  checkOutLog: AttendanceFingerprint | undefined,
-): string => {
-  if (!checkInLog || !checkOutLog) {
-    return "—";
+  for (const log of logs) {
+    if (log.type === "Check-in") {
+      openedAt ??= recordMinutes(log);
+    } else if (openedAt !== null) {
+      total += Math.max(0, recordMinutes(log) - openedAt);
+      openedAt = null;
+    }
   }
 
-  const start = timeToMinutes(checkInLog.Time);
+  if (!total) return "—";
 
-  const end = timeToMinutes(checkOutLog.Time);
-
-  const diff = end - start;
-
-  if (diff <= 0) {
-    return "—";
-  }
-
-  const hours = Math.floor(diff / 60);
-
-  const minutes = diff % 60;
-
-  if (hours > 0) {
-    return `${hours}h ${minutes}m`;
-  }
-
-  return `${minutes}m`;
+  const hours = Math.floor(total / 60);
+  return hours > 0 ? `${hours}h ${total % 60}m` : `${total}m`;
 };
 
 /* =========================================================

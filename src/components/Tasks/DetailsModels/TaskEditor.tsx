@@ -22,13 +22,14 @@ import {
   Users,
   X as XIcon,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/icons";
 
 import UpdateTaskMembersModal from "./TaskMenuActoions/MembersModal";
 import UpdateTaskTimeLogModal from "./TaskMenuActoions/TimeLogModal";
 import UpdateTaskStatusModal from "./TaskMenuActoions/StatusModal ";
 import UpdateTaskDatesModal from "./TaskMenuActoions/DatesModal ";
 import AttachmentSection from "../Attachments/AttachmentSection";
+import { formatDate as formatDateBase } from "@/lib/format";
 
 type EntityType = "task" | "subtask";
 
@@ -40,12 +41,12 @@ interface EditorForm {
 interface TaskEditorProps {
   form: EditorForm;
   updateField: (key: string, value: unknown) => void;
-  saveTask: () => void | Promise<void>;
+  saveTask: () => void | Promise<unknown>;
   entity: any;
   entityType?: EntityType;
   openPanel: string | null;
   handleOpen: (event: MouseEvent<HTMLButtonElement>, panel: string) => void;
-  popoverStyle: () => CSSProperties;
+  popoverStyle: () => Record<string, any>;
   closeSubModal: () => void;
   workspaceId: string;
   listId: string;
@@ -88,16 +89,8 @@ interface DetailItemProps {
    HELPERS
 ========================= */
 
-const formatDate = (value?: string | Date | null) => {
-  if (!value) return "Not set";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Not set";
-  return date.toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "2-digit",
-  });
-};
+const formatDate = (value?: string | Date | null) =>
+  formatDateBase(value, "Not set");
 
 const formatStatus = (status?: string) => {
   const statuses: Record<string, string> = {
@@ -109,7 +102,7 @@ const formatStatus = (status?: string) => {
     pending: "Pending",
     on_hold: "On Hold",
   };
-  return statuses[status || ""] || status?.replaceAll("_", " ") || "To Do";
+  return statuses[status || ""] || status?.replace(/_/g, " ") || "To Do";
 };
 
 const formatPriority = (priority?: string) => {
@@ -189,7 +182,7 @@ const DetailItem = memo(
   }: DetailItemProps) => {
     return (
       <div className="rounded-2xl border border-slate-200/70 bg-white p-3 shadow-sm">
-        <div className="mb-1.5 flex items-center gap-2 text-[11px] font-medium text-slate-400">
+        <div className="mb-1.5 flex items-center gap-2 text-caption font-medium text-slate-400">
           <Icon className={`h-3.5 w-3.5 ${iconClassName}`} />
           {label}
         </div>
@@ -229,7 +222,7 @@ const TitleEditor = memo(
           type="button"
           disabled={isSaving}
           onClick={onSave}
-          className={`flex items-center justify-center rounded-xl bg-blue-600 text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 ${isMobile ? "h-10 w-10" : "h-11 w-11"}`}
+          className={`flex items-center justify-center rounded-xl bg-primary text-white transition hover:bg-portal-hover disabled:cursor-not-allowed disabled:opacity-60 ${isMobile ? "h-10 w-10" : "h-11 w-11"}`}
         >
           <Check className="h-5 w-5" />
         </button>
@@ -360,7 +353,7 @@ function TaskEditor({
           className={`border-b border-slate-200/60 ${isMobile ? "bg-white px-4 py-4" : "px-6 py-5"}`}
         >
           <div className="mb-2 flex items-center gap-2">
-            <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-blue-700">
+            <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-caption font-semibold uppercase tracking-wide text-blue-700">
               {entityType === "subtask" ? "Subtask" : "Task"}
             </span>
             <span className="text-xs text-slate-400">
@@ -534,7 +527,7 @@ function TaskEditor({
             <span className="text-xs font-medium text-slate-500">
               Description
             </span>
-            <span className="ml-auto text-[10px] text-slate-400">
+            <span className="ml-auto text-caption text-slate-400">
               {(form?.description || "").length} characters
             </span>
           </div>
@@ -596,7 +589,7 @@ function TaskEditor({
               type="button"
               disabled={isSaving}
               onClick={saveTask}
-              className={`flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-blue-700 text-sm font-medium text-white shadow-md transition hover:from-blue-700 hover:to-blue-800 hover:shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 ${isMobile ? "w-full rounded-xl px-4 py-3" : "rounded-2xl px-8 py-2.5"}`}
+              className={`flex items-center justify-center gap-2 bg-primary text-sm font-medium text-white shadow-md transition hover:bg-portal-hover hover:shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 ${isMobile ? "w-full rounded-xl px-4 py-3" : "rounded-2xl px-8 py-2.5"}`}
             >
               <Save className="h-4 w-4" />
               {isSaving ? "Saving..." : isMobile ? "Save" : "Save Changes"}

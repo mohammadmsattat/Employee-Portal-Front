@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
 import {
-  X,
   Plus,
   Trash2,
   Check,
@@ -9,7 +8,8 @@ import {
   ListChecks,
   Sparkles,
   RefreshCw,
-} from "lucide-react";
+} from "@/components/icons";
+import { Modal } from "@/components/ui/modal";
 
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -356,268 +356,237 @@ const TaskChecklistModal = ({
       : null);
 
   return (
-    <div className="fixed inset-0 z-[999] flex items-end justify-center bg-slate-900/50 backdrop-blur-[4px] sm:items-center">
-      <div className="w-full animate-in fade-in zoom-in-95 duration-200 sm:max-w-2xl">
-        <div className="relative max-h-[90vh] overflow-hidden rounded-t-[32px] border border-white/70 bg-white shadow-[0_30px_100px_rgba(15,23,42,0.18)] sm:rounded-[36px]">
-          {/* BACKGROUND */}
-          <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div className="absolute -right-20 -top-20 h-56 w-56 rounded-full bg-blue-100 opacity-60 blur-3xl" />
-
-            <div className="absolute -bottom-24 -left-20 h-56 w-56 rounded-full bg-indigo-100 opacity-50 blur-3xl" />
+    <Modal
+      open={isOpen}
+      onClose={onClose}
+      title={entity?.title || modalLabel}
+      eyebrow={modalLabel}
+      icon={<ListChecks className="h-5 w-5" />}
+      footer={
+        <div className="flex w-full items-center justify-between gap-3">
+          <div className="text-xs text-slate-400">
+            Keep your workflow organized ✨
           </div>
 
-          {/* HEADER */}
-          <div className="relative border-b border-slate-200/70 bg-gradient-to-r from-blue-50 via-white to-indigo-50 p-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-100/70 px-3 py-1 text-xs font-semibold text-blue-700 shadow-sm">
-              <ListChecks className="h-4 w-4" />
-              {modalLabel}
-            </div>
+          <Button
+            type="button"
+            onClick={onClose}
+            variant="outline"
+            className="rounded-2xl border-slate-200 bg-white px-5"
+          >
+            Close
+          </Button>
+        </div>
+      }
+    >
+      <p className="mb-3 flex items-center gap-1 text-sm text-slate-500">
+        <Sparkles className="h-3.5 w-3.5 text-blue-500" />
+        {completed} of {items.length} items completed
+      </p>
 
-            <div className="mt-4 flex items-start justify-between gap-4">
-              <div>
-                <h3 className="text-2xl font-bold tracking-tight text-slate-900">
-                  {entity?.title || modalLabel}
-                </h3>
+      {/* PROGRESS */}
+      <div className="mb-6">
+        <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-500">
+          <span>Progress</span>
 
-                <p className="mt-1 flex items-center gap-1 text-sm text-slate-500">
-                  <Sparkles className="h-3.5 w-3.5 text-blue-500" />
-                  {completed} of {items.length} items completed
-                </p>
-              </div>
+          <span className="text-blue-700">{progress}%</span>
+        </div>
 
-              <button
+        <div className="h-3 overflow-hidden rounded-full bg-slate-100 shadow-inner">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 transition-all duration-500"
+            style={{
+              width: `${progress}%`,
+            }}
+          />
+        </div>
+      </div>
+
+      <div className="space-y-6">
+        {/* ADD ITEM */}
+        {canEdit && (
+          <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-4 backdrop-blur-sm">
+            <label className="mb-3 block text-xs font-medium uppercase tracking-wide text-slate-500">
+              Add Checklist Item
+            </label>
+
+            <div className="flex gap-3">
+              <input
+                value={newItem}
+                disabled={isMutating || Boolean(configurationError)}
+                onChange={(event) => setNewItem(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !isMutating) {
+                    handleAddItem();
+                  }
+                }}
+                placeholder="Write a checklist item..."
+                className="flex-1 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
+              />
+
+              <Button
                 type="button"
-                onClick={onClose}
-                className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:scale-105 hover:bg-slate-50 hover:text-slate-700"
-                aria-label="Close checklist"
+                onClick={handleAddItem}
+                disabled={
+                  isMutating ||
+                  !newItem.trim() ||
+                  Boolean(configurationError)
+                }
+                className="h-12 w-12 rounded-full bg-primary text-white shadow-lg shadow-slate-300 transition hover:scale-105 hover:bg-portal-hover disabled:cursor-not-allowed disabled:opacity-60 shadow-pill"
               >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {/* PROGRESS */}
-            <div className="mt-6">
-              <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-500">
-                <span>Progress</span>
-
-                <span className="text-blue-700">{progress}%</span>
-              </div>
-
-              <div className="h-3 overflow-hidden rounded-full bg-slate-100 shadow-inner">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 transition-all duration-500"
-                  style={{
-                    width: `${progress}%`,
-                  }}
-                />
-              </div>
+                {isAdding ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Plus className="h-4 w-4" />
+                )}
+              </Button>
             </div>
           </div>
+        )}
 
-          {/* BODY */}
-          <div className="relative space-y-6 p-6">
-            {/* ADD ITEM */}
-            {canEdit && (
-              <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-4 backdrop-blur-sm">
-                <label className="mb-3 block text-xs font-medium uppercase tracking-wide text-slate-500">
-                  Add Checklist Item
-                </label>
+        {/* ITEMS */}
+        <div className="max-h-[420px] space-y-3 overflow-auto pr-1">
+          {(isLoading || isFetching) && (
+            <div className="flex flex-col items-center justify-center py-12 text-slate-400">
+              <Loader2 className="mb-3 h-6 w-6 animate-spin text-blue-500" />
 
-                <div className="flex gap-3">
-                  <input
-                    value={newItem}
-                    disabled={isMutating || Boolean(configurationError)}
-                    onChange={(event) => setNewItem(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" && !isMutating) {
-                        handleAddItem();
-                      }
-                    }}
-                    placeholder="Write a checklist item..."
-                    className="flex-1 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
-                  />
+              <p className="text-sm">Loading checklist...</p>
+            </div>
+          )}
 
-                  <Button
-                    type="button"
-                    onClick={handleAddItem}
-                    disabled={
-                      isMutating ||
-                      !newItem.trim() ||
-                      Boolean(configurationError)
-                    }
-                    className="h-12 w-12 rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-200 transition hover:scale-105 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {isAdding ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Plus className="h-4 w-4" />
-                    )}
-                  </Button>
+          {!isLoading && !isFetching && errorMessage && (
+            <div className="rounded-3xl border border-red-100 bg-red-50 px-4 py-10 text-center">
+              <p className="text-sm font-medium text-red-600">
+                {errorMessage}
+              </p>
+
+              {!configurationError && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={refetchEntity}
+                  className="mt-4 rounded-xl"
+                >
+                  <RefreshCw className="mr-2 h-4 w-4" />
+                  Retry
+                </Button>
+              )}
+            </div>
+          )}
+
+          {!isLoading &&
+            !isFetching &&
+            !errorMessage &&
+            items.length === 0 && (
+              <div className="rounded-3xl border border-dashed border-slate-200 bg-slate-50 py-14 text-center">
+                <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100">
+                  <ListChecks className="h-6 w-6 text-blue-600" />
                 </div>
+
+                <p className="text-sm font-medium text-slate-600">
+                  No checklist items yet
+                </p>
+
+                <p className="mt-1 text-xs text-slate-400">
+                  {canEdit
+                    ? "Add your first item to get started"
+                    : "This checklist is empty"}
+                </p>
               </div>
             )}
 
-            {/* ITEMS */}
-            <div className="max-h-[420px] space-y-3 overflow-auto pr-1">
-              {(isLoading || isFetching) && (
-                <div className="flex flex-col items-center justify-center py-12 text-slate-400">
-                  <Loader2 className="mb-3 h-6 w-6 animate-spin text-blue-500" />
+          {!isLoading &&
+            !isFetching &&
+            !errorMessage &&
+            items.map((item, index) => {
+              const isPending = pendingAction.itemId === item._id;
 
-                  <p className="text-sm">Loading checklist...</p>
-                </div>
-              )}
+              const isToggling =
+                isPending && pendingAction.action === "toggle";
 
-              {!isLoading && !isFetching && errorMessage && (
-                <div className="rounded-3xl border border-red-100 bg-red-50 px-4 py-10 text-center">
-                  <p className="text-sm font-medium text-red-600">
-                    {errorMessage}
-                  </p>
+              const isDeleting =
+                isPending && pendingAction.action === "delete";
 
-                  {!configurationError && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={refetchEntity}
-                      className="mt-4 rounded-xl"
-                    >
-                      <RefreshCw className="mr-2 h-4 w-4" />
-                      Retry
-                    </Button>
-                  )}
-                </div>
-              )}
+              return (
+                <div
+                  key={item._id}
+                  className={`group relative overflow-hidden rounded-3xl border px-4 py-4 transition-all duration-200 hover:-translate-y-[1px] hover:shadow-lg ${
+                    item.isDone
+                      ? "border-blue-100 bg-gradient-to-r from-blue-50 to-indigo-50"
+                      : "border-slate-200 bg-white hover:border-blue-200"
+                  }`}
+                >
+                  <div
+                    className={`absolute left-0 top-0 h-full w-1 ${
+                      item.isDone ? "bg-blue-500" : "bg-slate-200"
+                    }`}
+                  />
 
-              {!isLoading &&
-                !isFetching &&
-                !errorMessage &&
-                items.length === 0 && (
-                  <div className="rounded-3xl border border-dashed border-slate-200 bg-slate-50 py-14 text-center">
-                    <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100">
-                      <ListChecks className="h-6 w-6 text-blue-600" />
-                    </div>
-
-                    <p className="text-sm font-medium text-slate-600">
-                      No checklist items yet
-                    </p>
-
-                    <p className="mt-1 text-xs text-slate-400">
-                      {canEdit
-                        ? "Add your first item to get started"
-                        : "This checklist is empty"}
-                    </p>
-                  </div>
-                )}
-
-              {!isLoading &&
-                !isFetching &&
-                !errorMessage &&
-                items.map((item, index) => {
-                  const isPending = pendingAction.itemId === item._id;
-
-                  const isToggling =
-                    isPending && pendingAction.action === "toggle";
-
-                  const isDeleting =
-                    isPending && pendingAction.action === "delete";
-
-                  return (
-                    <div
-                      key={item._id}
-                      className={`group relative overflow-hidden rounded-3xl border px-4 py-4 transition-all duration-200 hover:-translate-y-[1px] hover:shadow-lg ${
-                        item.isDone
-                          ? "border-blue-100 bg-gradient-to-r from-blue-50 to-indigo-50"
-                          : "border-slate-200 bg-white hover:border-blue-200"
-                      }`}
-                    >
-                      <div
-                        className={`absolute left-0 top-0 h-full w-1 ${
-                          item.isDone ? "bg-blue-500" : "bg-slate-200"
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex min-w-0 items-center gap-4">
+                      <button
+                        type="button"
+                        disabled={!canEdit || isMutating}
+                        onClick={() => handleToggle(item._id)}
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-all duration-200 disabled:cursor-default ${
+                          item.isDone
+                            ? "border-primary bg-primary shadow-md shadow-slate-300"
+                            : "border-slate-300 bg-white hover:border-blue-400 hover:bg-blue-50"
                         }`}
-                      />
+                        aria-label={
+                          item.isDone
+                            ? "Mark as incomplete"
+                            : "Mark as complete"
+                        }
+                      >
+                        {isToggling ? (
+                          <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+                        ) : (
+                          item.isDone && (
+                            <Check className="h-4 w-4 text-white" />
+                          )
+                        )}
+                      </button>
 
-                      <div className="flex items-center justify-between gap-4">
-                        <div className="flex min-w-0 items-center gap-4">
-                          <button
-                            type="button"
-                            disabled={!canEdit || isMutating}
-                            onClick={() => handleToggle(item._id)}
-                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-all duration-200 disabled:cursor-default ${
-                              item.isDone
-                                ? "border-blue-600 bg-blue-600 shadow-md shadow-blue-200"
-                                : "border-slate-300 bg-white hover:border-blue-400 hover:bg-blue-50"
-                            }`}
-                            aria-label={
-                              item.isDone
-                                ? "Mark as incomplete"
-                                : "Mark as complete"
-                            }
-                          >
-                            {isToggling ? (
-                              <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
-                            ) : (
-                              item.isDone && (
-                                <Check className="h-4 w-4 text-white" />
-                              )
-                            )}
-                          </button>
-
-                          <div className="min-w-0">
-                            <div
-                              className={`truncate text-sm font-semibold ${
-                                item.isDone
-                                  ? "text-slate-400 line-through"
-                                  : "text-slate-700"
-                              }`}
-                            >
-                              {item.title}
-                            </div>
-
-                            <div className="mt-1 text-xs text-slate-400">
-                              Item #{index + 1}
-                            </div>
-                          </div>
+                      <div className="min-w-0">
+                        <div
+                          className={`truncate text-sm font-semibold ${
+                            item.isDone
+                              ? "text-slate-400 line-through"
+                              : "text-slate-700"
+                          }`}
+                        >
+                          {item.title}
                         </div>
 
-                        {canEdit && (
-                          <button
-                            type="button"
-                            disabled={isMutating}
-                            onClick={() => handleDelete(item._id)}
-                            className="rounded-2xl border border-red-100 bg-red-50 p-2 text-red-500 opacity-0 shadow-sm transition-all hover:scale-105 hover:bg-red-100 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50 group-hover:opacity-100"
-                            aria-label="Delete checklist item"
-                          >
-                            {isDeleting ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              <Trash2 className="h-4 w-4" />
-                            )}
-                          </button>
-                        )}
+                        <div className="mt-1 text-xs text-slate-400">
+                          Item #{index + 1}
+                        </div>
                       </div>
                     </div>
-                  );
-                })}
-            </div>
-          </div>
 
-          {/* FOOTER */}
-          <div className="flex items-center justify-between border-t border-slate-200/70 bg-slate-50/70 px-6 py-5">
-            <div className="text-xs text-slate-400">
-              Keep your workflow organized ✨
-            </div>
-
-            <Button
-              type="button"
-              onClick={onClose}
-              variant="outline"
-              className="rounded-2xl border-slate-200 bg-white px-5"
-            >
-              Close
-            </Button>
-          </div>
+                    {canEdit && (
+                      <button
+                        type="button"
+                        disabled={isMutating}
+                        onClick={() => handleDelete(item._id)}
+                        className="rounded-2xl border border-red-100 bg-red-50 p-2 text-red-500 opacity-0 shadow-sm transition-all hover:scale-105 hover:bg-red-100 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50 group-hover:opacity-100"
+                        aria-label="Delete checklist item"
+                      >
+                        {isDeleting ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-4 w-4" />
+                        )}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };
 

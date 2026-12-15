@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 import {
   formatFileSize,
@@ -6,6 +7,7 @@ import {
 } from "@/utils/attachment.helper.ts";
 
 const PendingAttachmentList = ({ files = [], onRemove, disabled = false }) => {
+  const { t } = useTranslation();
   if (!files.length) return null;
 
   return (
@@ -27,7 +29,7 @@ const PendingAttachmentList = ({ files = [], onRemove, disabled = false }) => {
               </p>
               <p className="text-xs text-slate-400">
                 {formatFileSize(file.size)} ·{" "}
-                <span className="text-amber-600">Pending</span>
+                <span className="text-amber-600">{t("taskForms.pending")}</span>
               </p>
             </div>
             <button 
@@ -35,7 +37,7 @@ const PendingAttachmentList = ({ files = [], onRemove, disabled = false }) => {
               disabled={disabled}
               onClick={() => onRemove(index)}
               className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-              title="Remove"
+              title={t("taskForms.remove")}
             >
               <X className="h-4 w-4" />
             </button>

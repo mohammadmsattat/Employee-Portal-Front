@@ -3,6 +3,8 @@ import { initReactI18next } from "react-i18next";
 import HttpApi from "i18next-http-backend";
 import LanguageDetector from "i18next-browser-languagedetector";
 
+declare const __BUILD_ID__: string;
+
 i18n
   .use(HttpApi)
   .use(LanguageDetector)
@@ -10,6 +12,8 @@ i18n
   .init({
     supportedLngs: ["en", "ar"],
     fallbackLng: "en",
+    // React already escapes text, so values like dates with "/" or names with "&" must stay as they are
+    interpolation: { escapeValue: false },
     debug: true,
 
     detection: {
@@ -27,7 +31,7 @@ i18n
     },
 
     backend: {
-      loadPath: "/locales/{{lng}}.json",
+      loadPath: `/locales/{{lng}}.json?v=${__BUILD_ID__}`,
     },
 
     react: {
