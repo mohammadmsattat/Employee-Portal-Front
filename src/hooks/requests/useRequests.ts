@@ -41,6 +41,8 @@ export type RequestItem = {
   personImage?: string;
   /** Waiting for this user's answer. */
   canAct: boolean;
+  /** Leave days fall in a pay period that is already closed (shown to approvers). */
+  inClosedPeriod?: boolean;
   from?: string;
   to?: string;
   days?: number;
@@ -79,6 +81,7 @@ const toItem = (kind: RequestKind, raw: any, userId: string): RequestItem => {
     person: raw.userId?.fullName,
     personImage: raw.userId?.profileImage,
     canAct: raw.status === "pending" && idOf(approval.currentApprover) === userId,
+    inClosedPeriod: raw.inClosedPeriod === true,
     from: kind === "leave" ? raw.startDate : kind === "overtime" ? raw.startTime : undefined,
     to: kind === "leave" ? raw.endDate : kind === "overtime" ? raw.endTime : undefined,
     days: kind === "leave" ? Number(raw.days) : undefined,

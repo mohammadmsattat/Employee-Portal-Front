@@ -546,6 +546,7 @@
     "approve": "Approve",
     "reject": "Reject",
     "confirmReject": "Confirm rejection",
+    "closedPeriodWarning": "These days fall in a pay period that is already closed. If you approve, the deduction goes to the next pay period.",
     "rejectPlaceholder": "Why are you rejecting it?",
     "installmentsCount": "{{count}} installments",
     "tabs": {

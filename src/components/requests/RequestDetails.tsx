@@ -105,6 +105,10 @@ export const RequestDetails = ({ item, approving, answering, onClose, onAnswer }
           <p className="text-caption text-muted-foreground">{headline.label}</p>
           <p className="text-[40px] font-light leading-tight text-foreground">{headline.value}</p>
 
+          {approving && item.canAct && item.inClosedPeriod && (
+            <p className="mt-3 rounded-2xl bg-amber-50 px-4 py-3 text-label text-amber-800">{t("requests.closedPeriodWarning")}</p>
+          )}
+
           <dl className="mt-3 flex flex-wrap gap-2">
             {facts.map((fact, index) => (
               <div key={fact.label} className="min-w-[8rem] flex-1">
