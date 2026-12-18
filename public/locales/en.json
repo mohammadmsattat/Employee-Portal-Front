@@ -576,6 +576,7 @@
       "reason": "Reason",
       "rejectionReason": "Why it was rejected",
       "attachment": "Open attachment",
+      "byHr": "Decided by HR",
       "approvals": "Approvals",
       "step": "Step {{number}}",
       "waiting": "Waiting for answer"
@@ -1252,6 +1253,7 @@
       "partly_paid": "Partly paid",
       "paid": "Paid"
     },
+    "lateLeave": "Leave approved after the period that ended {{date}} was closed",
     "lineTypes": {
       "overtime": "Overtime",
       "leave_deduction": "Leave deduction",

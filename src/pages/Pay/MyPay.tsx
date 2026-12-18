@@ -33,7 +33,11 @@ const Lines = ({ title, lines, currency, negative }: { title: string; lines: Pay
           <li key={index} className="flex items-start justify-between gap-3 rounded-2xl bg-white px-4 py-2.5">
             <span className="min-w-0">
               <span className="block text-label font-medium text-foreground">{lineName(line)}</span>
-              {line.description && <span className="block text-caption text-muted-foreground">{line.description}</span>}
+              {(line.lateUntil || line.description) && (
+                <span className="block text-caption text-muted-foreground">
+                  {line.lateUntil ? t("pay.lateLeave", { date: formatDate(line.lateUntil) }) : line.description}
+                </span>
+              )}
             </span>
             <bdi className={cn("shrink-0 text-label font-semibold", negative ? "text-destructive" : "text-foreground")}>
               {negative ? "−" : "+"}

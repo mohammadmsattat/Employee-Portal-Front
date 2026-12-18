@@ -15,7 +15,7 @@ export type PayRow = {
 
 export type MyPay = { currency: string; totalOwed: number; rows: PayRow[] };
 
-export type PayLine = { type: string; label: string; description: string; quantity: number | null; unit: string; amount: number };
+export type PayLine = { type: string; label: string; description: string; lateUntil?: string; quantity: number | null; unit: string; amount: number };
 
 export type MyPayslip = {
   period: { _id: string; startDate: string; endDate: string; status: string };

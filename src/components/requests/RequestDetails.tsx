@@ -166,8 +166,11 @@ export const RequestDetails = ({ item, approving, answering, onClose, onAnswer }
                 return (
                   <li key={step.number} className={cn("flex items-center gap-3 rounded-full py-1.5 pe-3 ps-1.5", step.current && "bg-secondary")}>
                     <PersonAvatar name={step.name} image={step.image} className="h-10 w-10" />
-                    <span className="min-w-0 flex-1 truncate text-label font-semibold text-foreground">
-                      {step.name || t("requests.details.step", { number: step.number })}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-label font-semibold text-foreground">
+                        {step.name || t("requests.details.step", { number: step.number })}
+                      </span>
+                      {step.byHr && <span className="block truncate text-caption text-muted-foreground">{t("requests.details.byHr")}</span>}
                     </span>
                     <span className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-caption font-semibold", colors)}>
                       <StepIcon className="h-3.5 w-3.5" />

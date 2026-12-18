@@ -27,6 +27,8 @@ export type ApprovalStep = {
   name?: string;
   image?: string;
   comment?: string;
+  /** HR decided this step in place of the approver. */
+  byHr?: boolean;
   current: boolean;
 };
 
@@ -69,6 +71,7 @@ const toItem = (kind: RequestKind, raw: any, userId: string): RequestItem => {
       name: step.approverName ?? step.approverId?.fullName,
       image: step.approverId?.profileImage,
       comment: step.comment || undefined,
+      byHr: !!step.byHr,
       current: raw.status === "pending" && step.stepNumber === approval.currentStep,
     }));
 
