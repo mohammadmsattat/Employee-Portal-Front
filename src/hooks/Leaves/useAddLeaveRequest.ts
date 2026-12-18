@@ -322,7 +322,10 @@ const isHoliday = useCallback((date: Date) => {
     } catch (error: any) {
       toast({
         title: i18n.t("requests.toast.failed"),
-        description: error?.data?.message,
+        description:
+          error?.data?.code === "LEAVE_DAYS_OVERLAP" || error?.data?.message?.startsWith("You already have a leave request")
+            ? i18n.t("requests.toast.leaveOverlap")
+            : error?.data?.message,
         variant: "destructive",
       });
     } finally {

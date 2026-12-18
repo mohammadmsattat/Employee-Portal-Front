@@ -603,6 +603,7 @@
       "maxAmount": "You can ask for up to {{max}}"
     },
     "toast": {
+      "leaveOverlap": "You already have a leave request on some of these days.",
       "approved": "Request approved",
       "rejected": "Request rejected",
       "failed": "Could not complete that",
