@@ -1,4 +1,5 @@
 // The Home page on a phone: the numbers first, the live time card while working, small cards two in a row, then the tasks.
+import PayCard from "./PayCard";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -175,6 +176,8 @@ export default function PhoneHome({ attendance, leaveBalances, myRequests, appro
           </span>
         </Tile>
       </div>
+
+      <PayCard />
 
       <TaskDeck tasks={tasks} approvals={approvals} approvalsCount={approvalsCount} />
     </div>

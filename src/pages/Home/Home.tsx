@@ -4,6 +4,7 @@ import AttendanceCard from "@/components/home/AttendanceCard";
 import CalendarCard from "@/components/home/CalendarCard";
 import HomeCard, { Empty } from "@/components/home/HomeCard";
 import LeaveCard from "@/components/home/LeaveCard";
+import PayCard from "@/components/home/PayCard";
 import RequestRows from "@/components/home/RequestRows";
 import TaskDeck from "@/components/home/TaskDeck";
 import PhoneHome from "@/components/home/PhoneHome";
@@ -76,6 +77,7 @@ const Home = () => {
       <div className="stagger mt-3 grid items-stretch gap-2.5 md:mt-4 md:gap-4 md:grid-cols-2 xl:grid-cols-[1fr_2fr_1.05fr]">
         <div className="contents xl:flex xl:flex-col xl:gap-4">
           <LeaveCard balances={leaveBalances} className="order-3 xl:order-1" />
+          <PayCard className="order-4 xl:order-1" />
           <HomeCard
             title={t("home.myRequests")}
             to="/requests"

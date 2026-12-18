@@ -29,6 +29,7 @@ import { activityLogApi } from "./Tasks/activityLogApi";
 import { workspaceDashboardApi } from "./Tasks/workspaceDashboardApi";
 import { globalDashboardApi } from "@/rtk/Tasks/globalDashboardApi";
 import { projectsApi } from "@/rtk/CRM/projectApi";
+import { myPayApi } from "@/rtk/Pay/myPayApi";
 
 export const store = configureStore({
   reducer: {
@@ -61,6 +62,7 @@ export const store = configureStore({
     [globalDashboardApi.reducerPath]: globalDashboardApi.reducer,
     //crm
     [projectsApi.reducerPath]: projectsApi.reducer,
+    [myPayApi.reducerPath]: myPayApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware()
@@ -83,6 +85,7 @@ export const store = configureStore({
       .concat(workspaceDashboardApi.middleware)
       .concat(globalDashboardApi.middleware)
       .concat(projectsApi.middleware)
+      .concat(myPayApi.middleware)
 
       .concat(workspaceApi.middleware)
       .concat(folderApi.middleware)

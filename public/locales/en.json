@@ -1229,5 +1229,38 @@
     "results_one": "{{count}} result",
     "results_other": "{{count}} results",
     "scope": "Task statistics cover {{visible}} of {{total}} project stages. Only accessible task lists are included."
+  },
+  "pay": {
+    "title": "My pay",
+    "card": "My pay",
+    "payslip": "Payslip",
+    "months": "Pay periods",
+    "owedToYou": "Owed to you",
+    "owedHint": "Approved pay that has not been paid to you yet.",
+    "nothingOwed": "Nothing is waiting to be paid to you.",
+    "none": "No approved pay yet.",
+    "loading": "Loading…",
+    "failed": "Could not load your pay.",
+    "baseSalary": "Base salary",
+    "earnings": "Additions",
+    "deductions": "Deductions",
+    "net": "Net pay",
+    "paidSoFar": "Paid so far",
+    "state": {
+      "unpaid": "Waiting for payment",
+      "partly_paid": "Partly paid",
+      "paid": "Paid"
+    },
+    "lineTypes": {
+      "overtime": "Overtime",
+      "leave_deduction": "Leave deduction",
+      "advance": "Advance installment",
+      "advance_deduction": "Advance installment",
+      "held_pay": "Held pay from an earlier period",
+      "bonus": "Bonus",
+      "deduction": "Deduction",
+      "violation": "Violation"
+    },
+    "open": "My pay"
   }
 }

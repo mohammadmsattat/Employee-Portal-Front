@@ -1258,5 +1258,38 @@
     "results_many": "{{count}} نتيجة",
     "results_other": "{{count}} نتيجة",
     "scope": "تغطي إحصاءات المهام {{visible}} من {{total}} مراحل للمشروع. تُحتسب قوائم المهام المتاحة فقط."
+  },
+  "pay": {
+    "title": "راتبي",
+    "card": "راتبي",
+    "payslip": "قسيمة الراتب",
+    "months": "فترات الرواتب",
+    "owedToYou": "المستحق لك",
+    "owedHint": "رواتب معتمدة لم تُدفع لك بعد.",
+    "nothingOwed": "لا شيء بانتظار الدفع لك.",
+    "none": "لا توجد رواتب معتمدة بعد.",
+    "loading": "جارٍ التحميل…",
+    "failed": "تعذّر تحميل راتبك.",
+    "baseSalary": "الراتب الأساسي",
+    "earnings": "الإضافات",
+    "deductions": "الخصومات",
+    "net": "صافي الراتب",
+    "paidSoFar": "المدفوع حتى الآن",
+    "state": {
+      "unpaid": "بانتظار الدفع",
+      "partly_paid": "مدفوع جزئياً",
+      "paid": "مدفوع"
+    },
+    "lineTypes": {
+      "overtime": "العمل الإضافي",
+      "leave_deduction": "خصم إجازة",
+      "advance": "قسط سلفة",
+      "advance_deduction": "قسط سلفة",
+      "held_pay": "راتب محجوز من فترة سابقة",
+      "bonus": "مكافأة",
+      "deduction": "خصم",
+      "violation": "مخالفة"
+    },
+    "open": "راتبي"
   }
 }

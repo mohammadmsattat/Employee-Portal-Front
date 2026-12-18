@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { usePageHeader } from "@/hooks/usePageHeader";
-import { Briefcase, Building, Calendar, ChevronDown, GraduationCap, Landmark, LogOut, Mail, MapPin, Phone, ShieldAlert, User } from "@/components/icons";
+import { Briefcase, Building, Calendar, ChevronDown, GraduationCap, Landmark, LogOut, Mail, MapPin, Phone, ShieldAlert, User, Wallet } from "@/components/icons";
 import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { useIsPhone } from "@/components/home/HomeCard";
 import baseURL from "@/Api/GlobalData";
@@ -114,15 +114,21 @@ const Profile = () => {
     <div className="space-y-4 py-1">
       <header className="flex items-center justify-between gap-3 max-md:hidden">
         <h1 className="page-title max-md:hidden">{t("navigation.myProfile")}</h1>
-        <button
-          type="button"
-          onClick={signOut}
-          disabled={isSigningOut}
-          className="flex h-11 items-center justify-center gap-2 rounded-full border border-red-200 bg-white px-5 text-label font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
-        >
-          <LogOut className="h-4 w-4 rtl:rotate-180" />
-          {t(isSigningOut ? "profile.signingOut" : "navigation.signOut")}
-        </button>
+        <div className="flex items-center gap-2">
+          <Link to="/pay" className="flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white transition hover:bg-portal-hover">
+            <Wallet className="h-4 w-4" />
+            {t("pay.open")}
+          </Link>
+          <button
+            type="button"
+            onClick={signOut}
+            disabled={isSigningOut}
+            className="flex h-11 items-center justify-center gap-2 rounded-full border border-red-200 bg-white px-5 text-label font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+          >
+            <LogOut className="h-4 w-4 rtl:rotate-180" />
+            {t(isSigningOut ? "profile.signingOut" : "navigation.signOut")}
+          </button>
+        </div>
       </header>
 
       <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
