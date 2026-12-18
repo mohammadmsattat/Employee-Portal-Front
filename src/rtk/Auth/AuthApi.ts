@@ -9,6 +9,7 @@ import {
   HrForgotPasswordEndPoint,
   HrSwitchCompanyEndPoint,
   HrMyGroupEndPoint,
+  HrChangePasswordEndPoint,
 } from "@/Api/GlobalData";
 import { saveGroup } from "@/rtk/session";
 
@@ -110,6 +111,15 @@ export const authApi = createApi({
       }),
       invalidatesTags: ["Auth"],
     }),
+
+    // the signed-in employee changes his own password
+    changePassword: builder.mutation<{ status: string }, { currentPassword: string; newPassword: string }>({
+      query: (body) => ({
+        url: HrChangePasswordEndPoint,
+        method: "POST",
+        body,
+      }),
+    }),
   }),
 });
 
@@ -121,4 +131,5 @@ export const {
   useForgotPasswordMutation,
   useVerifyResetCodeMutation,
   useResetPasswordMutation,
+  useChangePasswordMutation,
 } = authApi;

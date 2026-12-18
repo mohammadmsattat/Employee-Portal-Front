@@ -8,6 +8,7 @@ import AddLeaveRequestModal from "@/pages/Leaves/AddLeavesRequestModal";
 import AttendanceActionModal from "@/components/attendance/AttendanceActionModal";
 import { useAttendance } from "@/hooks/Attendance/useAttendance";
 import { useTranslation } from "react-i18next";
+import { ChangePasswordModal } from "@/components/auth/ChangePasswordModal";
 
 // What pages can ask of the layout, via useOutletContext
 export type LayoutContext = {
@@ -24,6 +25,14 @@ const Layout = () => {
   const [advanceOpen, setAdvanceOpen] = useState(false);
   const [overtimeOpen, setOvertimeOpen] = useState(false);
   const [attendanceOpen, setAttendanceOpen] = useState(false);
+  // HR set or generated this employee's password: he chooses his own before anything else
+  const [mustChange, setMustChange] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("user") || "null")?.mustChangePassword === true;
+    } catch {
+      return false;
+    }
+  });
 
   const openModal = (type: "leave" | "advance" | "overtime") => {
     setLeaveOpen(false);
@@ -56,6 +65,7 @@ const Layout = () => {
 
   return (
     <div className="min-h-screen bg-[image:var(--page-gradient)] text-foreground">
+      {mustChange && <ChangePasswordModal forced onClose={() => setMustChange(false)} />}
       <AppHeader />
 
       <main className="relative min-h-screen w-full md:min-h-[calc(100dvh-92px)] px-3 pb-28 pt-3 sm:px-6 md:px-8 md:pb-10 md:pt-8 xl:px-10">

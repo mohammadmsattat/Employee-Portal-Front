@@ -2,12 +2,13 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { usePageHeader } from "@/hooks/usePageHeader";
-import { Briefcase, Building, Calendar, ChevronDown, GraduationCap, Landmark, LogOut, Mail, MapPin, Phone, ShieldAlert, User, Wallet } from "@/components/icons";
+import { Briefcase, Building, Calendar, ChevronDown, GraduationCap, Landmark, LogOut, Mail, MapPin, Phone, ShieldAlert, User, Wallet, Lock } from "@/components/icons";
 import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { useIsPhone } from "@/components/home/HomeCard";
 import baseURL from "@/Api/GlobalData";
 import { getInitials } from "@/lib/utils";
 import { useSignOut } from "@/hooks/Auth/useSignOut";
+import { ChangePasswordModal } from "@/components/auth/ChangePasswordModal";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,7 @@ const Profile = () => {
   const phone = useIsPhone();
   // phone: personal and job stay open, the rest opens on a tap
   const [open, setOpen] = useState<string[]>([]);
+  const [changingPassword, setChangingPassword] = useState(false);
 
   const user = JSON.parse(localStorage.getItem("user") || "null");
   if (!user) {
@@ -121,6 +123,14 @@ const Profile = () => {
           </Link>
           <button
             type="button"
+            onClick={() => setChangingPassword(true)}
+            className="flex h-11 items-center justify-center gap-2 rounded-full border border-slate-300/70 bg-white px-5 text-label font-semibold text-foreground transition hover:bg-secondary"
+          >
+            <Lock className="h-4 w-4" />
+            {t("changePassword.title")}
+          </button>
+          <button
+            type="button"
             onClick={signOut}
             disabled={isSigningOut}
             className="flex h-11 items-center justify-center gap-2 rounded-full border border-red-200 bg-white px-5 text-label font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
@@ -130,6 +140,20 @@ const Profile = () => {
           </button>
         </div>
       </header>
+
+      {/* phone: the two actions the header shows on a computer */}
+      <div className="flex gap-2 md:hidden">
+        <Link to="/pay" className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-4 text-label font-semibold text-white">
+          <Wallet className="h-4 w-4" />
+          {t("pay.open")}
+        </Link>
+        <button type="button" onClick={() => setChangingPassword(true)} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-white px-4 text-label font-semibold text-foreground">
+          <Lock className="h-4 w-4" />
+          {t("changePassword.title")}
+        </button>
+      </div>
+
+      {changingPassword && <ChangePasswordModal onClose={() => setChangingPassword(false)} />}
 
       <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
         {/* phone: the person first, small and round, then who they are and how to reach them */}

@@ -1262,5 +1262,21 @@
       "violation": "Violation"
     },
     "open": "My pay"
+  },
+  "changePassword": {
+    "title": "Change password",
+    "forcedTitle": "Choose your password",
+    "forcedHint": "Your password was set for you. Choose your own to continue.",
+    "current": "Current password",
+    "new": "New password",
+    "again": "New password again",
+    "save": "Save password",
+    "saving": "Saving…",
+    "done": "Password changed",
+    "tooShort": "The new password must be at least 8 characters.",
+    "mismatch": "The two new passwords are not the same.",
+    "same": "Choose a password different from the current one.",
+    "wrongCurrent": "The current password is wrong.",
+    "failed": "Could not change the password. Try again."
   }
 }
