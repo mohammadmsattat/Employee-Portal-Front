@@ -106,7 +106,7 @@ export const RequestDetails = ({ item, approving, answering, onClose, onAnswer }
           <p className="text-[40px] font-light leading-tight text-foreground">{headline.value}</p>
 
           {approving && item.canAct && item.inClosedPeriod && (
-            <p className="mt-3 rounded-2xl bg-amber-50 px-4 py-3 text-label text-amber-800">{t("requests.closedPeriodWarning")}</p>
+            <p className="mt-3 rounded-2xl bg-amber-50 px-4 py-3 text-label text-amber-800">{t(item.kind === "overtime" ? "requests.closedPeriodWarningOvertime" : "requests.closedPeriodWarning")}</p>
           )}
 
           <dl className="mt-3 flex flex-wrap gap-2">

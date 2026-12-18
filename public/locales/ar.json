@@ -557,6 +557,7 @@
     "reject": "رفض",
     "confirmReject": "تأكيد الرفض",
     "closedPeriodWarning": "هذه الأيام ضمن فترة رواتب مغلقة بالفعل. عند الموافقة سيُحتسب الخصم في فترة الرواتب التالية.",
+    "closedPeriodWarningOvertime": "هذا اليوم ضمن فترة رواتب مغلقة بالفعل. عند الموافقة سيُدفع في فترة الرواتب التالية.",
     "rejectPlaceholder": "ما سبب الرفض؟",
     "installmentsCount": "{{count}} أقساط",
     "tabs": {
