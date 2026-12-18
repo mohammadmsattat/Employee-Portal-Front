@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { usePageHeader } from "@/hooks/usePageHeader";
-import { Briefcase, Building, Calendar, ChevronDown, GraduationCap, Landmark, LogOut, Mail, MapPin, Phone, ShieldAlert, User, Wallet, Lock } from "@/components/icons";
+import { Briefcase, Building, Calendar, ChevronDown, FileText, GraduationCap, Landmark, LogOut, Mail, MapPin, Phone, ShieldAlert, User, Wallet, Lock } from "@/components/icons";
 import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { useIsPhone } from "@/components/home/HomeCard";
 import baseURL from "@/Api/GlobalData";
@@ -121,6 +121,10 @@ const Profile = () => {
             <Wallet className="h-4 w-4" />
             {t("pay.open")}
           </Link>
+          <Link to="/files" className="flex h-11 items-center justify-center gap-2 rounded-full border border-slate-300/70 bg-white px-5 text-label font-semibold text-foreground transition hover:bg-secondary">
+            <FileText className="h-4 w-4" />
+            {t("files.open")}
+          </Link>
           <button
             type="button"
             onClick={() => setChangingPassword(true)}
@@ -146,6 +150,10 @@ const Profile = () => {
         <Link to="/pay" className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-4 text-label font-semibold text-white">
           <Wallet className="h-4 w-4" />
           {t("pay.open")}
+        </Link>
+        <Link to="/files" className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-white px-4 text-label font-semibold text-foreground">
+          <FileText className="h-4 w-4" />
+          {t("files.open")}
         </Link>
         <button type="button" onClick={() => setChangingPassword(true)} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-white px-4 text-label font-semibold text-foreground">
           <Lock className="h-4 w-4" />
