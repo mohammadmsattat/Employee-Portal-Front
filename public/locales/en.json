@@ -1265,8 +1265,8 @@
   },
   "changePassword": {
     "title": "Change password",
-    "forcedTitle": "Choose your password",
-    "forcedHint": "Your password was set for you. Choose your own to continue.",
+    "warning": "Your password was set by HR. We recommend changing it to one only you know.",
+    "dismiss": "Not now",
     "current": "Current password",
     "new": "New password",
     "again": "New password again",

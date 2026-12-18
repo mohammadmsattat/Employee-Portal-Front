@@ -25,14 +25,15 @@ const Layout = () => {
   const [advanceOpen, setAdvanceOpen] = useState(false);
   const [overtimeOpen, setOvertimeOpen] = useState(false);
   const [attendanceOpen, setAttendanceOpen] = useState(false);
-  // HR set or generated this employee's password: he chooses his own before anything else
-  const [mustChange, setMustChange] = useState(() => {
+  // HR set or generated this employee's password: a warning suggests choosing his own (he may ignore it)
+  const [passwordWarning, setPasswordWarning] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("user") || "null")?.mustChangePassword === true;
     } catch {
       return false;
     }
   });
+  const [changingPassword, setChangingPassword] = useState(false);
 
   const openModal = (type: "leave" | "advance" | "overtime") => {
     setLeaveOpen(false);
@@ -65,8 +66,30 @@ const Layout = () => {
 
   return (
     <div className="min-h-screen bg-[image:var(--page-gradient)] text-foreground">
-      {mustChange && <ChangePasswordModal forced onClose={() => setMustChange(false)} />}
       <AppHeader />
+      {passwordWarning && (
+        <div className="mx-3 mt-3 flex flex-wrap items-center gap-3 rounded-2xl bg-amber-50 px-4 py-3 text-label text-amber-800 sm:mx-6 md:mx-8 xl:mx-10">
+          <span className="min-w-0 flex-1">{t("changePassword.warning")}</span>
+          <button type="button" onClick={() => setChangingPassword(true)} className="h-9 rounded-full bg-amber-600 px-4 text-label font-semibold text-white hover:bg-amber-700">
+            {t("changePassword.title")}
+          </button>
+          <button type="button" onClick={() => setPasswordWarning(false)} className="h-9 rounded-full px-3 text-label font-semibold text-amber-800 hover:bg-amber-100">
+            {t("changePassword.dismiss")}
+          </button>
+        </div>
+      )}
+      {changingPassword && (
+        <ChangePasswordModal
+          onClose={() => {
+            setChangingPassword(false);
+            try {
+              if (JSON.parse(localStorage.getItem("user") || "null")?.mustChangePassword !== true) setPasswordWarning(false);
+            } catch {
+              // keep the warning
+            }
+          }}
+        />
+      )}
 
       <main className="relative min-h-screen w-full md:min-h-[calc(100dvh-92px)] px-3 pb-28 pt-3 sm:px-6 md:px-8 md:pb-10 md:pt-8 xl:px-10">
         <div key={pathname} className="mx-auto max-w-[1600px] animate-rise">

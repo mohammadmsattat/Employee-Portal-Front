@@ -1,5 +1,4 @@
-// The employee changes his own password. `forced`: he must do it before using the portal
-// (HR set or generated his password), so the window has no way to close.
+// The employee changes his own password.
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Modal } from "@/components/ui/modal";
@@ -9,7 +8,7 @@ import { useChangePasswordMutation } from "@/rtk/Auth/AuthApi";
 
 const MIN_LENGTH = 8;
 
-export const ChangePasswordModal = ({ forced = false, onClose }: { forced?: boolean; onClose: () => void }) => {
+export const ChangePasswordModal = ({ onClose }: { onClose: () => void }) => {
   const { t } = useTranslation();
   const { toast } = useToast();
   const [changePassword, { isLoading }] = useChangePasswordMutation();
@@ -43,16 +42,12 @@ export const ChangePasswordModal = ({ forced = false, onClose }: { forced?: bool
     <Modal
       open
       onClose={onClose}
-      locked={forced}
-      title={t(forced ? "changePassword.forcedTitle" : "changePassword.title")}
-      eyebrow={forced ? t("changePassword.forcedHint") : undefined}
+      title={t("changePassword.title")}
       footer={
         <>
-          {!forced && (
-            <button type="button" className={secondaryButton} onClick={onClose}>
-              {t("buttons.cancel")}
-            </button>
-          )}
+          <button type="button" className={secondaryButton} onClick={onClose}>
+            {t("buttons.cancel")}
+          </button>
           <button type="button" className={primaryButton} onClick={submit} disabled={isLoading || !current || !next || !again}>
             {isLoading ? t("changePassword.saving") : t("changePassword.save")}
           </button>
