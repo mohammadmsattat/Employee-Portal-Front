@@ -45,7 +45,7 @@ const DesktopHeader = () => {
 
   return (
     <>
-      <header ref={headerRef} className="fixed inset-x-0 top-0 z-50 hidden border-b border-white/60 bg-background/55 px-4 py-3 backdrop-blur-2xl sm:px-6 md:flex md:px-8 xl:px-10">
+      <header ref={headerRef} className="fixed inset-x-0 top-0 z-50 hidden bg-white/80 px-4 py-3 shadow-[0_8px_24px_-14px_rgba(30,50,110,0.35)] backdrop-blur-xl sm:px-6 md:flex md:px-8 xl:px-10">
         <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-3">
           {/* BRAND */}
           <Link to="/" className="flex h-14 shrink-0 items-center gap-3 lg:pe-4">
@@ -54,7 +54,7 @@ const DesktopHeader = () => {
           </Link>
 
           {/* NAVIGATION */}
-          <nav ref={pill.box as any} className="relative flex items-center gap-1 rounded-full bg-white/60 p-1.5">
+          <nav ref={pill.box as any} className="relative flex items-center gap-1 rounded-full bg-secondary/70 p-1.5">
             {pill.indicator}
             {NAV_ITEMS.map((item) => {
               const active = isPathActive(pathname, item);
@@ -77,7 +77,7 @@ const DesktopHeader = () => {
           {/* ACTIONS */}
           <div className="flex items-center gap-2">
             {/* one soft pill for the small buttons */}
-            <div className="flex items-center gap-1 rounded-full bg-white/60 p-1.5 [&_.icon-btn]:!h-11 [&_.icon-btn]:border-transparent [&_div.relative>.icon-btn]:!w-11">
+            <div className="flex items-center gap-1 rounded-full bg-secondary/70 p-1.5 [&_.icon-btn]:!h-11 [&_.icon-btn]:border-transparent [&_div.relative>.icon-btn]:!w-11">
               <ThemeToggle className="h-11 w-11" />
               <LanguageToggle
                 className="icon-btn h-11 w-11 justify-center border-transparent bg-transparent hover:bg-white lg:!w-auto lg:min-w-[104px] lg:px-4"
@@ -106,7 +106,7 @@ const DesktopHeader = () => {
             <Link
               to="/profile"
               title={t("navigation.myProfile")}
-              className={`flex h-14 items-center gap-3 rounded-full bg-white/60 p-1 transition hover:bg-white xl:pe-6 ${
+              className={`flex h-14 items-center gap-3 rounded-full bg-secondary/70 p-1 transition hover:bg-secondary xl:pe-6 ${
                 pathname.startsWith("/profile") ? "ring-2 ring-foreground" : ""
               }`}
             >
