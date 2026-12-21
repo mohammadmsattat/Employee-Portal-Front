@@ -30,6 +30,7 @@ import Layout from "./components/layout/Layout";
 import Requests from "./pages/Requests/Requests";
 import MyPay from "./pages/Pay/MyPay";
 import MyFiles from "./pages/Files/MyFiles";
+import MyRecord from "./pages/Attendance/MyRecord";
 import { getSessionExpiry } from "@/rtk/session";
 
 const queryClient = new QueryClient();
@@ -111,6 +112,7 @@ const AppRoutes = () => {
             <Route path="/profile" element={<Profile />} />
             <Route path="/pay" element={<MyPay />} />
             <Route path="/files" element={<MyFiles />} />
+            <Route path="/attendance-record" element={<MyRecord />} />
 
             {/* Task management; statistics open inside it */}
             <Route path="/tasks" element={<TasksPage />} />

@@ -1270,6 +1270,40 @@
       "none": "Not added"
     }
   },
+  "record": {
+    "title": "My attendance record",
+    "open": "My attendance record",
+    "hint": "Your late arrivals, absences and similar, and what was done about each one. This page is only for you to see.",
+    "loading": "Loading…",
+    "loadFailed": "Could not load your record",
+    "none": "Nothing here. You have no violations in the last 90 days.",
+    "standing": "Where you stand now",
+    "count": "{{count}} so far in this period",
+    "nextAt": "At {{n}}:",
+    "minutes": "{{count}} min",
+    "occurrence": "number {{n}} in the period",
+    "excused": "Excused",
+    "deduct": "{{value}} {{unit}} deducted",
+    "deductFixed": "Fixed deduction {{value}}",
+    "types": {
+      "late": "Late",
+      "severe_late": "Severe late",
+      "absence": "Absence",
+      "early_leave": "Early leave",
+      "no_punch": "No punch"
+    },
+    "actions": {
+      "warning": "Warning",
+      "escalation": "Sent to HR",
+      "deduction": "Deduction"
+    },
+    "units": {
+      "day": "day",
+      "hour": "hour",
+      "minutes": "minutes",
+      "fixed": "fixed"
+    }
+  },
   "pay": {
     "title": "My pay",
     "card": "My pay",
