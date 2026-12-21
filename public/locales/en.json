@@ -839,6 +839,11 @@
   },
   "profile": {
     "tabDetails": "Details",
+    "tabHint": {
+      "filesAttention": "{{count}} need attention",
+      "filesOk": "All up to date",
+      "recordClean": "Clean record"
+    },
     "active": "Active",
     "inactive": "Inactive",
     "since": "Since {{date}}",

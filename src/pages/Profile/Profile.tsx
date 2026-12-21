@@ -11,7 +11,10 @@ import { useSignOut } from "@/hooks/Auth/useSignOut";
 import { ChangePasswordModal } from "@/components/auth/ChangePasswordModal";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { useSlidingPill } from "@/hooks/useSlidingPill";
+import { amountText } from "@/lib/payFormat";
+import { useGetMyPayQuery } from "@/rtk/Pay/myPayApi";
+import { useGetMyFilesQuery } from "@/rtk/Files/myFilesApi";
+import { useGetMyRecordQuery } from "@/rtk/Attendance/myRecordApi";
 import MyPay from "@/pages/Pay/MyPay";
 import MyFiles from "@/pages/Files/MyFiles";
 import MyRecord from "@/pages/Attendance/MyRecord";
@@ -30,14 +33,12 @@ const Profile = () => {
 
   // the pages that belong to the profile are its tabs: /profile?tab=pay | files | record
   const [params, setParams] = useSearchParams();
-  const tabs = [
-    { id: "details", label: t("profile.tabDetails"), icon: User },
-    { id: "pay", label: t("pay.title"), icon: Wallet },
-    { id: "files", label: t("files.title"), icon: FileText },
-    { id: "record", label: t("record.title"), icon: AlertTriangle },
-  ];
-  const tab = tabs.find((x) => x.id === params.get("tab"))?.id ?? "details";
-  const tabPill = useSlidingPill(tab);
+  const tabIds = ["details", "pay", "files", "record"];
+  const tab = tabIds.find((id) => id === params.get("tab")) ?? "details";
+  // the same data the tabs show (cached), for the small line under each tab name
+  const { data: payData } = useGetMyPayQuery();
+  const { data: filesData } = useGetMyFilesQuery();
+  const { data: recordData } = useGetMyRecordQuery();
 
   const user = JSON.parse(localStorage.getItem("user") || "null");
   if (!user) {
@@ -119,6 +120,14 @@ const Profile = () => {
   // Share of the details an employee can fill in that are filled in
   const checks = [user.profileImage, user.email, user.phoneNumber, user.nationality, user.dateOfBirth, user.gender, user.maritalStatus, user.bankDetails?.iban, user.emergencyContact?.name, user.emergencyContact?.phone, user.education?.highestLevel];
   const complete = Math.round((checks.filter(Boolean).length / checks.length) * 100);
+  const needAttention = (filesData?.data ?? []).filter((k) => ["expired", "expiring", "missing"].includes(k.state)).length;
+  const violations = (recordData?.standing ?? []).reduce((n, x) => n + x.count, 0);
+  const tabs = [
+    { id: "details", label: t("profile.tabDetails"), icon: User, hint: t("profile.mobile.complete", { percent: `\u2066${complete}%\u2069` }), warn: false },
+    { id: "pay", label: t("pay.title"), icon: Wallet, hint: payData ? `${t("pay.owedToYou")}: ${amountText(payData.data.totalOwed, payData.data.currency)}` : "…", warn: false },
+    { id: "files", label: t("files.title"), icon: FileText, hint: filesData ? (needAttention ? t("profile.tabHint.filesAttention", { count: needAttention }) : t("profile.tabHint.filesOk")) : "…", warn: needAttention > 0 },
+    { id: "record", label: t("record.title"), icon: AlertTriangle, hint: recordData ? (violations ? t("record.count", { count: violations }) : t("profile.tabHint.recordClean")) : "…", warn: violations > 0 },
+  ];
   const photo = user.profileImage && !user.profileImage.startsWith("http") ? `${baseURL}${user.profileImage}` : user.profileImage;
 
   const chips = [
@@ -162,8 +171,7 @@ const Profile = () => {
 
       {changingPassword && <ChangePasswordModal onClose={() => setChangingPassword(false)} />}
 
-      <nav aria-label={t("navigation.myProfile")} ref={tabPill.box} className="relative flex gap-1 overflow-x-auto rounded-full bg-white/60 p-1.5">
-        {tabPill.indicator}
+      <nav aria-label={t("navigation.myProfile")} className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         {tabs.map((item) => {
           const isActive = tab === item.id;
           const Icon = item.icon;
@@ -171,13 +179,22 @@ const Profile = () => {
             <button
               key={item.id}
               type="button"
-              ref={tabPill.setItem(item.id)}
               aria-current={isActive ? "page" : undefined}
               onClick={() => setParams(item.id === "details" ? {} : { tab: item.id }, { replace: true })}
-              className={cn("relative flex min-h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-label font-semibold transition", isActive ? "text-primary-foreground" : "text-slate-600 hover:bg-white")}
+              className={cn(
+                "group flex min-w-0 items-center gap-3 rounded-[20px] p-3 text-start transition duration-300",
+                isActive ? "bg-primary text-primary-foreground shadow-pill" : "bg-white text-foreground hover:-translate-y-0.5 hover:bg-secondary",
+              )}
             >
-              <Icon className="h-4 w-4 shrink-0" />
-              {item.label}
+              <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition", isActive ? "bg-white/20" : "bg-primary/10 text-primary group-hover:bg-primary/15")}>
+                <Icon className="h-5 w-5" />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-label font-semibold">{item.label}</span>
+                <span className={cn("block truncate text-caption", isActive ? "text-primary-foreground/80" : item.warn ? "text-amber-600" : "text-muted-foreground")}>
+                  <bdi>{item.hint}</bdi>
+                </span>
+              </span>
             </button>
           );
         })}

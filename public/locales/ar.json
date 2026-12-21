@@ -852,6 +852,11 @@
   },
   "profile": {
     "tabDetails": "التفاصيل",
+    "tabHint": {
+      "filesAttention": "{{count}} تحتاج إلى انتباهك",
+      "filesOk": "كل شيء محدّث",
+      "recordClean": "سجل نظيف"
+    },
     "active": "نشط",
     "inactive": "غير نشط",
     "since": "منذ {{date}}",
