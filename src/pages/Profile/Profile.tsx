@@ -184,8 +184,8 @@ const Profile = () => {
             </p>
           )}
           <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-            <span className={cn("rounded-full px-2.5 py-1 text-caption font-medium", user.isActive ? "bg-emerald-50 text-emerald-700" : "bg-destructive/15 text-destructive")}>
-              {t(user.isActive ? "profile.active" : "profile.inactive")}
+            <span className={cn("rounded-full px-2.5 py-1 text-caption font-medium", user.employmentStatus !== false ? "bg-emerald-50 text-emerald-700" : "bg-destructive/15 text-destructive")}>
+              {t(user.employmentStatus !== false ? "profile.active" : "profile.inactive")}
             </span>
             {chips.map(({ icon: Icon, text }) => (
               <span key={text} className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-caption text-foreground">
@@ -253,10 +253,10 @@ const Profile = () => {
               <span
                 className={cn(
                   "rounded-full px-3 py-1.5 text-label font-semibold",
-                  user.isActive ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600",
+                  user.employmentStatus !== false ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600",
                 )}
               >
-                {t(user.isActive ? "profile.active" : "profile.inactive")}
+                {t(user.employmentStatus !== false ? "profile.active" : "profile.inactive")}
               </span>
               {chips.map(({ icon: Icon, text }) => (
                 <span key={text} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-label font-medium text-slate-600">
