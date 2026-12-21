@@ -123,16 +123,16 @@ const Profile = () => {
   const needAttention = (filesData?.data ?? []).filter((k) => ["expired", "expiring", "missing"].includes(k.state)).length;
   const violations = (recordData?.standing ?? []).reduce((n, x) => n + x.count, 0);
   const tabs = [
-    { id: "details", label: t("profile.tabDetails"), icon: User, hint: t("profile.mobile.complete", { percent: `\u2066${complete}%\u2069` }), warn: false, tone: "bg-blue-50 text-blue-700" },
-    { id: "pay", label: t("pay.title"), icon: Wallet, hint: payData ? `${t("pay.owedToYou")}: ${amountText(payData.data.totalOwed, payData.data.currency)}` : "…", warn: false, tone: "bg-emerald-50 text-emerald-700" },
-    { id: "files", label: t("files.title"), icon: FileText, hint: filesData ? (needAttention ? t("profile.tabHint.filesAttention", { count: needAttention }) : t("profile.tabHint.filesOk")) : "…", warn: needAttention > 0, tone: "bg-sky-50 text-sky-700" },
-    { id: "record", label: t("record.title"), icon: AlertTriangle, hint: recordData ? (violations ? t("record.count", { count: violations }) : t("profile.tabHint.recordClean")) : "…", warn: violations > 0, tone: "bg-emerald-50 text-emerald-700" },
+    { id: "details", label: t("profile.tabDetails"), icon: User, hint: t("profile.mobile.complete", { percent: `\u2066${complete}%\u2069` }), warn: false },
+    { id: "pay", label: t("pay.title"), icon: Wallet, hint: payData ? `${t("pay.owedToYou")}: ${amountText(payData.data.totalOwed, payData.data.currency)}` : "…", warn: false },
+    { id: "files", label: t("files.title"), icon: FileText, hint: filesData ? (needAttention ? t("profile.tabHint.filesAttention", { count: needAttention }) : t("profile.tabHint.filesOk")) : "…", warn: needAttention > 0 },
+    { id: "record", label: t("record.title"), icon: AlertTriangle, hint: recordData ? (violations ? t("record.count", { count: violations }) : t("profile.tabHint.recordClean")) : "…", warn: violations > 0 },
   ];
 
   const chips = [
-    { icon: Building, text: user.department?.name, tone: "bg-blue-50 text-blue-700", iconTone: "text-blue-500" },
-    { icon: MapPin, text: user.branch?.name, tone: "bg-emerald-50 text-emerald-700", iconTone: "text-emerald-500" },
-    { icon: Calendar, text: user.hireDate && t("profile.since", { date: date(user.hireDate) }), tone: "bg-violet-50 text-violet-700", iconTone: "text-violet-500" },
+    { icon: Building, text: user.department?.name },
+    { icon: MapPin, text: user.branch?.name },
+    { icon: Calendar, text: user.hireDate && t("profile.since", { date: date(user.hireDate) }) },
   ].filter((chip) => chip.text);
 
   return (
@@ -148,11 +148,9 @@ const Profile = () => {
       {changingPassword && <ChangePasswordModal onClose={() => setChangingPassword(false)} />}
 
       {/* Computer: who you are, always on top, with the account actions */}
-      <section className="relative flex flex-wrap items-center gap-x-6 gap-y-4 overflow-hidden rounded-[28px] bg-white p-6 shadow-soft max-md:hidden">
-        <span aria-hidden className="pointer-events-none absolute -end-16 -top-24 h-64 w-64 rounded-full bg-blue-100/70 blur-2xl" />
-        <span aria-hidden className="pointer-events-none absolute -bottom-28 start-1/3 h-56 w-56 rounded-full bg-violet-100/60 blur-2xl" />
-        <PersonAvatar name={user.fullName} image={user.profileImage} className="relative h-24 w-24 text-[32px] shadow-lg ring-4 ring-white [&>span]:!bg-primary/10 [&>span]:!text-primary" />
-        <div className="relative min-w-[260px] flex-1">
+      <section className="surface flex flex-wrap items-center gap-x-6 gap-y-4 p-6 max-md:hidden">
+        <PersonAvatar name={user.fullName} image={user.profileImage} className="h-24 w-24 text-[32px] ring-4 ring-white" />
+        <div className="min-w-[260px] flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="truncate text-[26px] font-medium leading-tight text-foreground">
               <bdi>{user.fullName}</bdi>
@@ -167,27 +165,27 @@ const Profile = () => {
             </p>
           )}
           <div className="mt-3 flex flex-wrap gap-2">
-            {chips.map(({ icon: Icon, text, tone, iconTone }) => (
-              <span key={text} className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-label font-medium", tone)}>
-                <Icon className={cn("h-3.5 w-3.5", iconTone)} />
+            {chips.map(({ icon: Icon, text }) => (
+              <span key={text} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-label font-medium text-slate-600">
+                <Icon className="h-3.5 w-3.5 text-primary" />
                 <bdi>{text}</bdi>
               </span>
             ))}
           </div>
           <div className="mt-4 flex max-w-md items-center gap-3">
-            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-blue-100/70">
-              <div className="h-full rounded-full bg-gradient-to-r from-primary to-violet-500 transition-all" style={{ width: `${complete}%` }} />
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-blue-100/70">
+              <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${complete}%` }} />
             </div>
-            <span className="shrink-0 text-caption font-semibold text-foreground">
+            <span className="shrink-0 text-caption font-medium text-muted-foreground">
               {t("profile.mobile.complete", { percent: `\u2066${complete}%\u2069` })}
             </span>
           </div>
         </div>
-        <div className="relative flex w-full flex-col gap-2 sm:w-auto sm:min-w-[190px]">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-[190px]">
           <button
             type="button"
             onClick={() => setChangingPassword(true)}
-            className="flex h-11 items-center justify-center gap-2 rounded-full bg-primary/10 px-5 text-label font-semibold text-primary transition hover:bg-primary/15"
+            className="flex h-11 items-center justify-center gap-2 rounded-full border border-slate-300/70 bg-white px-5 text-label font-semibold text-foreground transition hover:bg-secondary"
           >
             <Lock className="h-4 w-4" />
             {t("changePassword.title")}
@@ -196,7 +194,7 @@ const Profile = () => {
             type="button"
             onClick={signOut}
             disabled={isSigningOut}
-            className="flex h-11 items-center justify-center gap-2 rounded-full bg-red-50 px-5 text-label font-semibold text-red-600 transition hover:bg-red-100 disabled:opacity-60"
+            className="flex h-11 items-center justify-center gap-2 rounded-full border border-red-200 bg-white px-5 text-label font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
           >
             <LogOut className="h-4 w-4 rtl:rotate-180" />
             {t(isSigningOut ? "profile.signingOut" : "navigation.signOut")}
@@ -204,7 +202,7 @@ const Profile = () => {
         </div>
       </section>
 
-      <nav aria-label={t("navigation.myProfile")} className="flex gap-1 overflow-x-auto rounded-full bg-white p-1.5 shadow-soft">
+      <nav aria-label={t("navigation.myProfile")} className="flex gap-1 overflow-x-auto rounded-full bg-white p-1.5">
         {tabs.map((item) => {
           const isActive = tab === item.id;
           const Icon = item.icon;
@@ -224,7 +222,7 @@ const Profile = () => {
               <span
                 className={cn(
                   "hidden truncate rounded-full px-2 py-0.5 text-caption font-medium lg:inline",
-                  isActive ? "bg-white/20 text-primary-foreground" : item.warn ? "bg-amber-50 text-amber-700" : item.tone,
+                  isActive ? "bg-white/20 text-primary-foreground" : item.warn ? "bg-amber-50 text-amber-700" : "bg-secondary text-muted-foreground",
                 )}
               >
                 <bdi>{item.hint}</bdi>

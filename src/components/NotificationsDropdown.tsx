@@ -115,7 +115,7 @@ const NotificationsDropdown = ({
       >
         <NotificationsIcon className="h-5 w-5" />
         {unread.length > 0 && (
-          <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white">
+          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-caption font-bold text-white">
             {unread.length}
           </span>
         )}
