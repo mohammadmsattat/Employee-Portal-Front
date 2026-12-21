@@ -621,7 +621,15 @@
       "conditionAttachment": "يحتاج مستنداً داعماً",
       "conditionService": "بعد {{months}} أشهر من الخدمة",
       "conditionAtOnce": "يُسدد دفعة واحدة",
-      "conditionParts": "يمكن سداده على دفعات (حتى {{months}} أشهر)"
+      "conditionParts": "يمكن سداده على دفعات (حتى {{months}} أشهر)",
+      "rulesTitle": "ما تحتاجه هذه السلفة",
+      "ruleLimit": "أقصى مبلغ يمكن طلبه",
+      "ruleDocument": "المستند الداعم",
+      "ruleService": "مدة الخدمة المطلوبة",
+      "rulePayback": "السداد",
+      "documentNeeded": "مطلوب، أرفقه في الأسفل",
+      "documentNotNeeded": "غير مطلوب",
+      "perMonth": "{{months}} أشهر، {{value}} كل شهر"
     },
     "toast": {
       "leaveOverlap": "لديك بالفعل طلب إجازة في بعض هذه الأيام.",

@@ -611,7 +611,15 @@
       "conditionAttachment": "Needs a supporting document",
       "conditionService": "After {{months}} months of service",
       "conditionAtOnce": "Paid back at once",
-      "conditionParts": "Can be paid back in parts (up to {{months}} months)"
+      "conditionParts": "Can be paid back in parts (up to {{months}} months)",
+      "rulesTitle": "What this advance needs",
+      "ruleLimit": "Most you can ask for",
+      "ruleDocument": "Supporting document",
+      "ruleService": "Service needed",
+      "rulePayback": "Pay back",
+      "documentNeeded": "Required, attach it below",
+      "documentNotNeeded": "Not needed",
+      "perMonth": "{{months}} months, {{value}} each month"
     },
     "toast": {
       "leaveOverlap": "You already have a leave request on some of these days.",
