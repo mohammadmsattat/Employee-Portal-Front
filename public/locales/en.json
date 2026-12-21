@@ -1339,6 +1339,8 @@
     }
   },
   "pay": {
+    "totalNet": "Total net pay",
+    "progress": "{{percent}} paid",
     "title": "My pay",
     "card": "My pay",
     "payslip": "Payslip",
