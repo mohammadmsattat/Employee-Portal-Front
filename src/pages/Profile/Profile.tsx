@@ -5,8 +5,6 @@ import { usePageHeader } from "@/hooks/usePageHeader";
 import { AlertTriangle, Briefcase, Building, Calendar, ChevronDown, FileText, GraduationCap, Landmark, LogOut, Mail, MapPin, Phone, ShieldAlert, User, Wallet, Lock } from "@/components/icons";
 import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { useIsPhone } from "@/components/home/HomeCard";
-import baseURL from "@/Api/GlobalData";
-import { getInitials } from "@/lib/utils";
 import { useSignOut } from "@/hooks/Auth/useSignOut";
 import { ChangePasswordModal } from "@/components/auth/ChangePasswordModal";
 import { formatDate } from "@/lib/format";
@@ -130,7 +128,6 @@ const Profile = () => {
     { id: "files", label: t("files.title"), icon: FileText, hint: filesData ? (needAttention ? t("profile.tabHint.filesAttention", { count: needAttention }) : t("profile.tabHint.filesOk")) : "…", warn: needAttention > 0 },
     { id: "record", label: t("record.title"), icon: AlertTriangle, hint: recordData ? (violations ? t("record.count", { count: violations }) : t("profile.tabHint.recordClean")) : "…", warn: violations > 0 },
   ];
-  const photo = user.profileImage && !user.profileImage.startsWith("http") ? `${baseURL}${user.profileImage}` : user.profileImage;
 
   const chips = [
     { icon: Building, text: user.department?.name },
