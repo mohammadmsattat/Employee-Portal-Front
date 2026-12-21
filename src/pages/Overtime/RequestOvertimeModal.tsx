@@ -23,7 +23,6 @@ const AddOvertimeRequestModal = ({ isOpen, onClose }: { isOpen: boolean; onClose
 
   // some types are only for days off, others only for working days
   const notAllowed = (date: Date) => {
-    if (date < new Date()) return true;
     const dayOff = isHoliday(date);
     return (selectedOvertime?.typeKey === "holiday" && !dayOff) || (selectedOvertime?.typeKey === "normal" && dayOff);
   };
