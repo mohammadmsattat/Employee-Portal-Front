@@ -1335,6 +1335,15 @@
     "card": "My pay",
     "payslip": "Payslip",
     "viewDetails": "View details",
+    "violationLine": "Violation deductions",
+    "occurrence": "Occurrence {{n}}",
+    "violationTypes": {
+      "late": "Late arrival",
+      "severe_late": "Severe late arrival",
+      "absence": "Absence",
+      "early_leave": "Early leave",
+      "no_punch": "Missed punch"
+    },
     "months": "Pay periods",
     "owedToYou": "Owed to you",
     "owedHint": "Approved pay that has not been paid to you yet.",

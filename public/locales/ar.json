@@ -1364,6 +1364,15 @@
     "card": "راتبي",
     "payslip": "قسيمة الراتب",
     "viewDetails": "عرض التفاصيل",
+    "violationLine": "خصومات المخالفات",
+    "occurrence": "المرة {{n}}",
+    "violationTypes": {
+      "late": "تأخر",
+      "severe_late": "تأخر شديد",
+      "absence": "غياب",
+      "early_leave": "خروج مبكر",
+      "no_punch": "نسيان البصمة"
+    },
     "months": "فترات الرواتب",
     "owedToYou": "المستحق لك",
     "owedHint": "رواتب معتمدة لم تُدفع لك بعد.",

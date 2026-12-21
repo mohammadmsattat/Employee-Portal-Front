@@ -24,7 +24,7 @@ const StateTag = ({ state }: { state: PayRow["state"] }) => {
 const Lines = ({ title, lines, currency, negative }: { title: string; lines: PayLine[]; currency: string; negative?: boolean }) => {
   const { t } = useTranslation();
   if (!lines.length) return null;
-  const lineName = (line: PayLine) => line.label || t(`pay.lineTypes.${line.type}`, { defaultValue: line.type.replace(/_/g, " ") });
+  const lineName = (line: PayLine) => (line.kind === "violation" ? t("pay.violationLine") : line.label) || t(`pay.lineTypes.${line.type}`, { defaultValue: line.type.replace(/_/g, " ") });
   return (
     <div className="mt-4">
       <p className="px-1 pb-1 text-caption text-muted-foreground">{title}</p>
@@ -38,6 +38,21 @@ const Lines = ({ title, lines, currency, negative }: { title: string; lines: Pay
                   {line.lateUntil ? t("pay.lateLeave", { date: formatDate(line.lateUntil) }) : line.description}
                 </span>
               )}
+              {line.items?.map((item, i) => (
+                <span key={i} className="mt-0.5 flex items-center justify-between gap-3 text-caption text-muted-foreground">
+                  <span>
+                    {t(`pay.violationTypes.${item.violation}`, { defaultValue: item.violation.replace(/_/g, " ") })}
+                    {item.occurrence > 0 && ` · ${t("pay.occurrence", { n: item.occurrence })}`}
+                    {item.date && (
+                      <>
+                        {" · "}
+                        <bdi>{formatDate(item.date)}</bdi>
+                      </>
+                    )}
+                  </span>
+                  <bdi className="shrink-0">{amountText(item.amount, currency)}</bdi>
+                </span>
+              ))}
             </span>
             <bdi className={cn("shrink-0 text-label font-semibold", negative ? "text-destructive" : "text-foreground")}>
               {negative ? "−" : "+"}
