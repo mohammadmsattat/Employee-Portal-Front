@@ -851,6 +851,7 @@
     "publicTitle": "قائمة عامة"
   },
   "profile": {
+    "tabDetails": "التفاصيل",
     "active": "نشط",
     "inactive": "غير نشط",
     "since": "منذ {{date}}",

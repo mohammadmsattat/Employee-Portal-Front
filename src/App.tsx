@@ -28,9 +28,6 @@ import Projects from "./pages/Projects/Projects";
 import ProjectDetails from "./components/CRM/ProjectDetails";
 import Layout from "./components/layout/Layout";
 import Requests from "./pages/Requests/Requests";
-import MyPay from "./pages/Pay/MyPay";
-import MyFiles from "./pages/Files/MyFiles";
-import MyRecord from "./pages/Attendance/MyRecord";
 import { getSessionExpiry } from "@/rtk/session";
 
 const queryClient = new QueryClient();
@@ -110,9 +107,9 @@ const AppRoutes = () => {
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/attendance" element={<Attendance />} />
             <Route path="/profile" element={<Profile />} />
-            <Route path="/pay" element={<MyPay />} />
-            <Route path="/files" element={<MyFiles />} />
-            <Route path="/attendance-record" element={<MyRecord />} />
+            <Route path="/pay" element={<Navigate to="/profile?tab=pay" replace />} />
+            <Route path="/files" element={<Navigate to="/profile?tab=files" replace />} />
+            <Route path="/attendance-record" element={<Navigate to="/profile?tab=record" replace />} />
 
             {/* Task management; statistics open inside it */}
             <Route path="/tasks" element={<TasksPage />} />

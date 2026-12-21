@@ -32,7 +32,7 @@ export const getNotificationRoute = (
   }
 
   if (entity.model === "PayrollPeriod") {
-    return "/pay";
+    return "/profile?tab=pay";
   }
 
   // =========================

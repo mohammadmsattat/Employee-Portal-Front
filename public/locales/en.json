@@ -838,6 +838,7 @@
     "publicTitle": "Public list"
   },
   "profile": {
+    "tabDetails": "Details",
     "active": "Active",
     "inactive": "Inactive",
     "since": "Since {{date}}",

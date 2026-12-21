@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { usePageHeader } from "@/hooks/usePageHeader";
 import { AlertTriangle, Briefcase, Building, Calendar, ChevronDown, FileText, GraduationCap, Landmark, LogOut, Mail, MapPin, Phone, ShieldAlert, User, Wallet, Lock } from "@/components/icons";
@@ -11,6 +11,10 @@ import { useSignOut } from "@/hooks/Auth/useSignOut";
 import { ChangePasswordModal } from "@/components/auth/ChangePasswordModal";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useSlidingPill } from "@/hooks/useSlidingPill";
+import MyPay from "@/pages/Pay/MyPay";
+import MyFiles from "@/pages/Files/MyFiles";
+import MyRecord from "@/pages/Attendance/MyRecord";
 
 type Row = { label: string; value?: string | null; href?: string };
 
@@ -23,6 +27,17 @@ const Profile = () => {
   // phone: personal and job stay open, the rest opens on a tap
   const [open, setOpen] = useState<string[]>([]);
   const [changingPassword, setChangingPassword] = useState(false);
+
+  // the pages that belong to the profile are its tabs: /profile?tab=pay | files | record
+  const [params, setParams] = useSearchParams();
+  const tabs = [
+    { id: "details", label: t("profile.tabDetails"), icon: User },
+    { id: "pay", label: t("pay.title"), icon: Wallet },
+    { id: "files", label: t("files.title"), icon: FileText },
+    { id: "record", label: t("record.title"), icon: AlertTriangle },
+  ];
+  const tab = tabs.find((x) => x.id === params.get("tab"))?.id ?? "details";
+  const tabPill = useSlidingPill(tab);
 
   const user = JSON.parse(localStorage.getItem("user") || "null");
   if (!user) {
@@ -117,18 +132,6 @@ const Profile = () => {
       <header className="flex items-center justify-between gap-3 max-md:hidden">
         <h1 className="page-title max-md:hidden">{t("navigation.myProfile")}</h1>
         <div className="flex items-center gap-2">
-          <Link to="/pay" className="flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-label font-semibold text-white transition hover:bg-portal-hover">
-            <Wallet className="h-4 w-4" />
-            {t("pay.open")}
-          </Link>
-          <Link to="/files" className="flex h-11 items-center justify-center gap-2 rounded-full border border-slate-300/70 bg-white px-5 text-label font-semibold text-foreground transition hover:bg-secondary">
-            <FileText className="h-4 w-4" />
-            {t("files.open")}
-          </Link>
-          <Link to="/attendance-record" className="flex h-11 items-center justify-center gap-2 rounded-full border border-slate-300/70 bg-white px-5 text-label font-semibold text-foreground transition hover:bg-secondary">
-            <AlertTriangle className="h-4 w-4" />
-            {t("record.open")}
-          </Link>
           <button
             type="button"
             onClick={() => setChangingPassword(true)}
@@ -149,28 +152,42 @@ const Profile = () => {
         </div>
       </header>
 
-      {/* phone: the two actions the header shows on a computer */}
+      {/* phone: the action the header shows on a computer */}
       <div className="flex gap-2 md:hidden">
-        <Link to="/pay" className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-4 text-label font-semibold text-white">
-          <Wallet className="h-4 w-4" />
-          {t("pay.open")}
-        </Link>
-        <Link to="/files" className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-white px-4 text-label font-semibold text-foreground">
-          <FileText className="h-4 w-4" />
-          {t("files.open")}
-        </Link>
         <button type="button" onClick={() => setChangingPassword(true)} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-white px-4 text-label font-semibold text-foreground">
           <Lock className="h-4 w-4" />
           {t("changePassword.title")}
         </button>
       </div>
-      <Link to="/attendance-record" className="flex h-11 items-center justify-center gap-2 rounded-full bg-white px-4 text-label font-semibold text-foreground md:hidden">
-        <AlertTriangle className="h-4 w-4" />
-        {t("record.open")}
-      </Link>
 
       {changingPassword && <ChangePasswordModal onClose={() => setChangingPassword(false)} />}
 
+      <nav aria-label={t("navigation.myProfile")} ref={tabPill.box} className="relative flex gap-1 overflow-x-auto rounded-full bg-white/60 p-1.5">
+        {tabPill.indicator}
+        {tabs.map((item) => {
+          const isActive = tab === item.id;
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              ref={tabPill.setItem(item.id)}
+              aria-current={isActive ? "page" : undefined}
+              onClick={() => setParams(item.id === "details" ? {} : { tab: item.id }, { replace: true })}
+              className={cn("relative flex min-h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-label font-semibold transition", isActive ? "text-primary-foreground" : "text-slate-600 hover:bg-white")}
+            >
+              <Icon className="h-4 w-4 shrink-0" />
+              {item.label}
+            </button>
+          );
+        })}
+      </nav>
+
+      {tab === "pay" && <MyPay embedded />}
+      {tab === "files" && <MyFiles embedded />}
+      {tab === "record" && <MyRecord embedded />}
+
+      {tab === "details" && (
       <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
         {/* phone: the person first, small and round, then who they are and how to reach them */}
         <section className="rounded-[22px] bg-white px-4 py-5 text-center md:hidden">
@@ -309,6 +326,7 @@ const Profile = () => {
         })}
         </div>
       </div>
+      )}
     </div>
   );
 };

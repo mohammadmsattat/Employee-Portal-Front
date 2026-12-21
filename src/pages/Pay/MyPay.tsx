@@ -104,7 +104,7 @@ const Payslip = ({ periodId, onClose }: { periodId: string; onClose: () => void 
   );
 };
 
-export default function MyPay() {
+export default function MyPay({ embedded = false }: { embedded?: boolean }) {
   const { t } = useTranslation();
   const { data, isLoading, isError } = useGetMyPayQuery(undefined, { refetchOnMountOrArgChange: true });
   const [open, setOpen] = useState<string | null>(null);
@@ -112,7 +112,7 @@ export default function MyPay() {
 
   return (
     <div className="space-y-4 py-1">
-      <h1 className="page-title max-md:hidden">{t("pay.title")}</h1>
+      {!embedded && <h1 className="page-title max-md:hidden">{t("pay.title")}</h1>}
 
       <section className="surface p-5">
         <p className="text-caption text-muted-foreground">{t("pay.owedToYou")}</p>

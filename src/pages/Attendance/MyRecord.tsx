@@ -53,7 +53,7 @@ const Row = ({ item }: { item: RecordItem }) => {
 // "2026-12" for grouping, and the month name for the heading
 const monthKey = (iso: string) => iso.slice(0, 7);
 
-export default function MyRecord() {
+export default function MyRecord({ embedded = false }: { embedded?: boolean }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith("ar") ? "ar-u-nu-latn" : "en-US";
   const { data, isLoading, isError } = useGetMyRecordQuery(undefined, { refetchOnMountOrArgChange: true });
@@ -67,7 +67,7 @@ export default function MyRecord() {
 
   return (
     <div className="space-y-4 py-1">
-      <h1 className="page-title max-md:hidden">{t("record.title")}</h1>
+      {!embedded && <h1 className="page-title max-md:hidden">{t("record.title")}</h1>}
       <p className="px-1 text-caption text-muted-foreground">{t("record.hint")}</p>
 
       {isLoading && <Empty text={t("record.loading")} />}

@@ -159,7 +159,7 @@ const KindCard = ({ kind, onAdd }: { kind: MyFileKind; onAdd: () => void }) => {
   );
 };
 
-export default function MyFiles() {
+export default function MyFiles({ embedded = false }: { embedded?: boolean }) {
   const { t } = useTranslation();
   const { data, isLoading, isError } = useGetMyFilesQuery(undefined, { refetchOnMountOrArgChange: true });
   const [adding, setAdding] = useState<MyFileKind | null>(null);
@@ -167,7 +167,7 @@ export default function MyFiles() {
 
   return (
     <div className="space-y-4 py-1">
-      <h1 className="page-title max-md:hidden">{t("files.title")}</h1>
+      {!embedded && <h1 className="page-title max-md:hidden">{t("files.title")}</h1>}
       <p className="px-1 text-caption text-muted-foreground">{t("files.hint")}</p>
 
       {isLoading && <Empty text={t("files.loading")} />}
