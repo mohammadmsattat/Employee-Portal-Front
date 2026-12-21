@@ -1267,6 +1267,10 @@
     "scope": "Task statistics cover {{visible}} of {{total}} project stages. Only accessible task lists are included."
   },
   "files": {
+    "summary": "{{valid}} of {{total}} up to date",
+    "needAttention": "Need attention",
+    "daysLeft": "{{count}} days left",
+    "expiredAgo": "expired {{count}} days ago",
     "title": "My files",
     "open": "My files",
     "hint": "The documents of your employee file. You can add a new file at any time; your older files are kept.",
