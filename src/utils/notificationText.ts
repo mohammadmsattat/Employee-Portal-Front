@@ -40,6 +40,8 @@ const RULES: { re: RegExp; key: string; params: string[]; kind?: Record<string, 
   { re: /^Your leave request status changed to (.+)$/, key: "leaveStatus", params: ["status"], kind: { status: "request" } },
   { re: /^Your overtime request status changed to (.+)$/, key: "overtimeStatus", params: ["status"], kind: { status: "request" } },
   { re: /^Your advance request status changed to (.+)$/, key: "advanceStatus", params: ["status"], kind: { status: "request" } },
+  { re: /^Your salary was paid: (.+)\.$/, key: "salaryPaid", params: ["amount"] },
+  { re: /^A part of your salary was paid: (.+)\. The rest is still waiting\.$/, key: "salaryPartPaid", params: ["amount"] },
 ];
 
 export const notificationText = (message: string | undefined, t: T): string => {

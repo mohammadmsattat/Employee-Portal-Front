@@ -113,7 +113,9 @@
       "advanceNew": "{{who}} submitted a {{type}} advance request awaiting your approval",
       "leaveStatus": "Your leave request is now {{status}}",
       "overtimeStatus": "Your overtime request is now {{status}}",
-      "advanceStatus": "Your advance request is now {{status}}"
+      "advanceStatus": "Your advance request is now {{status}}",
+      "salaryPaid": "Your salary was paid: {{amount}}",
+      "salaryPartPaid": "A part of your salary was paid: {{amount}}. The rest is still waiting."
     },
     "subtitle": "Stay updated with your latest activities",
     "total": "Total",

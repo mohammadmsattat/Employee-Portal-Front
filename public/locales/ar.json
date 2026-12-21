@@ -113,7 +113,9 @@
       "advanceNew": "قدّم {{who}} طلب سلفة ({{type}}) بانتظار موافقتك",
       "leaveStatus": "أصبحت حالة طلب إجازتك: {{status}}",
       "overtimeStatus": "أصبحت حالة طلب العمل الإضافي الخاص بك: {{status}}",
-      "advanceStatus": "أصبحت حالة طلب السلفة الخاص بك: {{status}}"
+      "advanceStatus": "أصبحت حالة طلب السلفة الخاص بك: {{status}}",
+      "salaryPaid": "تم دفع راتبك: {{amount}}",
+      "salaryPartPaid": "تم دفع جزء من راتبك: {{amount}}. المتبقي ما زال بانتظار الدفع."
     },
     "subtitle": "ابقَ على اطلاع بآخر نشاطاتك",
     "total": "الإجمالي",
