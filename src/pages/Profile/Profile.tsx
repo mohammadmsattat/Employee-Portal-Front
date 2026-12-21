@@ -119,6 +119,8 @@ const Profile = () => {
 
   // Share of the details an employee can fill in that are filled in
   const checks = [user.profileImage, user.email, user.phoneNumber, user.nationality, user.dateOfBirth, user.gender, user.maritalStatus, user.bankDetails?.iban, user.emergencyContact?.name, user.emergencyContact?.phone, user.education?.highestLevel];
+  const checkLabels = [t("profile.photo"), t("profile.email"), t("profile.phone"), t("profile.nationality"), t("profile.dateOfBirth"), t("profile.gender"), t("profile.maritalStatus"), t("profile.iban"), t("profile.contactName"), t("profile.contactPhone"), t("profile.highestLevel")];
+  const missing = checkLabels.filter((_, index) => !checks[index]);
   const complete = Math.round((checks.filter(Boolean).length / checks.length) * 100);
   const needAttention = (filesData?.data ?? []).filter((k) => ["expired", "expiring", "missing"].includes(k.state)).length;
   const violations = (recordData?.standing ?? []).reduce((n, x) => n + x.count, 0);
@@ -205,7 +207,7 @@ const Profile = () => {
       {tab === "record" && <MyRecord embedded />}
 
       {tab === "details" && (
-      <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
+      <div className="flex flex-col gap-4">
         {/* phone: the person first, small and round, then who they are and how to reach them */}
         <section className="rounded-[22px] bg-white px-4 py-5 text-center md:hidden">
           <PersonAvatar name={user.fullName} image={user.profileImage} className="mx-auto h-20 w-20 text-[28px] ring-0" />
@@ -253,56 +255,67 @@ const Profile = () => {
           </div>
         )}
 
-        {/* Photo card: the person first, the rest of the page is their details */}
-        <section className="flex shrink-0 flex-col overflow-hidden surface max-md:hidden sm:flex-row xl:w-[320px] xl:flex-col">
-          <div className="relative aspect-[4/3] bg-gradient-to-br from-blue-400 to-primary dark:from-[#3a3d46] dark:to-[#0f1013] sm:aspect-auto sm:w-1/2 xl:aspect-[4/4.2] xl:w-full">
-            {photo ? (
-              <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
-            ) : (
-              <span className="absolute inset-0 flex items-center justify-center text-[72px] font-light text-white/90">{getInitials(user.fullName)}</span>
-            )}
+        {/* Computer: who you are first, wide, then the details in cards */}
+        <section className="surface overflow-hidden max-md:hidden">
+          <div className="relative h-28 overflow-hidden bg-gradient-to-br from-blue-400 to-primary dark:from-[#3a3d46] dark:to-[#0f1013]">
+            <span aria-hidden className="absolute -end-10 -top-16 h-56 w-56 rounded-full bg-white/10" />
+            <span aria-hidden className="absolute -bottom-20 start-1/3 h-48 w-48 rounded-full bg-white/10" />
           </div>
-          <div className="flex flex-1 flex-col gap-3 p-4 sm:justify-center xl:justify-start">
-            <div className="flex items-center gap-3">
-              <div className="min-w-0 flex-1">
-                <h2 className="truncate text-section font-semibold text-foreground">
+          <div className="flex flex-wrap items-end gap-x-5 gap-y-4 px-6 pb-5">
+            <PersonAvatar name={user.fullName} image={user.profileImage} className="-mt-12 h-24 w-24 text-[34px] ring-4 ring-white" />
+            <div className="min-w-0 flex-1 pt-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="truncate text-[24px] font-medium leading-tight text-foreground">
                   <bdi>{user.fullName}</bdi>
                 </h2>
-                {user.position?.name && (
-                  <p className="truncate text-label text-muted-foreground">
-                    <bdi>{user.position.name}</bdi>
-                  </p>
-                )}
+                <span className={cn("rounded-full px-3 py-1 text-caption font-semibold", user.employmentStatus !== false ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600")}>
+                  {t(user.employmentStatus !== false ? "profile.active" : "profile.inactive")}
+                </span>
               </div>
-              <div className="relative h-14 w-14 shrink-0" title={t("profile.complete")}>
+              {user.position?.name && (
+                <p className="truncate text-label text-muted-foreground">
+                  <bdi>{user.position.name}</bdi>
+                </p>
+              )}
+              <div className="mt-3 flex flex-wrap gap-2">
+                {chips.map(({ icon: Icon, text }) => (
+                  <span key={text} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-label font-medium text-slate-600">
+                    <Icon className="h-3.5 w-3.5 text-primary" />
+                    <bdi>{text}</bdi>
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center gap-3 rounded-2xl bg-white/80 py-2 pe-5 ps-3">
+              <div className="relative h-14 w-14 shrink-0">
                 <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90 rtl:rotate-90">
                   <circle cx="18" cy="18" r="15.5" fill="none" strokeWidth="3.5" className="stroke-blue-100" />
                   <circle cx="18" cy="18" r="15.5" fill="none" strokeWidth="3.5" strokeLinecap="round" pathLength={100} strokeDasharray={`${complete} 100`} className="stroke-primary" />
                 </svg>
-                <span className="absolute inset-0 flex items-center justify-center text-caption font-semibold text-foreground">{complete}%</span>
-              </div>
-            </div>
-            <p className="-mt-1 text-end text-caption text-muted-foreground">{t("profile.complete")}</p>
-            <div className="flex flex-wrap gap-2">
-              <span
-                className={cn(
-                  "rounded-full px-3 py-1.5 text-label font-semibold",
-                  user.employmentStatus !== false ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600",
-                )}
-              >
-                {t(user.employmentStatus !== false ? "profile.active" : "profile.inactive")}
-              </span>
-              {chips.map(({ icon: Icon, text }) => (
-                <span key={text} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-label font-medium text-slate-600">
-                  <Icon className="h-3.5 w-3.5 text-primary" />
-                  <bdi>{text}</bdi>
+                <span className="absolute inset-0 flex items-center justify-center text-caption font-semibold text-foreground">
+                  <bdi>{complete}%</bdi>
                 </span>
-              ))}
+              </div>
+              <p className="text-label font-semibold text-foreground">{t("profile.complete")}</p>
             </div>
           </div>
+          {missing.length > 0 && (
+            <div className="border-t border-slate-100 bg-amber-50/60 px-6 py-3">
+              <p className="text-caption font-semibold text-amber-700">
+                {t("profile.missing")} · <span className="font-normal">{t("profile.missingHint")}</span>
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {missing.map((label) => (
+                  <span key={label} className="rounded-full bg-white px-3 py-1 text-caption font-medium text-amber-700 ring-1 ring-amber-200">
+                    {label}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
 
-        <div className="min-w-0 flex-1 gap-4 space-y-4 md:columns-2 md:space-y-0 2xl:columns-3 [&>*]:mb-4 [&>*]:break-inside-avoid">
+        <div className="min-w-0 flex-1 gap-4 space-y-4 md:columns-2 md:space-y-0 xl:columns-3 [&>*]:mb-4 [&>*]:break-inside-avoid">
         {sections.map(({ key, icon: Icon, rows }) => {
           const filled = rows.filter((row) => row.value);
           if (!filled.length) return null;

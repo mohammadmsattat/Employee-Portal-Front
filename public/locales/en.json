@@ -839,6 +839,9 @@
   },
   "profile": {
     "tabDetails": "Details",
+    "photo": "Photo",
+    "missing": "Missing details",
+    "missingHint": "Ask HR to add them.",
     "tabHint": {
       "filesAttention": "{{count}} need attention",
       "filesOk": "All up to date",

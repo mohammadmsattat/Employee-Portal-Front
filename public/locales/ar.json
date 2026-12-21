@@ -852,6 +852,9 @@
   },
   "profile": {
     "tabDetails": "التفاصيل",
+    "photo": "الصورة",
+    "missing": "بيانات ناقصة",
+    "missingHint": "اطلب من الموارد البشرية إضافتها.",
     "tabHint": {
       "filesAttention": "{{count}} تحتاج إلى انتباهك",
       "filesOk": "كل شيء محدّث",
