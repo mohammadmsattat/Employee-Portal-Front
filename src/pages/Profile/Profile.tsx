@@ -148,11 +148,11 @@ const Profile = () => {
       {changingPassword && <ChangePasswordModal onClose={() => setChangingPassword(false)} />}
 
       {/* Computer: who you are, always on top, with the account actions */}
-      <section className="surface flex flex-wrap items-center gap-x-5 gap-y-4 p-5 max-md:hidden">
-        <PersonAvatar name={user.fullName} image={user.profileImage} className="h-20 w-20 text-[28px] ring-0" />
-        <div className="min-w-0 flex-1">
+      <section className="surface flex flex-wrap items-center gap-x-6 gap-y-4 p-6 max-md:hidden">
+        <PersonAvatar name={user.fullName} image={user.profileImage} className="h-24 w-24 text-[32px] ring-4 ring-white" />
+        <div className="min-w-[260px] flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="truncate text-[24px] font-medium leading-tight text-foreground">
+            <h1 className="truncate text-[26px] font-medium leading-tight text-foreground">
               <bdi>{user.fullName}</bdi>
             </h1>
             <span className={cn("rounded-full px-3 py-1 text-caption font-semibold", user.employmentStatus !== false ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600")}>
@@ -172,13 +172,20 @@ const Profile = () => {
               </span>
             ))}
           </div>
+          <div className="mt-4 flex max-w-md items-center gap-3">
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-blue-100/70">
+              <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${complete}%` }} />
+            </div>
+            <span className="shrink-0 text-caption font-medium text-muted-foreground">
+              {t("profile.mobile.complete", { percent: `\u2066${complete}%\u2069` })}
+            </span>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-[190px]">
           <button
             type="button"
             onClick={() => setChangingPassword(true)}
-            title={t("changePassword.title")}
-            className="flex h-10 items-center justify-center gap-2 rounded-full border border-slate-300/70 bg-white px-4 text-label font-semibold text-foreground transition hover:bg-secondary"
+            className="flex h-11 items-center justify-center gap-2 rounded-full border border-slate-300/70 bg-white px-5 text-label font-semibold text-foreground transition hover:bg-secondary"
           >
             <Lock className="h-4 w-4" />
             {t("changePassword.title")}
@@ -187,24 +194,11 @@ const Profile = () => {
             type="button"
             onClick={signOut}
             disabled={isSigningOut}
-            title={t("navigation.signOut")}
-            className="flex h-10 items-center justify-center gap-2 rounded-full border border-red-200 bg-white px-4 text-label font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+            className="flex h-11 items-center justify-center gap-2 rounded-full border border-red-200 bg-white px-5 text-label font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
           >
             <LogOut className="h-4 w-4 rtl:rotate-180" />
             {t(isSigningOut ? "profile.signingOut" : "navigation.signOut")}
           </button>
-        </div>
-        <div className="flex items-center gap-3 rounded-2xl bg-white/80 py-2 pe-5 ps-3">
-          <div className="relative h-14 w-14 shrink-0">
-            <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90 rtl:rotate-90">
-              <circle cx="18" cy="18" r="15.5" fill="none" strokeWidth="3.5" className="stroke-blue-100" />
-              <circle cx="18" cy="18" r="15.5" fill="none" strokeWidth="3.5" strokeLinecap="round" pathLength={100} strokeDasharray={`${complete} 100`} className="stroke-primary" />
-            </svg>
-            <span className="absolute inset-0 flex items-center justify-center text-caption font-semibold text-foreground">
-              <bdi>{complete}%</bdi>
-            </span>
-          </div>
-          <p className="text-label font-semibold text-foreground">{t("profile.complete")}</p>
         </div>
       </section>
 

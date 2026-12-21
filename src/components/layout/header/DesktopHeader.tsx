@@ -77,10 +77,10 @@ const DesktopHeader = () => {
           {/* ACTIONS */}
           <div className="flex items-center gap-2">
             {/* one soft pill for the small buttons */}
-            <div className="flex items-center gap-0.5 rounded-full bg-white/60 p-1.5 [&_.icon-btn]:!h-11 [&_.icon-btn]:!w-11 [&_.icon-btn]:border-transparent">
+            <div className="flex items-center gap-1 rounded-full bg-white/60 p-1.5 [&_.icon-btn]:!h-11 [&_.icon-btn]:border-transparent [&_div.relative>.icon-btn]:!w-11">
               <ThemeToggle className="h-11 w-11" />
               <LanguageToggle
-                className="icon-btn h-11 w-11 justify-center border-transparent bg-transparent hover:bg-white lg:!w-auto lg:px-5"
+                className="icon-btn h-11 w-11 justify-center border-transparent bg-transparent hover:bg-white lg:!w-auto lg:min-w-[104px] lg:px-4"
                 labelClassName="hidden lg:inline"
               />
               <NotificationsDropdown
@@ -96,7 +96,7 @@ const DesktopHeader = () => {
                 onClick={handleLogout}
                 title={t("navigation.signOut")}
                 aria-label={t("navigation.signOut")}
-                className="icon-btn hover:text-destructive"
+                className="icon-btn !w-11 hover:text-destructive"
               >
                 <SignOutIcon className="rtl:-scale-x-100" />
               </button>
