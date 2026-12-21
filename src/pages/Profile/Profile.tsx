@@ -253,14 +253,10 @@ const Profile = () => {
         )}
 
         {/* Computer: who you are first, wide, then the details in cards */}
-        <section className="surface overflow-hidden max-md:hidden">
-          <div className="relative h-28 overflow-hidden bg-gradient-to-br from-blue-400 to-primary dark:from-[#3a3d46] dark:to-[#0f1013]">
-            <span aria-hidden className="absolute -end-10 -top-16 h-56 w-56 rounded-full bg-white/10" />
-            <span aria-hidden className="absolute -bottom-20 start-1/3 h-48 w-48 rounded-full bg-white/10" />
-          </div>
-          <div className="flex flex-wrap items-end gap-x-5 gap-y-4 px-6 pb-5">
-            <PersonAvatar name={user.fullName} image={user.profileImage} className="-mt-12 h-24 w-24 text-[34px] ring-4 ring-white" />
-            <div className="min-w-0 flex-1 pt-3">
+        <section className="surface max-md:hidden">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-4 p-5">
+            <PersonAvatar name={user.fullName} image={user.profileImage} className="h-20 w-20 text-[28px] ring-0" />
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="truncate text-[24px] font-medium leading-tight text-foreground">
                   <bdi>{user.fullName}</bdi>
