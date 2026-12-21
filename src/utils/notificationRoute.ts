@@ -31,6 +31,10 @@ export const getNotificationRoute = (
     return `/requests?highlight=${id}`;
   }
 
+  if (entity.model === "PayrollPeriod") {
+    return "/pay";
+  }
+
   // =========================
   // TASK MODELS
   // =========================
