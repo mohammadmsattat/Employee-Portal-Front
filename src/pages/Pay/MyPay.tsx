@@ -132,7 +132,10 @@ export default function MyPay() {
                     )}
                   </span>
                 </span>
-                <StateTag state={row.state} />
+                <span className="flex shrink-0 flex-col items-end gap-1.5">
+                  <StateTag state={row.state} />
+                  <span className="text-caption font-semibold text-primary">{t("pay.viewDetails")}</span>
+                </span>
               </button>
             </li>
           ))}

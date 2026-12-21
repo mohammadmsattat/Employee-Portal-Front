@@ -1334,6 +1334,7 @@
     "title": "My pay",
     "card": "My pay",
     "payslip": "Payslip",
+    "viewDetails": "View details",
     "months": "Pay periods",
     "owedToYou": "Owed to you",
     "owedHint": "Approved pay that has not been paid to you yet.",
