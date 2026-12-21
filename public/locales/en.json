@@ -1309,6 +1309,7 @@
     }
   },
   "record": {
+    "last90": "Last 90 days",
     "title": "My attendance record",
     "open": "My attendance record",
     "hint": "Your late arrivals, absences and similar, and what was done about each one. This page is only for you to see.",
