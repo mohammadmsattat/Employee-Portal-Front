@@ -601,7 +601,17 @@
       "noTypes": "No types are set up for your group",
       "typeFirst": "Choose the type first",
       "balance": "{{left}} of {{total}} days left",
-      "maxAmount": "You can ask for up to {{max}}"
+      "maxAmount": "You can ask for up to {{max}}",
+      "split": "Pay back in parts",
+      "splitOff": "Off: the whole amount is taken at once.",
+      "splitOn": "On: it is taken over several months.",
+      "months": "Number of months",
+      "monthsMax": "From 2 up to {{max}} months",
+      "conditionLimit": "Up to {{percent}}% of your salary",
+      "conditionAttachment": "Needs a supporting document",
+      "conditionService": "After {{months}} months of service",
+      "conditionAtOnce": "Paid back at once",
+      "conditionParts": "Can be paid back in parts (up to {{months}} months)"
     },
     "toast": {
       "leaveOverlap": "You already have a leave request on some of these days.",
@@ -622,7 +632,9 @@
       "amount": "Enter an amount above zero",
       "noInstallments": "This type is paid back at once",
       "maxAmount": "The most you can ask for is {{max}}",
-      "balance_one": "Not enough balance ({{count}} day left)"
+      "balance_one": "Not enough balance ({{count}} day left)",
+      "monthsInvalid": "Enter the number of months, 2 or more",
+      "maxMonths": "At most {{max}} months"
     },
     "types": {
       "leave": {
@@ -678,6 +690,19 @@
       "waitingForYou": "Waiting for your answer",
       "week": "This week",
       "earlier": "Earlier"
+    },
+    "advanceErrors": {
+      "ADVANCE_NO_GROUP": "Your attendance group is not set up yet, so an advance can't be requested. Please contact HR.",
+      "ADVANCE_NO_POLICY": "Your attendance group has no advance policy. Please contact HR.",
+      "ADVANCE_TYPE_NOT_YOURS": "This advance type is not part of your policy. Please choose one of your own types.",
+      "ADVANCE_HIRE_DATE_MISSING": "Your hire date is not set, so the service this advance needs can't be checked. Please contact HR.",
+      "ADVANCE_SERVICE_TOO_SHORT": "This advance needs at least {{needed}} months of service.",
+      "ADVANCE_ATTACHMENT_REQUIRED": "This advance needs a supporting document. Please attach it.",
+      "ADVANCE_AMOUNT_INVALID": "Enter an amount above zero.",
+      "ADVANCE_OVER_LIMIT": "The most you can ask for is {{max}} ({{percent}}% of your salary).",
+      "ADVANCE_INSTALLMENTS_INVALID": "The number of months must be a whole number, 1 or more.",
+      "ADVANCE_NO_INSTALLMENTS": "This advance can't be paid back in parts. The whole amount is taken at once.",
+      "ADVANCE_TOO_MANY_MONTHS": "This advance can be paid back over {{months}} months at most."
     }
   },
   "taskForms": {

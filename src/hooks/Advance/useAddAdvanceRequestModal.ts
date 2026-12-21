@@ -9,6 +9,7 @@ interface FormState {
   advanceTypeId: string;
   amount: string;
   installments: string;
+  split: boolean;
   reason: string;
   attachment: File | null;
 }
@@ -47,6 +48,7 @@ export const useAddAdvanceRequestModal = ({
     advanceTypeId: "",
     amount: "",
     installments: "",
+    split: false,
     reason: "",
     attachment: null,
   });
@@ -80,6 +82,8 @@ export const useAddAdvanceRequestModal = ({
 
   const salary = Number(user?.salary?.amount ?? user?.salary) || 0;
   const maxAmount = (salary * (Number((selectedAdvanceType as any)?.maxPercentageOfSalary) || 0)) / 100;
+
+  const maxMonths = Number((selectedAdvanceType as any)?.maxMonthsInstallments) || 0;
 
   const [createAdvanceRequest] = useCreateAdvanceRequestMutation();
 
@@ -119,15 +123,17 @@ export const useAddAdvanceRequestModal = ({
       return;
     }
 
-    if (
-      selectedAdvanceType?.allowInstallments === false &&
-      formData.installments
-    ) {
-      toast({
-        title: i18n.t("requests.toast.noInstallments"),
-        variant: "destructive",
-      });
-      return;
+    // parts are only sent when the switch is on: no switch means the whole amount at once
+    if (formData.split && selectedAdvanceType?.allowInstallments !== false) {
+      const months = Number(formData.installments);
+      if (!Number.isInteger(months) || months < 2) {
+        toast({ title: i18n.t("requests.toast.monthsInvalid"), variant: "destructive" });
+        return;
+      }
+      if (maxMonths > 0 && months > maxMonths) {
+        toast({ title: i18n.t("requests.toast.maxMonths", { max: maxMonths }), variant: "destructive" });
+        return;
+      }
     }
 
     if (selectedAdvanceType?.requiresAttachment && !formData.attachment) {
@@ -149,7 +155,7 @@ export const useAddAdvanceRequestModal = ({
       data.append("managerId", user.directManager);
       data.append("companyId", user.companyId);
 
-      if (formData.installments)
+      if (formData.split && selectedAdvanceType?.allowInstallments !== false && formData.installments)
         data.append("installments", formData.installments);
       data.append("reason", formData.reason);
       if (formData.attachment) data.append("attachment", formData.attachment);
@@ -165,14 +171,25 @@ export const useAddAdvanceRequestModal = ({
         advanceTypeId: "",
         amount: "",
         installments: "",
+        split: false,
         reason: "",
         attachment: null,
       });
       onClose();
     } catch (error: any) {
+      // the backend sends a code for each rule: show it in the employee's language
+      const code = error?.data?.code;
+      const known = code && i18n.exists(`requests.advanceErrors.${code}`);
       toast({
         title: i18n.t("requests.toast.failed"),
-        description: error?.data?.message,
+        description: known
+          ? i18n.t(`requests.advanceErrors.${code}`, {
+              max: maxAmount,
+              percent: Number((selectedAdvanceType as any)?.maxPercentageOfSalary) || 100,
+              months: maxMonths,
+              needed: Number((selectedAdvanceType as any)?.minMonthsAfterJoin) || 0,
+            })
+          : error?.data?.message,
         variant: "destructive",
       });
     } finally {
@@ -188,6 +205,7 @@ export const useAddAdvanceRequestModal = ({
     isAdvanceTypesLoading,
     selectedAdvanceType,
     maxAmount,
+    maxMonths,
     handleSubmit,
   };
 };
