@@ -24,3 +24,8 @@ GlobalData.*
 *.njsproj
 *.sln
 *.sw?
+
+# Environment files (keys and addresses stay on the machine)
+.env
+.env.*
+!.env.example
