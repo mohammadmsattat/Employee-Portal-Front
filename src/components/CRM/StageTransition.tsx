@@ -337,7 +337,7 @@ export default function StageTransition({
   run,
   onSelect,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   // ================================================
   // STATE
   // ================================================
@@ -446,7 +446,12 @@ export default function StageTransition({
   // BUTTON LABEL
   // ================================================
 
-  const label = isResume
+  // The first stage of a future project waits for its date and can be started early
+  const startsOn = isResume && plan.source.autoStart ? plan.source.startDate : null;
+
+  const label = startsOn
+    ? t("stageTransition.startNow")
+    : isResume
     ? t("stageTransition.start")
     : plan.next
       ? t("stageTransition.advance")
@@ -858,7 +863,9 @@ export default function StageTransition({
 
       {isResume && (
         <p className="mt-3 rounded-xl bg-blue-50 px-3 py-2 text-label leading-5 text-blue-700">
-          {t("stageTransition.resumeInfo")}
+          {startsOn
+            ? t("stageTransition.startsOn", { date: new Date(startsOn).toLocaleDateString(i18n.language, { timeZone: "UTC" }) })
+            : t("stageTransition.resumeInfo")}
         </p>
       )}
 

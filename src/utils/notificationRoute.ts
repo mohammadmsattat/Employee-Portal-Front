@@ -35,6 +35,10 @@ export const getNotificationRoute = (
     return "/profile?tab=pay";
   }
 
+  if (entity.model === "Project") {
+    return `/projects/${id}`;
+  }
+
   // =========================
   // TASK MODELS
   // =========================

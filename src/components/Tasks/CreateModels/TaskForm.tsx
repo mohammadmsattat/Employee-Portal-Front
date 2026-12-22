@@ -1,3 +1,4 @@
+import { outsideLimits, pickedDay, type DateLimits } from "@/utils/dateLimits";
 import { useState } from "react";
 // TaskForm.jsx - نسخة محدثة مع دعم المرفقات
 
@@ -108,6 +109,11 @@ const TaskForm = ({
   const { data: assignable, refetch: refetchAssignable } =
     useGetAssignableQuery(listId, { skip: !listId, refetchOnMountOrArgChange: true });
   const [membersOpen, setMembersOpen] = useState(false);
+
+  // Project dates the task must stay within
+  const limits: DateLimits = assignable?.dateLimits;
+  const startDay = pickedDay(formData.startDate);
+  const openOn = limits?.min ? new Date(`${limits.min}T12:00:00`) : undefined;
 
   const staffList: any[] = assignable?.data || [];
 
@@ -344,6 +350,11 @@ const TaskForm = ({
       </div>
 
       {/* DATES */}
+      {(limits?.min || limits?.max) && (
+        <p className="-mb-2 text-sm text-slate-500">
+          {t("tasks.projectDates", { from: limits.min || "—", to: limits.max || "—" })}
+        </p>
+      )}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
         {/* START DATE */}
         <div>
@@ -375,6 +386,8 @@ const TaskForm = ({
               <Calendar
                 mode="single"
                 selected={formData.startDate}
+                defaultMonth={formData.startDate || openOn}
+                disabled={(date) => outsideLimits(pickedDay(date), limits)}
                 onSelect={(date) => onFieldChange("startDate", date)}
                 className="pointer-events-auto"
               />
@@ -418,6 +431,8 @@ const TaskForm = ({
               <Calendar
                 mode="single"
                 selected={formData.dueDate}
+                defaultMonth={formData.dueDate || formData.startDate || openOn}
+                disabled={(date) => outsideLimits(pickedDay(date), limits) || Boolean(startDay && pickedDay(date) < startDay)}
                 onSelect={(date) => onFieldChange("dueDate", date)}
                 className="pointer-events-auto"
               />

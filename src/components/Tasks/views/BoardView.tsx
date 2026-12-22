@@ -96,7 +96,7 @@ const BoardView = ({ showCancelled, ...props }: TaskViewProps & { showCancelled:
               return (
                 <article
                   key={task._id}
-                  draggable={!locked && canDrag}
+                  draggable={!locked && canDrag && props.permsFor(task).canWork !== false && !task.stageWaiting}
                   onDragStart={() => setDragged(task)}
                   onDragEnd={() => {
                     setDragged(null);
@@ -130,7 +130,7 @@ const BoardView = ({ showCancelled, ...props }: TaskViewProps & { showCancelled:
                   <div className="lg:hidden" onClick={(event) => event.stopPropagation()}>
                     <StatusDropdown
                       status={task.status}
-                      disabled={locked}
+                      disabled={locked || props.permsFor(task).canWork === false || task.stageWaiting}
                       onChange={(next) => props.onStatus(task, next)}
                     />
                   </div>

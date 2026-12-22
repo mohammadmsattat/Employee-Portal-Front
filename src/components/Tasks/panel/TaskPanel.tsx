@@ -13,6 +13,7 @@ import { useGetSubTaskByIdQuery, useUpdateSubTaskMutation } from "@/rtk/Tasks/su
 import { useToast } from "@/hooks/use-toast";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { dayOf, outsideLimits, type DateLimits } from "@/utils/dateLimits";
 import { People } from "@/components/Tasks/views/parts";
 import Assignees from "./Assignees";
 import ChecklistSection from "./ChecklistSection";
@@ -25,14 +26,14 @@ import { Section, inputClass } from "./Section";
 
 type Tab = "details" | "files" | "time" | "comments";
 
-const toDay = (value?: string) => (value ? String(value).slice(0, 10) : "");
+const toDay = (value?: string) => dayOf(value);
 
 type Props = {
   taskId: string;
   subTaskId?: string | null;
   listId: string;
   place?: string;
-  permissions: { canCreateTask: boolean; canUpdateTask: boolean; canDeleteTask: boolean; canUpdateDates: boolean };
+  permissions: { canCreateTask: boolean; canUpdateTask: boolean; canDeleteTask: boolean; canUpdateDates: boolean; canWork?: boolean };
   onClose: () => void;
   onOpenSubTask: (subTaskId: string) => void;
   onBackToTask: () => void;
@@ -125,6 +126,8 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
 
   const canEdit = permissions.canUpdateTask && !taskQuery.currentData?.data?.isArchived;
   const canDates = canEdit && permissions.canUpdateDates;
+  const waiting = Boolean(taskQuery.currentData?.data?.stageWaiting);
+  const canWork = canEdit && permissions.canWork !== false && !waiting;
 
   const saveTitle = () => {
     const value = title.trim();
@@ -132,11 +135,17 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
     if (value !== entity.title) save({ title: value });
   };
 
+  const limits: DateLimits = taskQuery.currentData?.data?.dateLimits;
+
   const saveDate = (key: "startDate" | "dueDate", value: string) => {
     const start = key === "startDate" ? value : toDay(entity.startDate);
     const due = key === "dueDate" ? value : toDay(entity.dueDate);
     if (start && due && due < start) {
       toast({ title: t("tasks.dueBeforeStart"), variant: "destructive" });
+      return;
+    }
+    if (value && outsideLimits(value, limits)) {
+      toast({ title: t("tasks.projectDates", { from: limits?.min || "—", to: limits?.max || "—" }), variant: "destructive" });
       return;
     }
     save({ [key]: value || null });
@@ -243,12 +252,13 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
               />
 
               <div className="flex flex-wrap items-center gap-2">
-                <StatusDropdown status={entity.status} size="md" disabled={!canEdit} onChange={(status) => save({ status })} />
+                <StatusDropdown status={entity.status} size="md" disabled={!canWork} onChange={(status) => save({ status })} />
                 <PriorityDropdown priority={entity.priority} size="md" disabled={!canEdit} onChange={(priority) => save({ priority })} />
                 {isOverdue(entity) && (
                   <span className="rounded-full bg-red-500 px-3 py-1.5 text-xs font-semibold text-white">{t("tasks.overdue")}</span>
                 )}
               </div>
+              {waiting && <p className="text-label text-slate-500">{t("projectDetails.stageTasksPlanning")}</p>}
 
               {phone && (
                 <div className="mt-4 space-y-1.5">
@@ -290,6 +300,8 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
                           <input
                             type="date"
                             value={value}
+                            min={(key === "dueDate" && toDay(entity.startDate)) || limits?.min || undefined}
+                            max={limits?.max || undefined}
                             disabled={!canDates}
                             onChange={(event) => saveDate(key, event.target.value)}
                             aria-label={t(`tasks.${key}`)}
@@ -328,6 +340,8 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
                       <input
                         type="date"
                         value={toDay(entity[key])}
+                        min={(key === "dueDate" && toDay(entity.startDate)) || limits?.min || undefined}
+                        max={limits?.max || undefined}
                         disabled={!canDates}
                         onChange={(event) => saveDate(key, event.target.value)}
                         aria-label={t(`tasks.${key}`)}
@@ -460,7 +474,7 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
             )}
 
             <div className={cn("[&>section]:border-t-0 max-sm:mx-3 max-sm:mt-2 max-sm:overflow-hidden max-sm:rounded-[22px] max-sm:bg-white", tab !== "time" && "hidden")}>
-              <TimeSection taskId={taskId} subTaskId={subTaskId || undefined} canEdit={canEdit} run={run} />
+              <TimeSection taskId={taskId} subTaskId={subTaskId || undefined} canEdit={canWork} run={run} />
             </div>
 
             <div className={cn("[&>section]:border-t-0 max-sm:mx-3 max-sm:mt-2 max-sm:overflow-hidden max-sm:rounded-[22px] max-sm:bg-white", tab !== "comments" && "hidden")}>
@@ -476,7 +490,7 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
           </div>
         )}
 
-        {phone && entity && canEdit && entity.status !== "done" && entity.status !== "cancelled" && (
+        {phone && entity && canWork && entity.status !== "done" && entity.status !== "cancelled" && (
           <div className="pointer-events-none absolute inset-x-3 bottom-3 flex gap-2">
             <PhoneTimerButton entityId={subTaskId || taskId} />
             <button

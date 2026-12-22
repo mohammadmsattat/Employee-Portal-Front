@@ -42,6 +42,8 @@ export interface ProjectStage {
 
   status: "not_started" | "in_progress" | "completed" | "skipped";
 
+  // Waiting for the project start date
+  autoStart?: boolean;
   startDate?: string | null;
   dueDate?: string | null;
   completedAt?: string | null;

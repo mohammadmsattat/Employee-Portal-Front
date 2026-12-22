@@ -1,4 +1,5 @@
 import i18n from "i18next";
+import { pickedDay } from "@/utils/dateLimits";
 // useAddTaskModal.tsx - نسخة محدثة مع دعم رفع المرفقات
 
 import { useEffect, useMemo, useState } from "react";
@@ -330,8 +331,8 @@ export const useAddTaskModal = ({
         status: formData.status,
         priority: formData.priority,
         assignedTo: formData.assignedTo,
-        dueDate: formData.dueDate,
-        startDate: formData.startDate,
+        dueDate: pickedDay(formData.dueDate),
+        startDate: pickedDay(formData.startDate),
         tags: formData.tags
           ? formData.tags.split(",").map((t) => t.trim())
           : [],

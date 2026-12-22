@@ -114,6 +114,8 @@
       "leaveStatus": "Your leave request is now {{status}}",
       "overtimeStatus": "Your overtime request is now {{status}}",
       "advanceStatus": "Your advance request is now {{status}}",
+      "projectStarted": "Project \"{{name}}\" has started.",
+      "stageStarted": "Stage \"{{stage}}\" of project \"{{name}}\" has started.",
       "salaryPaid": "Your salary was paid: {{amount}}",
       "salaryPartPaid": "A part of your salary was paid: {{amount}}. The rest is still waiting."
     },
@@ -371,6 +373,7 @@
     "close": "Close",
     "loading": "Loading...",
     "createdBy": "Created by",
+    "projectDates": "Dates must be within the project: {{from}} to {{to}}",
     "dueBeforeStart": "The due date cannot be before the start date",
     "workspaces": "Workspaces",
     "noWorkspaces": "No workspaces yet",
@@ -1109,6 +1112,7 @@
     "cancel": "Cancel",
     "stageTasks": "Stage Tasks",
     "stageTasksLocked": "Tasks can be changed only while the stage is in progress.",
+    "stageTasksPlanning": "This stage has not started yet. You can plan tasks; status and time open when it starts.",
     "general": "General",
     "details": "Details",
     "projectInfo": "Project Info"
@@ -1167,6 +1171,8 @@
     "next": "Next stage",
     "cancel": "Cancel",
     "confirm": "Confirm",
+    "startNow": "Start now",
+    "startsOn": "This project starts on {{date}}. It starts by itself; press Start now to begin early.",
     "resumeInfo": "This stage has not started yet. Start it to continue the project."
   },
   "monitoring": {

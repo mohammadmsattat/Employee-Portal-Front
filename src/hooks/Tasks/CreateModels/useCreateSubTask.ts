@@ -1,4 +1,5 @@
 import i18n from "i18next";
+import { pickedDay } from "@/utils/dateLimits";
 // hooks/SubTasks/useCreateSubTask.ts
 
 import { useState, useMemo, useEffect } from "react";
@@ -21,7 +22,8 @@ interface FormState {
   priority: string;
   status: string;
   assignedTo: string[];
-  dueDate: string | null;
+  dueDate: Date | null;
+  startDate?: Date;
 }
 
 interface ValidationErrors {
@@ -288,7 +290,8 @@ export const useCreateSubTask = ({
 
         assignedTo: formData.assignedTo,
 
-        dueDate: formData.dueDate,
+        dueDate: pickedDay(formData.dueDate),
+        startDate: pickedDay(formData.startDate),
       };
 
       await createSubTask({

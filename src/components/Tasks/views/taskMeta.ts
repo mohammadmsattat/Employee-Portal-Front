@@ -52,6 +52,7 @@ export type TaskViewProps = {
     canCreateTask: boolean;
     canUpdateTask: boolean;
     canDeleteTask: boolean;
+    canWork?: boolean;
   };
   onOpen: (task: any) => void;
   onAddSubTask: (task: any) => void;

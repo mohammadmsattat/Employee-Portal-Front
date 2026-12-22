@@ -89,7 +89,7 @@ const ListView = (props: TaskViewProps) => {
                 <div onClick={(event) => event.stopPropagation()}>
                   <StatusDropdown
                     status={task.status}
-                    disabled={locked}
+                    disabled={locked || perms.canWork === false || task.stageWaiting}
                     onChange={(status) => props.onStatus(task, status)}
                   />
                 </div>

@@ -1774,7 +1774,8 @@ export default function ProjectDetails() {
                         <StageTasks
                           key={`${project._id}-${selected._id}-${getId(context.list)}`}
                           context={context}
-                          locked={projectLocked || selected.status !== "in_progress" || savingStatus}
+                          locked={projectLocked || !["not_started", "in_progress"].includes(selected.status) || savingStatus}
+                          planning={selected.status === "not_started"}
                           onTasksChanged={onTasksChanged}
                           refreshVersion={refreshVersion}
                         />

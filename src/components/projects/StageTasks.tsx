@@ -21,11 +21,13 @@ const id = (value: any): string => (typeof value === "string" ? value : String(v
 const StageTasks = ({
   context,
   locked,
+  planning = false,
   refreshVersion = 0,
   onTasksChanged,
 }: {
   context: Context;
   locked: boolean;
+  planning?: boolean;
   refreshVersion?: number;
   onTasksChanged?: () => void;
 }) => {
@@ -44,6 +46,7 @@ const StageTasks = ({
     canDeleteTask: !locked && hasPermission(role, "delete:task"),
     canManageMembers: !locked && hasPermission(role, "manage:members"),
     canUpdateDates: !locked && ["owner", "manager"].includes(role),
+    canWork: !planning,
   };
 
   const [view, setView] = useState<"list" | "cards">("list");
@@ -179,6 +182,13 @@ const StageTasks = ({
         <p className="mt-3 flex items-center gap-2 text-label text-slate-500">
           <Lock className="h-4 w-4 shrink-0" />
           {t("projectDetails.stageTasksLocked")}
+        </p>
+      )}
+
+      {planning && !locked && (
+        <p className="mt-3 flex items-center gap-2 text-label text-slate-500">
+          <Lock className="h-4 w-4 shrink-0" />
+          {t("projectDetails.stageTasksPlanning")}
         </p>
       )}
 
