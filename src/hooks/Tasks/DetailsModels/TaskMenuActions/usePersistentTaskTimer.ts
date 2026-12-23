@@ -110,6 +110,43 @@ const pauseStoredTimer = (timerId, allTimers) => {
   };
 };
 
+/** Time the timer holds for these tasks or subtasks that is not saved yet. */
+export const unsavedTimerMs = (ids) => {
+  const allTimers = getAllTimers();
+
+  return ids.reduce((total, id) => {
+    const timer = allTimers[id];
+    if (!timer) return total;
+
+    const stored = (timer.sessions || []).reduce((sum, session) => sum + (Number(session.duration) || 0), 0);
+    const running = timer.isRunning
+      ? Math.max(0, Date.now() - new Date(timer.currentSession?.from || timer.startedAt).getTime()) || 0
+      : 0;
+
+    return total + stored + running;
+  }, 0);
+};
+
+/** Stops running timers of these ids and returns their unsaved sessions. */
+export const stopTimers = (ids) => {
+  const allTimers = getAllTimers();
+  ids.forEach((id) => pauseStoredTimer(id, allTimers));
+  saveAllTimers(allTimers);
+
+  return ids.flatMap((id) => (allTimers[id]?.sessions || []).map((session) => ({ ...session, entityId: id })));
+};
+
+export const dropSessions = (sessions) => {
+  const allTimers = getAllTimers();
+
+  sessions.forEach(({ entityId, id }) => {
+    const timer = allTimers[entityId];
+    if (timer) timer.sessions = (timer.sessions || []).filter((session) => session.id !== id);
+  });
+
+  saveAllTimers(allTimers);
+};
+
 export const usePersistentTaskTimer = (taskId) => {
   const [tick, setTick] = useState(Date.now());
 

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { CalendarDays, Layers3 } from "@/components/icons";
-import { currentStageName, projectClient } from "@/components/CRM/ProjectExecution";
+import { currentStageName, lateStageOf, projectClient } from "@/components/CRM/ProjectExecution";
 import { PersonAvatar } from "@/components/people/PersonAvatar";
 import { formatShortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -25,7 +25,9 @@ const ProjectCard = ({ project, today }: { project: Project; today: Date }) => {
   const deadline = deadlineOf(project, today, t);
   const progress = progressOf(project);
   const client = projectClient(project);
-  const stage = currentStageName(project);
+  // a late stage is named here, so it is clear why the project counts as late
+  const lateStage = isActive(project) ? lateStageOf(project) : undefined;
+  const stage = lateStage?.name || currentStageName(project);
   const manager = managerOf(project);
   const due = parseDate(project.dueDate);
   const status = project.status || "unknown";
@@ -61,10 +63,11 @@ const ProjectCard = ({ project, today }: { project: Project; today: Date }) => {
 
       {stage && (
         <p className="mt-3 flex items-center gap-1.5 text-label text-slate-600 max-md:mt-2.5 max-md:inline-flex max-md:max-w-full max-md:self-start max-md:rounded-full max-md:bg-secondary max-md:px-2.5 max-md:py-1 max-md:text-caption max-md:text-foreground" title={t("projects.currentStage")}>
-          <Layers3 className="h-4 w-4 shrink-0 text-primary" />
+          <Layers3 className={cn("h-4 w-4 shrink-0", lateStage ? "text-red-600" : "text-primary")} />
           <span className="truncate">
             <bdi>{stage}</bdi>
           </span>
+          {lateStage && <span className="shrink-0 font-semibold text-red-600">{t("projectDetails.overdueWord")}</span>}
         </p>
       )}
 

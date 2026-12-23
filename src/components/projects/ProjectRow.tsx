@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowRight } from "@/components/icons";
-import { isStageOverdue, projectClient, projectStages, type ProjectStage } from "@/components/CRM/ProjectExecution";
+import { lateStageOf, projectClient, projectStages, type ProjectStage } from "@/components/CRM/ProjectExecution";
 import { formatShortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { deadlineOf } from "./ProjectCard";
@@ -19,8 +19,9 @@ const nextStep = (project: Project, current: ProjectStage | undefined, stages: P
   if (!current) {
     return { text: t(status === "final_review" ? "projects.next.deliver" : "projects.next.review"), tone: "text-emerald-700" };
   }
-  if (isStageOverdue(current)) {
-    const due = parseDate(current.dueDate);
+  const late = lateStageOf(project);
+  if (late) {
+    const due = parseDate(late.dueDate);
     const days = due ? Math.max(1, Math.round((today.setHours(0, 0, 0, 0) - due.getTime()) / 86400000)) : 1;
     return { text: t("projects.next.late", { count: days }), tone: "text-red-600" };
   }

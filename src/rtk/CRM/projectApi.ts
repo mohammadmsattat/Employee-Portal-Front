@@ -324,6 +324,9 @@ export interface EmployeesExecutionDetails {
   employeesCount: number | null;
 
   employees: ExecutionPagination<EmployeeExecution>;
+
+  // tasks completed with "No time spent"
+  noTimeTasks?: { _id: string; title: string; reason: string; completedAt: string | null; stageName: string; people: string[] }[];
 }
 
 type EmployeesExecutionResponse = {

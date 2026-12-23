@@ -27,7 +27,9 @@ const TimeSection = ({
   subTaskId,
   canEdit,
   run,
+  noTimeReason,
 }: {
+  noTimeReason?: string;
   taskId: string;
   subTaskId?: string;
   canEdit: boolean;
@@ -99,6 +101,12 @@ const TimeSection = ({
         </div>
       ))}
       {summary && !logs.length && <p className="text-sm text-slate-400">{t("tasks.noTime")}</p>}
+
+      {noTimeReason && (
+        <p className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600" dir="auto">
+          {t("tasks.completion.noTimeSaved")}: {noTimeReason}
+        </p>
+      )}
 
       {canEdit && (
         <div className="mt-3 flex flex-wrap items-center gap-2">

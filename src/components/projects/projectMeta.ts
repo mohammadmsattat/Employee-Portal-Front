@@ -1,5 +1,5 @@
 // What a project list needs to know about a project: its group, its deadline, its order.
-import { currentStageName, projectClient, relationName, type PortalProject } from "@/components/CRM/ProjectExecution";
+import { currentStageName, lateStageOf, projectClient, relationName, type PortalProject } from "@/components/CRM/ProjectExecution";
 
 export type Project = PortalProject;
 export type Filter = "all" | "active" | "attention" | "overdue" | "completed";
@@ -48,9 +48,10 @@ export const daysLeft = (project: Project, today: Date): number | null => {
   return due ? dayNumber(due) - dayNumber(today) : null;
 };
 
+// Late: the project is past its deadline, or one of its stages is
 export const isOverdue = (project: Project, today: Date) => {
   const days = daysLeft(project, today);
-  return isActive(project) && days !== null && days < 0;
+  return isActive(project) && ((days !== null && days < 0) || Boolean(lateStageOf(project)));
 };
 
 export const matchesFilter = (project: Project, filter: Filter, today: Date) => {

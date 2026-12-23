@@ -259,7 +259,10 @@ const TaskForm = ({
                 "on_hold",
                 "done",
                 "cancelled",
-              ].map((status) => (
+              ]
+                // a new task can't start as done: completing it asks for the time spent
+                .filter((status) => mode !== "task" || status !== "done")
+                .map((status) => (
                 <SelectItem key={status} value={status} className="capitalize">
                   <span className={`inline-flex items-center gap-2`}>
                     <span

@@ -481,7 +481,7 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions: allowed, ...
             )}
 
             <div className={cn("[&>section]:border-t-0 max-sm:mx-3 max-sm:mt-2 max-sm:overflow-hidden max-sm:rounded-[22px] max-sm:bg-white", tab !== "time" && "hidden")}>
-              <TimeSection taskId={taskId} subTaskId={subTaskId || undefined} canEdit={canWork} run={run} />
+              <TimeSection taskId={taskId} subTaskId={subTaskId || undefined} canEdit={canWork} run={run} noTimeReason={subTaskId ? undefined : entity.noTimeReason} />
             </div>
 
             <div className={cn("[&>section]:border-t-0 max-sm:mx-3 max-sm:mt-2 max-sm:overflow-hidden max-sm:rounded-[22px] max-sm:bg-white", tab !== "comments" && "hidden")}>

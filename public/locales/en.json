@@ -273,6 +273,23 @@
     }
   },
   "tasks": {
+    "completion": {
+      "timerHint": "Your timer has time that isn't saved yet. It will be saved with the task.",
+      "typeInstead": "Type the time instead",
+      "useTimer": "Use the timer time",
+      "timerDiscarded": "The timer's {{time}} will be discarded.",
+      "title": "How long did this take?",
+      "hint": "Record the time spent to complete this task.",
+      "hours": "Hours",
+      "minutes": "Minutes",
+      "noTimeSpent": "No time spent on this task",
+      "reason": "Why was no time spent?",
+      "reasonHint": "For example: it was a duplicate, or nothing needed doing.",
+      "enterTime": "Enter the time instead",
+      "cancel": "Cancel",
+      "complete": "Complete task",
+      "noTimeSaved": "No time spent"
+    },
     "addMember": "Add member",
     "assignToMeHint": "Leave empty to assign it to yourself",
     "noMembers": "No members yet. Add a member first.",
@@ -1166,6 +1183,8 @@
     }
   },
   "monitoring": {
+    "noTime": "Completed with no time",
+    "noTimeHint": "No hours were recorded for these tasks. Check the reason.",
     "retry": "Retry",
     "previousPage": "Previous page",
     "nextPage": "Next page",

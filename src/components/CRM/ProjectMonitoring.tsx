@@ -146,6 +146,28 @@ export default function ProjectMonitoring({ projectId }: { projectId: string }) 
         </ul>
       )}
 
+      {Boolean(data.noTimeTasks?.length) && (
+        <section className="rounded-2xl bg-amber-50/70 px-3 py-2">
+          <h4 className="text-label font-semibold text-foreground">
+            {t("monitoring.noTime")} <bdi className="tabular-nums text-slate-500">({data.noTimeTasks!.length})</bdi>
+          </h4>
+          <p className="text-caption text-slate-500">{t("monitoring.noTimeHint")}</p>
+          <ul className="mt-1 max-h-56 divide-y divide-amber-100 overflow-y-auto">
+            {data.noTimeTasks!.map((task) => (
+              <li key={task._id} className="py-2">
+                <p className="break-words text-label font-semibold text-foreground">
+                  <bdi>{task.title}</bdi>
+                </p>
+                <p className="break-words text-label text-slate-700" dir="auto">{task.reason}</p>
+                <p className="text-caption text-slate-500">
+                  {[task.people.join(", "), task.stageName].filter(Boolean).join(" · ")}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {data.employees.totalPages > 1 && (
         <div className="flex items-center justify-end gap-2">
           <button type="button" aria-label={t("monitoring.previousPage")} className={pageButton} disabled={query.isFetching || page <= 1} onClick={() => setPage(page - 1)}>

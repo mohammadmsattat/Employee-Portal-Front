@@ -228,6 +228,10 @@ export const isStageOverdue = (stage: ProjectStage) =>
   ["not_started", "in_progress"].includes(stage.status) &&
   overdueDate(stage.dueDate);
 
+/** The first stage that is past its due date and not finished. */
+export const lateStageOf = (project: PortalProject) =>
+  (projectStages(project) || []).find(isStageOverdue);
+
 /* ========================================================================== */
 /*                             PROJECT STATUSES                               */
 /* ========================================================================== */
