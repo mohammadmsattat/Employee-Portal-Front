@@ -7,7 +7,7 @@ import { useTaskActions } from "@/hooks/Tasks/useTaskActions";
 import { hasPermission, resolveEffectiveListRole } from "@/lib/permissions";
 import ListView from "@/components/Tasks/views/ListView";
 import BoardView from "@/components/Tasks/views/BoardView";
-import { TableSkeleton, EmptyState, ErrorState } from "@/components/Tasks/TasksPageStates";
+import { TableSkeleton, ErrorState } from "@/components/Tasks/TasksPageStates";
 import AddTaskModal from "@/components/Tasks/CreateModels/AddTaskModal";
 import AddSubTaskModal from "@/components/Tasks/CreateModels/AddSubTaskModal";
 import TaskPanel from "@/components/Tasks/panel/TaskPanel";
@@ -24,12 +24,18 @@ const StageTasks = ({
   planning = false,
   refreshVersion = 0,
   onTasksChanged,
+  addRequested = false,
+  onAddOpened,
+  stageName,
 }: {
   context: Context;
   locked: boolean;
   planning?: boolean;
   refreshVersion?: number;
   onTasksChanged?: () => void;
+  addRequested?: boolean;
+  onAddOpened?: () => void;
+  stageName?: string;
 }) => {
   const { t } = useTranslation();
   const { workspace, folder, list } = context;
@@ -64,6 +70,15 @@ const StageTasks = ({
   );
   const tasks: any[] = query.currentData?.data || [];
   const actions = useTaskActions(() => listId, query.refetch);
+
+  useEffect(() => {
+    if (!addRequested) return;
+    if (perms.canCreateTask) {
+      setSubTaskParent(null);
+      setAdding(true);
+    }
+    onAddOpened?.();
+  }, [addRequested]);
 
   // The stage buttons above re-check the tasks whenever they change
   const first = useRef(true);
@@ -132,15 +147,19 @@ const StageTasks = ({
     );
 
   return (
-    <section className="min-w-0 surface p-4 sm:p-5 rounded-[22px] bg-white p-4 sm:p-5">
+    <section className="min-w-0 border-t border-slate-200/70 pt-4">
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="me-auto text-section font-semibold text-foreground">
-          {t("projectDetails.stageTasks")}
+          {t("projectDetails.tabs.execution")}
+          {stageName && <bdi className="ms-1.5">· {stageName}</bdi>}
           <span className="ms-2 text-body font-medium text-slate-400" dir="ltr">
             {visible.length}
           </span>
         </h3>
 
+        {/* Search and views only make sense when there is something to look through */}
+        {tasks.length > 0 && (
+          <>
         <label className="relative min-w-[140px] flex-1 sm:max-w-[220px] sm:flex-none">
           <Search className="pointer-events-none absolute top-2.5 h-4 w-4 text-slate-400 ltr:left-3 rtl:right-3" />
           <input
@@ -162,6 +181,8 @@ const StageTasks = ({
             </button>
           ))}
         </div>
+          </>
+        )}
 
         {perms.canCreateTask && (
           <button
@@ -198,7 +219,9 @@ const StageTasks = ({
         ) : !query.currentData ? (
           <TableSkeleton />
         ) : !visible.length ? (
-          <EmptyState text={t("tasks.noTasks")} />
+          <p className="rounded-2xl border border-dashed border-slate-200 px-4 py-3 text-center text-label text-slate-400">
+            {t("tasks.noTasks")}
+          </p>
         ) : view === "cards" ? (
           <BoardView {...viewProps} showCancelled={showCancelled} />
         ) : (

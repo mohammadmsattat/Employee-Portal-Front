@@ -5,6 +5,7 @@ import { useIsPhone } from "@/components/home/HomeCard";
 import { FilterButton, FilterSheet } from "@/components/requests/Filters";
 import { AlertCircle, FolderKanban, RefreshCw, Search, X } from "@/components/icons";
 import ProjectCard from "@/components/projects/ProjectCard";
+import ProjectRow, { ROW_GRID } from "@/components/projects/ProjectRow";
 import { FILTERS, GROUPS, matchesFilter, projectGroup, searchText, sortProjects, type Filter, type Sort } from "@/components/projects/projectMeta";
 import { useProjects } from "@/hooks/CRM/useProjects";
 import { cn } from "@/lib/utils";
@@ -59,21 +60,8 @@ const Projects = () => {
 
   return (
     <div className="space-y-4 py-1">
-      <header className="flex flex-wrap items-end justify-between gap-3 max-md:hidden">
-        <h1 className="page-title max-md:hidden">{t("projects.title")}</h1>
-        <button
-          type="button"
-          onClick={() => void refetch()}
-          disabled={loading}
-          aria-label={t("projects.refresh")}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-foreground transition hover:bg-primary hover:text-white disabled:opacity-50"
-        >
-          <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
-        </button>
-      </header>
-
       {projects.length > 0 && (
-        <div className="space-y-3">
+        <div className="space-y-3 md:flex md:flex-wrap md:items-center md:justify-between md:gap-3 md:space-y-0 md:rounded-[22px] md:bg-white md:p-3">
           {/* phone: three pills, the wider the count the wider the pill */}
           <div className="flex items-end gap-1.5 pt-1 md:hidden">
             {PILLS.map(({ key, box }) => (
@@ -103,7 +91,7 @@ const Projects = () => {
                 onClick={() => pick(key)}
                 className={cn(
                   "flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-label font-semibold transition",
-                  filter === key ? "bg-primary text-white" : "bg-white/60 text-foreground hover:bg-white",
+                  filter === key ? "bg-primary text-white" : "bg-slate-100 text-foreground hover:bg-slate-200",
                 )}
               >
                 {t(`projects.filters.${key}`)}
@@ -112,8 +100,8 @@ const Projects = () => {
             ))}
           </div>
 
-          <div className="flex gap-2">
-            <label className="relative block flex-1">
+          <div className="flex gap-2 md:min-w-[380px] md:flex-1 md:justify-end">
+            <label className="relative block flex-1 md:max-w-sm">
               <Search className="pointer-events-none absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 value={search}
@@ -122,7 +110,7 @@ const Projects = () => {
                   setVisible(page);
                 }}
                 placeholder={t(phone ? "projects.phone.search" : "projects.search")}
-                className="h-11 w-full rounded-full border-0 bg-white/60 pe-10 ps-11 max-md:h-10 max-md:bg-white text-body text-foreground outline-none placeholder:text-muted-foreground focus:bg-white focus:ring-2 focus:ring-primary/30"
+                className="h-11 w-full rounded-full border-0 bg-slate-100 pe-10 ps-11 max-md:h-10 max-md:bg-white text-body text-foreground outline-none placeholder:text-muted-foreground focus:bg-white focus:ring-2 focus:ring-primary/30"
               />
               {search && (
                 <button type="button" onClick={() => setSearch("")} aria-label={t("projects.clearSearch")} className="absolute end-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:text-foreground">
@@ -134,7 +122,7 @@ const Projects = () => {
               value={sort}
               onChange={(event) => setSort(event.target.value as Sort)}
               aria-label={t("projects.sort.label")}
-              className="h-11 rounded-full border-0 bg-white/60 px-4 text-label font-semibold text-foreground outline-none focus:bg-white focus:ring-2 focus:ring-primary/30 max-md:hidden sm:w-52"
+              className="h-11 rounded-full border-0 bg-slate-100 px-4 text-label font-semibold text-foreground outline-none focus:bg-white focus:ring-2 focus:ring-primary/30 max-md:hidden sm:w-52"
             >
               {(["priority", "deadline", "name"] as Sort[]).map((key) => (
                 <option key={key} value={key}>
@@ -142,6 +130,16 @@ const Projects = () => {
                 </option>
               ))}
             </select>
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              disabled={loading}
+              aria-label={t("projects.refresh")}
+              title={t("projects.refresh")}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-foreground transition hover:bg-primary hover:text-white disabled:opacity-50 max-md:hidden"
+            >
+              <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
+            </button>
             <div className="flex gap-2 md:hidden">
               <FilterButton count={sheetCount} onClick={() => setSheet(true)} ns="projects" />
               <button
@@ -159,9 +157,9 @@ const Projects = () => {
       )}
 
       {loading && !projects.length ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="space-y-2">
           {[0, 1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-[230px] animate-pulse rounded-[28px] bg-white/60" />
+            <div key={i} className="h-16 animate-pulse rounded-2xl bg-white/60 max-md:h-[230px]" />
           ))}
         </div>
       ) : error && !projects.length ? (
@@ -171,7 +169,11 @@ const Projects = () => {
           </button>
         </Message>
       ) : !projects.length ? (
-        <Message icon={FolderKanban} title={t("projects.emptyTitle")} text={t("projects.emptyText")} />
+        <Message icon={FolderKanban} title={t("projects.emptyTitle")} text={t("projects.emptyText")}>
+          <button type="button" onClick={() => void refetch()} className="mt-4 h-11 rounded-full bg-white px-6 text-label font-semibold text-primary hover:bg-white/70">
+            {t("projects.refresh")}
+          </button>
+        </Message>
       ) : !shown.length ? (
         <Message icon={Search} title={t("projects.noMatch")}>
           <button
@@ -187,18 +189,38 @@ const Projects = () => {
         </Message>
       ) : (
         <>
-          <div className="stagger grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {ordered.slice(0, visible).map((project: any, index: number, list: any[]) => {
-              const group = projectGroup(project, today);
-              const heading = grouped && (index === 0 || projectGroup(list[index - 1], today) !== group);
-              return (
-                <Fragment key={project._id}>
-                  {heading && <h2 className="col-span-full px-2 pt-2 text-label font-medium text-muted-foreground">{t(`projects.phone.${group}`)}</h2>}
-                  <ProjectCard project={project} today={today} />
-                </Fragment>
-              );
-            })}
-          </div>
+          {phone ? (
+            <div className="stagger grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {ordered.slice(0, visible).map((project: any, index: number, list: any[]) => {
+                const group = projectGroup(project, today);
+                const heading = grouped && (index === 0 || projectGroup(list[index - 1], today) !== group);
+                return (
+                  <Fragment key={project._id}>
+                    {heading && <h2 className="col-span-full px-2 pt-2 text-label font-medium text-muted-foreground">{t(`projects.phone.${group}`)}</h2>}
+                    <ProjectCard project={project} today={today} />
+                  </Fragment>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="overflow-x-auto rounded-[22px] bg-white">
+              <div className="min-w-[720px]">
+                <div className={cn(ROW_GRID, "border-b border-slate-200 py-2 text-caption font-medium text-muted-foreground")}>
+                  {["project", "stage", "next", "progress", "deadline"].map((key) => (
+                    <span key={key} className="last:text-end">
+                      {t(`projects.columns.${key}`)}
+                    </span>
+                  ))}
+                </div>
+                <div className="divide-y divide-slate-100">
+                  {ordered.slice(0, visible).map((project: any) => (
+                    <ProjectRow key={project._id} project={project} today={today} />
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
           {ordered.length > visible && (
             <div className="flex justify-center pt-2">
               <button type="button" onClick={() => setVisible(visible + page)} className="h-11 rounded-full bg-white px-8 text-label font-semibold text-primary hover:bg-white/70">

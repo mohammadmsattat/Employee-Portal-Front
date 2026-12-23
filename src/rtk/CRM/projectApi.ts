@@ -4,8 +4,6 @@ import baseURL, {
   myProjectsEndPoint,
   buildProjectUrl,
   buildProjectStageUrl,
-  buildMyProjectExecutionUrl,
-  buildMyStageExecutionUrl,
   buildMyProjectEmployeesExecutionUrl,
 } from "@/Api/GlobalData";
 
@@ -263,77 +261,6 @@ export interface ExecutionTask {
 }
 
 // ======================================================
-// PROJECT EXECUTION
-// ======================================================
-
-export interface ExecutionProject {
-  _id: string;
-
-  title: string;
-  number?: string;
-  description?: string;
-
-  status: string;
-  clientStatus: string;
-
-  manager: ExecutionEmployee | null;
-
-  progress: number | null;
-
-  lifecycle: "open" | "completed" | "excluded";
-
-  startDate: string | null;
-  dueDate: string | null;
-
-  actualDeliveryDate: string | null;
-  closedAt: string | null;
-
-  time: ExecutionTime;
-
-  scheduleVariance: number | null;
-}
-
-// ======================================================
-// STAGE EXECUTION
-// ======================================================
-
-export interface ExecutionStage {
-  _id: string;
-  projectId: string;
-
-  name: string;
-  key?: string;
-  description?: string;
-
-  order: number;
-  status: string;
-
-  lifecycle: "open" | "completed" | "excluded";
-
-  externalListId?: string | null;
-
-  expectedDuration: number | null;
-  maxDurationDays: number | null;
-
-  startDate: string | null;
-  dueDate: string | null;
-  completedAt: string | null;
-
-  time: ExecutionTime;
-
-  progress: number | null;
-
-  transitionGapDays: number | null;
-
-  taskAccess: boolean;
-
-  taskStatistics: ExecutionTaskStatistics | null;
-  subTaskStatistics: ExecutionTaskStatistics | null;
-
-  employeesCount: number | null;
-}
-
-// ======================================================
 // EXECUTION SCOPE
 // ======================================================
 
@@ -347,29 +274,6 @@ export interface ExecutionScope {
 }
 
 // ======================================================
-// PROJECT EXECUTION SUMMARY
-// ======================================================
-
-export interface ExecutionSummary {
-  stages: {
-    totalCount: number;
-    eligibleCount: number;
-    completedCount: number;
-    inProgressCount: number;
-    notStartedCount: number;
-    skippedCount: number;
-    overdueCount: number;
-    completedLateCount: number;
-  };
-
-  tasks: ExecutionTaskStatistics | null;
-
-  subTasks: ExecutionTaskStatistics | null;
-
-  employeesCount: number | null;
-}
-
-// ======================================================
 // EXECUTION PAGINATION
 // ======================================================
 
@@ -380,38 +284,6 @@ export interface ExecutionPagination<T> {
   totalPages: number;
 
   data: T[];
-}
-
-// ======================================================
-// PROJECT EXECUTION DETAILS
-// ======================================================
-
-export interface ProjectExecutionDetails {
-  calculatedAt: string;
-
-  project: ExecutionProject;
-
-  summary: ExecutionSummary;
-
-  scope: ExecutionScope;
-
-  stages: ExecutionStage[];
-}
-
-// ======================================================
-// STAGE EXECUTION DETAILS
-// ======================================================
-
-export interface StageExecutionDetails {
-  calculatedAt: string;
-
-  project: ExecutionProject;
-
-  stage: ExecutionStage;
-
-  employees: ExecutionEmployee[];
-
-  tasks: ExecutionPagination<ExecutionTask>;
 }
 
 // ======================================================
@@ -454,35 +326,9 @@ export interface EmployeesExecutionDetails {
   employees: ExecutionPagination<EmployeeExecution>;
 }
 
-// ======================================================
-// EXECUTION MONITORING RESPONSES
-// ======================================================
-
-type ProjectExecutionResponse = {
-  status: string;
-  data: ProjectExecutionDetails;
-};
-
-type StageExecutionResponse = {
-  status: string;
-  data: StageExecutionDetails;
-};
-
 type EmployeesExecutionResponse = {
   status: string;
   data: EmployeesExecutionDetails;
-};
-
-// ======================================================
-// EXECUTION MONITORING INPUTS
-// ======================================================
-
-type StageExecutionInput = {
-  projectId: string;
-  stageId: string;
-
-  page?: number;
-  limit?: number;
 };
 
 type EmployeesExecutionInput = {
@@ -695,56 +541,6 @@ export const projectsApi = createApi({
     }),
 
     // ==================================================
-    // GET PROJECT EXECUTION MONITORING
-    //
-    // GET /api/crm/project-execution/my-projects/:projectId
-    // ==================================================
-
-    getProjectExecutionDetails: builder.query<ProjectExecutionResponse, string>(
-      {
-        query: (projectId) => ({
-          url: buildMyProjectExecutionUrl(projectId),
-
-          method: "GET",
-        }),
-
-        providesTags: (_result, _error, projectId) => [
-          {
-            type: "MyProjects" as const,
-            id: projectId,
-          },
-        ],
-      },
-    ),
-
-    // ==================================================
-    // GET STAGE EXECUTION MONITORING
-    // ==================================================
-
-    getStageExecutionDetails: builder.query<
-      StageExecutionResponse,
-      StageExecutionInput
-    >({
-      query: ({ projectId, stageId, page = 1, limit = 20 }) => ({
-        url: buildMyStageExecutionUrl(projectId, stageId),
-
-        method: "GET",
-
-        params: {
-          page,
-          limit,
-        },
-      }),
-
-      providesTags: (_result, _error, { projectId }) => [
-        {
-          type: "MyProjects" as const,
-          id: projectId,
-        },
-      ],
-    }),
-
-    // ==================================================
     // GET EMPLOYEES EXECUTION MONITORING
     // ==================================================
 
@@ -786,7 +582,5 @@ export const {
 
   // Execution Monitoring
 
-  useGetProjectExecutionDetailsQuery,
-  useGetStageExecutionDetailsQuery,
   useGetProjectEmployeesExecutionQuery,
 } = projectsApi;
