@@ -84,9 +84,9 @@ const ProjectRow = ({ project, today }: { project: Project; today: Date }) => {
         <div className="h-2 flex-1 overflow-hidden rounded-full bg-blue-100/70">
           <div className="h-full rounded-full bg-brand" style={{ width: `${progress ?? 0}%` }} />
         </div>
-        <bdi dir="ltr" className="w-9 text-end text-label font-semibold tabular-nums text-foreground">
+        <span className="w-9 text-end text-label font-semibold tabular-nums text-foreground"><bdi dir="ltr">
           {progress === null ? "—" : `${progress}%`}
-        </bdi>
+        </bdi></span>
       </div>
 
       <div className="min-w-0 text-end">

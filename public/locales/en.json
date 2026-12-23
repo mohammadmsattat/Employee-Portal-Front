@@ -401,6 +401,7 @@
     "close": "Close",
     "loading": "Loading...",
     "createdBy": "Created by",
+    "stageWaitingStatus": "The stage has not started yet, so it stays To do.",
     "projectDates": "Dates must be within the project: {{from}} to {{to}}",
     "dueBeforeStart": "The due date cannot be before the start date",
     "workspaces": "Workspaces",
@@ -460,6 +461,9 @@
     "more": "More"
   },
   "auth": {
+    "sessionExpired": "Session expired",
+    "sessionExpiredText": "For security reasons, you have been automatically logged out. Please log in again to continue.",
+    "backToLogin": "Back to login",
     "help": "Trouble signing in? Contact your HR team.",
     "showPassword": "Show password",
     "hidePassword": "Hide password",

@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { AlignLeft, ArrowLeft, CalendarDays, Check, Clock3, ListTodo, MoreHorizontal, Pause, Play, Plus, Trash2, X } from "@/components/icons";
 import { usePersistentTaskTimer } from "@/hooks/Tasks/DetailsModels/TaskMenuActions/usePersistentTaskTimer";
@@ -182,7 +183,9 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions: allowed, ...
     { key: "comments", label: t("tasks.comments"), count: commentCount },
   ];
 
-  return (
+  // rendered on the page body: inside a blurred or animated block (the project page)
+  // "fixed" would be measured from that block, not from the screen
+  return createPortal(
     <div className="fixed inset-0 z-[60]">
       <div className="absolute inset-0 bg-[#020617]/40" onClick={props.onClose} />
       <aside
@@ -512,7 +515,8 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions: allowed, ...
           </div>
         )}
       </aside>
-    </div>
+    </div>,
+    document.body,
   );
 };
 

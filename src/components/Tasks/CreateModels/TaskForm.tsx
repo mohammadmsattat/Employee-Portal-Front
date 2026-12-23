@@ -112,6 +112,8 @@ const TaskForm = ({
 
   // Project dates the task must stay within
   const limits: DateLimits = assignable?.dateLimits;
+  // the stage has not started: it can be planned, so it stays "todo"
+  const stageWaiting = Boolean(assignable?.stageWaiting);
   const startDay = pickedDay(formData.startDate);
   const openOn = limits?.min ? new Date(`${limits.min}T12:00:00`) : undefined;
 
@@ -237,7 +239,8 @@ const TaskForm = ({
           </Label>
 
           <Select
-            value={formData.status}
+            value={stageWaiting ? "todo" : formData.status}
+            disabled={stageWaiting}
             onValueChange={(value) => onFieldChange("status", value)}
           >
             <SelectTrigger
@@ -288,6 +291,10 @@ const TaskForm = ({
               ))}
             </SelectContent>
           </Select>
+
+          {stageWaiting && (
+            <p className="mt-1.5 text-xs text-slate-500">{t("tasks.stageWaitingStatus")}</p>
+          )}
 
           {errors.status && (
             <p className="mt-1.5 flex items-center gap-1 text-sm text-red-500">
