@@ -322,7 +322,7 @@ const WorkspaceTree = ({ mine, onShowMine, loading, error, plain, workspaceTree,
                       <Row
                         indent="ps-3"
                         open={folderOpen}
-                        name={folder.name}
+                        name={folder.lock ? `${folder.name} · ${t(`projectLock.tag.${folder.lock.status}`)}` : folder.name}
                         onClick={() => toggleFolder(folder._id)}
                         icon={<FolderIcon className="h-5 w-5 fill-amber-100 text-amber-500" />}
                         stats={
@@ -333,10 +333,10 @@ const WorkspaceTree = ({ mine, onShowMine, loading, error, plain, workspaceTree,
                         menu={
                           <RowMenu
                             actions={[
-                              canUpdateFolder(roles) && { key: "rename", icon: Pencil, run: () => setRenaming(folder._id) },
-                              canCreateList(roles) && { key: "addList", icon: ListTodo, run: () => props.onOpenListModal?.(workspace, folder) },
-                              canManageFolderMembers(roles) && { key: "members", icon: Users, run: () => props.onOpenFolderMembers?.(workspace, folder) },
-                              canDeleteFolder(roles) && { key: "delete", icon: Trash2, danger: true, run: () => props.onOpenDeleteConfirm?.("folder", folder, workspace._id) },
+                              !folder.lock && canUpdateFolder(roles) && { key: "rename", icon: Pencil, run: () => setRenaming(folder._id) },
+                              !folder.lock && canCreateList(roles) && { key: "addList", icon: ListTodo, run: () => props.onOpenListModal?.(workspace, folder) },
+                              !folder.lock && canManageFolderMembers(roles) && { key: "members", icon: Users, run: () => props.onOpenFolderMembers?.(workspace, folder) },
+                              !folder.lock && canDeleteFolder(roles) && { key: "delete", icon: Trash2, danger: true, run: () => props.onOpenDeleteConfirm?.("folder", folder, workspace._id) },
                             ]}
                           />
                         }
@@ -366,9 +366,9 @@ const WorkspaceTree = ({ mine, onShowMine, loading, error, plain, workspaceTree,
                                   <RowMenu
                                     light={active}
                                     actions={[
-                                      canUpdateList(listRoles) && { key: "rename", icon: Pencil, run: () => setRenaming(list._id) },
-                                      canManageListMembers(listRoles) && { key: "members", icon: Users, run: () => props.onOpenListMembers?.(workspace, folder, list) },
-                                      canDeleteList(listRoles) && {
+                                      !folder.lock && canUpdateList(listRoles) && { key: "rename", icon: Pencil, run: () => setRenaming(list._id) },
+                                      !folder.lock && canManageListMembers(listRoles) && { key: "members", icon: Users, run: () => props.onOpenListMembers?.(workspace, folder, list) },
+                                      !folder.lock && canDeleteList(listRoles) && {
                                         key: "delete",
                                         icon: Trash2,
                                         danger: true,

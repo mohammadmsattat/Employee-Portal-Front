@@ -1,4 +1,12 @@
 {
+  "projectLock": {
+    "cancelled": "This project was cancelled on {{date}}. It is read-only.",
+    "closed": "This project is closed. It is read-only.",
+    "tag": {
+      "cancelled": "Cancelled",
+      "closed": "Closed"
+    }
+  },
   "theme": {
     "dark": "Dark mode",
     "light": "Light mode"
@@ -114,6 +122,9 @@
       "leaveStatus": "Your leave request is now {{status}}",
       "overtimeStatus": "Your overtime request is now {{status}}",
       "advanceStatus": "Your advance request is now {{status}}",
+      "managerAssigned": "You are now the manager of project \"{{name}}\".",
+      "managerRemoved": "You are no longer the manager of project \"{{name}}\".",
+      "projectCancelled": "Project \"{{name}}\" was cancelled.",
       "projectStarted": "Project \"{{name}}\" has started.",
       "stageStarted": "Stage \"{{stage}}\" of project \"{{name}}\" has started.",
       "salaryPaid": "Your salary was paid: {{amount}}",

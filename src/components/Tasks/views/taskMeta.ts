@@ -20,8 +20,9 @@ export const STATUS_DOT: Record<string, string> = {
   cancelled: "bg-red-500",
 };
 
+// Tasks of a cancelled or closed project are never late or waiting
 export const isClosed = (task: any) =>
-  task.status === "done" || task.status === "cancelled";
+  task.status === "done" || task.status === "cancelled" || Boolean(task.projectLock);
 
 export const isOverdue = (task: any) => {
   if (!task.dueDate || isClosed(task)) return false;

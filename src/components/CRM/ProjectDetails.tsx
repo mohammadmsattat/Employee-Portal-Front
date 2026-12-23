@@ -74,6 +74,7 @@ import StageTransition, {
 type StageContext = { workspace: any; folder: any; list: any };
 
 import { useUpdateMyProjectStatusMutation } from "@/rtk/CRM/projectApi";
+import ProjectLockNote from "@/components/Tasks/ProjectLockNote";
 
 
 // ======================================================
@@ -1475,7 +1476,13 @@ export default function ProjectDetails() {
           </PortalCard>
         ) : (
           <>
-            {(allStagesCompleted || project.status === "delivered") && (
+            {["cancelled", "closed"].includes(project.status || "") && (
+              <ProjectLockNote
+                className="mb-4"
+                lock={{ status: project.status!, date: (project as any).cancelledAt, reason: (project as any).cancelReason }}
+              />
+            )}
+            {!["cancelled", "closed"].includes(project.status || "") && (allStagesCompleted || project.status === "delivered") && (
               <div role="status" className="mb-4 flex items-start gap-3 rounded-2xl bg-emerald-50 p-4 text-emerald-800">
                 {project.status === "delivered" ? (
                   <PackageCheck className="mt-0.5 h-5 w-5 shrink-0" />

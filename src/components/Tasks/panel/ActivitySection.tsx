@@ -17,6 +17,7 @@ const ActivitySection = ({
   subTaskId,
   people,
   version,
+  readOnly,
   run,
 }: {
   listId: string;
@@ -25,6 +26,7 @@ const ActivitySection = ({
   people: any[];
   /** Changes when the task changes, so the history reloads. */
   version?: string;
+  readOnly?: boolean;
   run: (request: () => Promise<unknown>) => Promise<boolean>;
 }) => {
   const { t } = useTranslation();
@@ -88,7 +90,7 @@ const ActivitySection = ({
         {!comments.isFetching && !items.length && <p className="text-sm text-slate-400">{t("tasks.noComments")}</p>}
       </div>
 
-      <div className="mt-3 flex items-end gap-2">
+      <div className={readOnly ? "hidden" : "mt-3 flex items-end gap-2"}>
         <MentionInput value={text} onChange={setText} onSend={send} assignedTo={people} placeholder={t("tasks.writeComment")} />
         <button
           type="button"

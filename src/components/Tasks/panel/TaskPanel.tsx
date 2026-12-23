@@ -22,6 +22,7 @@ import { useGetEntityTimeQuery } from "@/rtk/Tasks/timeTrackingApi";
 import { useGetCommentsQuery } from "@/rtk/Tasks/commentsApi";
 import { isOverdue } from "@/components/Tasks/views/taskMeta";
 import ActivitySection from "./ActivitySection";
+import ProjectLockNote from "@/components/Tasks/ProjectLockNote";
 import { Section, inputClass } from "./Section";
 
 type Tab = "details" | "files" | "time" | "comments";
@@ -62,7 +63,7 @@ const PhoneTimerButton = ({ entityId }: { entityId: string }) => {
   );
 };
 
-const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: Props) => {
+const TaskPanel = ({ taskId, subTaskId, listId, place, permissions: allowed, ...props }: Props) => {
   const { t, i18n } = useTranslation();
   const { toast } = useToast();
   const phone = useIsPhone();
@@ -75,6 +76,11 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
   );
   const [updateTask] = useUpdateTaskMutation();
   const [updateSubTask] = useUpdateSubTaskMutation();
+  // Nothing can change in a cancelled or closed project
+  const lock = taskQuery.currentData?.data?.projectLock;
+  const permissions = lock
+    ? { canCreateTask: false, canUpdateTask: false, canDeleteTask: false, canUpdateDates: false, canWork: false }
+    : allowed;
 
   const query = subTaskId ? subQuery : taskQuery;
   const entity = query.currentData?.data;
@@ -258,7 +264,8 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
                   <span className="rounded-full bg-red-500 px-3 py-1.5 text-xs font-semibold text-white">{t("tasks.overdue")}</span>
                 )}
               </div>
-              {waiting && <p className="text-label text-slate-500">{t("projectDetails.stageTasksPlanning")}</p>}
+              {lock && <ProjectLockNote lock={lock} className="mt-3" />}
+              {waiting && !lock && <p className="text-label text-slate-500">{t("projectDetails.stageTasksPlanning")}</p>}
 
               {phone && (
                 <div className="mt-4 space-y-1.5">
@@ -484,6 +491,7 @@ const TaskPanel = ({ taskId, subTaskId, listId, place, permissions, ...props }: 
                 subTaskId={subTaskId || undefined}
                 people={entity.assignedTo || []}
                 version={entity.updatedAt}
+                readOnly={Boolean(lock)}
                 run={run}
               />
             </div>

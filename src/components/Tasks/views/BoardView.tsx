@@ -107,6 +107,7 @@ const BoardView = ({ showCancelled, ...props }: TaskViewProps & { showCancelled:
                     "lift animate-rise cursor-pointer space-y-2 rounded-[22px] bg-white p-3.5",
                     props.highlightedTaskId === task._id && "ring-2 ring-primary",
                     task.isArchived && "opacity-70",
+                    task.projectLock && "opacity-60 grayscale",
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">

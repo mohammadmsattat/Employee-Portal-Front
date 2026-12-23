@@ -1,4 +1,12 @@
 {
+  "projectLock": {
+    "cancelled": "أُلغي هذا المشروع بتاريخ {{date}}، وهو للقراءة فقط.",
+    "closed": "هذا المشروع مغلق، وهو للقراءة فقط.",
+    "tag": {
+      "cancelled": "ملغى",
+      "closed": "مغلق"
+    }
+  },
   "theme": {
     "dark": "الوضع الداكن",
     "light": "الوضع الفاتح"
@@ -114,6 +122,9 @@
       "leaveStatus": "أصبحت حالة طلب إجازتك: {{status}}",
       "overtimeStatus": "أصبحت حالة طلب العمل الإضافي الخاص بك: {{status}}",
       "advanceStatus": "أصبحت حالة طلب السلفة الخاص بك: {{status}}",
+      "managerAssigned": "أصبحت مدير مشروع \"{{name}}\".",
+      "managerRemoved": "لم تعد مدير مشروع \"{{name}}\".",
+      "projectCancelled": "تم إلغاء مشروع \"{{name}}\".",
       "projectStarted": "بدأ مشروع «{{name}}».",
       "stageStarted": "بدأت مرحلة «{{stage}}» في مشروع «{{name}}».",
       "salaryPaid": "تم دفع راتبك: {{amount}}",

@@ -49,6 +49,7 @@ const ListView = (props: TaskViewProps) => {
               className={cn(
                 "grid cursor-pointer grid-cols-[minmax(0,1fr)_40px] items-center gap-x-3 gap-y-2 max-md:gap-y-1 border-b border-slate-100 px-4 py-3 hover:bg-slate-50 max-md:mb-2 max-md:rounded-[22px] max-md:border-0 max-md:bg-white max-md:px-4 max-md:py-4 lg:grid-cols-[minmax(0,1fr)_130px_130px_140px_190px_40px]",
                 props.highlightedTaskId === task._id && "bg-blue-50",
+                task.projectLock && "opacity-60 grayscale",
               )}
             >
               <div className="flex min-w-0 items-start gap-2">

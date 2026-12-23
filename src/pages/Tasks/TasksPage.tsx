@@ -30,6 +30,7 @@ import { useGetWorkspaceTreeQuery } from "@/rtk/Tasks/workspaceApi";
 import AddTaskModal from "@/components/Tasks/CreateModels/AddTaskModal";
 import AddSubTaskModal from "@/components/Tasks/CreateModels/AddSubTaskModal";
 import TaskPanel from "@/components/Tasks/panel/TaskPanel";
+import ProjectLockNote from "@/components/Tasks/ProjectLockNote";
 import GlobalTaskTimer from "@/components/Tasks/GlobalTaskTimer";
 import DeleteConfirmModal from "@/components/DeleteConfirmModal";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -63,6 +64,16 @@ const permsForRole = (role?: string) => ({
   canManageMembers: hasPermission(role, "manage:members"),
   canUpdateDates: ["manager", "owner"].includes(role || ""),
 });
+
+// A cancelled or closed project can only be read
+const readOnlyPerms = {
+  canCreateTask: false,
+  canUpdateTask: false,
+  canDeleteTask: false,
+  canManageMembers: false,
+  canUpdateDates: false,
+  canWork: false,
+};
 
 const readView = (): View => {
   try {
@@ -161,6 +172,8 @@ const TasksPage = () => {
   }, [workspaceTree]);
 
   const selectedRole = selectedContext?.listRole || selectedList?.listRole || "viewer";
+  const lockOfList = (id?: string) => allLists.find((list) => list._id === id)?.folder?.lock || null;
+  const selectedLock = mine ? null : lockOfList(selectedList?._id);
 
   /* Where a task lives, and what the user may do there. */
   const contextOf = (task: any) => {
@@ -249,8 +262,8 @@ const TasksPage = () => {
     setSidebarOpen(false);
   };
 
-  const creatable = allLists.filter((list) => hasPermission(list.role, "create:task"));
-  const canAdd = mine ? creatable.length > 0 : hasPermission(selectedRole, "create:task");
+  const creatable = allLists.filter((list) => !list.folder.lock && hasPermission(list.role, "create:task"));
+  const canAdd = mine ? creatable.length > 0 : !selectedLock && hasPermission(selectedRole, "create:task");
 
   const addTask = () => {
     if (mine) return setPickingList(true);
@@ -269,7 +282,8 @@ const TasksPage = () => {
     tasks: visible,
     highlightedTaskId: panel?.taskId || taskId,
     showPlace: mine,
-    permsFor: (task) => permsForRole(contextOf(task).role),
+    permsFor: (task) =>
+      task.projectLock ? readOnlyPerms : permsForRole(contextOf(task).role),
     onOpen: openTask,
     onAddSubTask: (task) => addSubTask(task),
     onOpenSubTask: (sub, task) => setPanel({ taskId: task._id, subTaskId: sub._id, listId: contextOf(task).listId }),
@@ -531,6 +545,8 @@ const TasksPage = () => {
             </button>
           </div>
 
+          {selectedLock && <ProjectLockNote lock={selectedLock} />}
+
           {query.isError ? (
             <ErrorState text={t("tasks.loadFailed")} onRetry={query.refetch} />
           ) : !query.currentData ? (
@@ -580,7 +596,7 @@ const TasksPage = () => {
           subTaskId={panel.subTaskId}
           listId={panel.listId}
           place={[panelContext.folderName, panelContext.list?.name].filter(Boolean).join(" · ")}
-          permissions={permsForRole(panelContext.role)}
+          permissions={lockOfList(panel.listId) ? readOnlyPerms : permsForRole(panelContext.role)}
           onClose={closePanel}
           onOpenSubTask={(id) => setPanel({ ...panel, subTaskId: id })}
           onBackToTask={() => setPanel({ ...panel, subTaskId: undefined })}

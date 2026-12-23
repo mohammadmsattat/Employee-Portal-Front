@@ -83,12 +83,16 @@ export const Counts = ({ task }: { task: any }) => {
   );
 };
 
-export const Place = ({ task }: { task: any }) =>
-  task.context ? (
+export const Place = ({ task }: { task: any }) => {
+  const { t } = useTranslation();
+
+  return task.context ? (
     <p className="truncate text-xs text-slate-400 max-md:mt-1.5 max-md:inline-block max-md:max-w-full max-md:rounded-full max-md:bg-secondary max-md:px-2.5 max-md:py-0.5 max-md:text-caption max-md:text-foreground">
       {task.context.folderName} · {task.context.listName}
+      {task.projectLock && ` · ${t(`projectLock.tag.${task.projectLock.status}`)}`}
     </p>
   ) : null;
+};
 
 export const TaskMenu = ({ task, ...props }: { task: any } & TaskViewProps) => {
   const { t } = useTranslation();
